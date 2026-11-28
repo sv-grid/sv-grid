@@ -1,0 +1,13 @@
+{
+  "appId": "com.workertracker.app",
+  "appName": "Worker Tracker",
+  "webDir": "dist",
+  "android": {
+    "useLegacyBridge": true
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
+}
