@@ -186,3 +186,7 @@ tools/figma/dist/
 
 # Wrangler local dev state (local D1 / KV / cache) - never commit
 .wrangler/
+
+# Claude Code plan gate: per-session plan and hook state
+.claude/plan.md
+.claude/.plan-gate-state
