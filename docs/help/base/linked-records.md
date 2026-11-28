@@ -110,19 +110,24 @@ What the link needs:
 `multiple: false` lets a deal pick one account. Leave it out and the field
 links many records; that is the type's default.
 
-### Colours, and the tables on the left
+### Colours, groups, and the tables on the left
 
-A table's `color` (any CSS colour) tints its tab and colours its name; the
-open tab is white with a band of it along the top. Tables without one keep
-the plain tabs.
+A table's `color` (any CSS colour) is a line of it along the top of its tab,
+as the open tab has; the tab itself stays plain. Tables without one keep the
+plain tabs.
+
+A table's `section` groups its tab with the others of that heading, as a
+browser groups tabs: along the top, the tables with no heading come first,
+then each heading as a small label before its tabs, in the colour of its
+first coloured table. A click on the label folds its tabs away ("Clients
++2"), remembered on the device; the open table stays in sight. Left and
+Right go through the tabs as shown.
 
 With many tables, `tablesAt="left"` lists them on the left of the base
-instead, top to bottom, each with a square of its colour. A table's `section`
-puts it under a heading there ("Clients", "Money"); tables with none come
-first. A heading folds with a click, remembered on the device, and a folded
-heading still shows the table that is open. Up and Down go through the list,
-the table menu has "Put under a heading" (a box with the headings there to
-pick from), and the list of tables (the arrow after the tabs) switches
+instead, top to bottom, each with a square of its colour. The headings
+are the same there ("Clients", "Money"), and fold the same way. Up and Down
+go through the list. The table menu has "Put under a heading" (a box with the
+headings there to pick from) in both, and the list of tables (the arrow after the tabs) switches
 between "Show the tables on the left" and "Show the tables as tabs". A base
 narrower than 760 px keeps tabs.
 
