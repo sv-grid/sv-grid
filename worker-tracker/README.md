@@ -39,7 +39,7 @@ Open `https://tracker.example.com` in your browser and enter the viewer key.
 
 ## 2. Build and install the app
 
-`app-debug.apk` is a ready debug build. To rebuild after a change you need
+To build the APK you need
 the Android SDK (`ANDROID_HOME`) and Java 17+:
 
 ```bash
