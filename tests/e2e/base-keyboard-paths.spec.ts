@@ -161,9 +161,13 @@ test.describe('Escape on a calendar across the edge of its view', () => {
       await page.locator('.sv-sched').first().waitFor({ timeout: 30_000 })
       await page.getByRole('button', { name: 'Week', exact: true }).click()
       const events = page.locator('.sv-sched-event, .sv-sched-bar')
-      for (let i = 0; i < 12 && !(await events.count()); i += 1) {
-        await page.getByRole('button', { name: 'Next', exact: true }).first().click()
-        await page.waitForTimeout(400)
+      // The demo's dates are fixed (the CRM closes deals from 6 Oct to 24 Nov 2026): ahead of
+      // today first, then back, so the test finds them whatever day it runs.
+      for (const [dir, most] of [['Next', 12], ['Previous', 40]] as const) {
+        for (let i = 0; i < most && !(await events.count()); i += 1) {
+          await page.getByRole('button', { name: dir, exact: true }).first().click()
+          await page.waitForTimeout(400)
+        }
       }
       await events.first().waitFor({ timeout: 30_000 })
       const week = await title(page)
