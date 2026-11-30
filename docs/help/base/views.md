@@ -256,6 +256,9 @@ Each change shows at once and is kept in the view:
 ```ts
 const board: FieldView = {
   id: 'board', name: 'Status board', type: 'kanban', stackBy: 'status',
+  coverField: 'mockups',             // an attachment field: its first image on top of each card
+  coverFit: 'contain',               // the whole picture (default: cropped to fill)
+  cardSize: 'large',                 // wider lanes, a bigger picture, 4 lines of long text
   swimlaneBy: 'team',                // rows: one band per team, in option order
   cardFields: ['quarter', 'lead'],   // up to four, in place of the next three shown
   dueField: 'target',                // a date badge, red once the day has passed
@@ -278,6 +281,13 @@ a little after a week, more after two and three, most after four, and a card
 shows at full strength under the pointer. A blocked card still moves. A
 `wipLimits` key is a lane's value (`''` for Uncategorized); the lane shows
 `5/4` in red past it. A lane folds to a slim strip when its header is clicked.
+
+A card with a `coverField` image shows it edge to edge above its title, 16:9
+on compact cards and 4:3 on large ones; a card without one has no picture
+(on a board drawn a window at a time it keeps an empty box, so every card
+stays one height). The cover field is not a line on the card too. A long or
+rich text on a card reads as its first lines, without the formatting: 2 on
+compact cards, 4 on large ones. Large cards make the lanes 340px wide.
 
 A board that reads its table a page at a time (a data source) keeps the lanes
 the server counts, so it has no rows or quick filters. Deleting a field the

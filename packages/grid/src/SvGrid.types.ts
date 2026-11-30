@@ -761,6 +761,21 @@ export type BoardConfig<TFeatures extends TableFeatures = TableFeatures, TData e
    */
   coverField?: keyof TData & string;
   /**
+   * Field whose value is a picture on top of the default card, edge to edge:
+   * an image URL, or a list of files (`{ url, type }`, the first image is
+   * used). A card without one has no picture (with `virtualized`, an empty
+   * box of the same size). Rendered by `@svgrid/enterprise`.
+   */
+  coverImageField?: keyof TData & string;
+  /** How the `coverImageField` picture fills its box: `'cover'` crops to fill (default), `'contain'` shows the whole image. */
+  coverFit?: 'cover' | 'contain';
+  /**
+   * `'compact'` (default) or `'large'`: large cards make the lanes 340px wide,
+   * the picture 4:3 instead of 16:9, and a long or rich text field shows 4
+   * lines instead of 2.
+   */
+  cardSize?: 'compact' | 'large';
+  /**
    * Enforce `wipLimit`: reject a drop / keyboard move that would push a lane
    * past its limit (the card snaps back). Off by default (the limit is a
    * soft, visual flag only).
