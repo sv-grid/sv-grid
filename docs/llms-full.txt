@@ -98796,6 +98796,35 @@ it is now.
 { id: 'wiki', name: 'Wiki', columns, page: { body: 'text', icon: 'icon', cover: 'photo', files: 'files', parent: 'up' } }
 ```
 
+### Views inside pages
+
+"/linked view" shows a view of any table of the base inside the page, read
+only: its first ten records as the view filters and sorts them, the columns
+it shows, and how many there are. A record's name opens it. The page keeps
+`<div class="sv-linked-view"><a href="#svview:<table id>:<view id>">...</a></div>`
+and draws the records each time it is shown, so the list is never stale; a
+view that is gone says so.
+
+### A page on its own
+
+`SvPageEditor` is the same editor without a record around it, for any HTML
+you keep yourself, such as a note or a document. It hands the page back
+through `onSave` after a pause in typing and as the focus leaves it; give it
+`upload` for pictures and files, `preview` for bookmarks, and `records` for
+"@" links and "/page" to your own pages:
+
+```svelte
+<script>
+  import { SvPageEditor } from '@svgrid/enterprise/fields'
+  let html = $state('<h2>Plan</h2><ul class="sv-todo"><li><p>Call Ana</p></li></ul>')
+</script>
+
+<SvPageEditor {html} onSave={(next) => save(next)} upload={storeFile} records={{ find, get, open, makeSubpage }} />
+```
+
+It needs the same ProseMirror packages; without them `onUnavailable` runs and
+you show your own editor.
+
 ## Record ids
 
 A new record gets an id in the page at once, so it can be edited and linked
