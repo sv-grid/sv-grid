@@ -61,6 +61,105 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/prosemirror-commands@1.7.2",
+      "name": "prosemirror-commands",
+      "version": "1.7.2",
+      "purl": "pkg:npm/prosemirror-commands@1.7.2",
+      "scope": "optional",
+      "description": "Peer dependency (declared range: ^1.7.0)"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/prosemirror-dropcursor@1.8.4",
+      "name": "prosemirror-dropcursor",
+      "version": "1.8.4",
+      "purl": "pkg:npm/prosemirror-dropcursor@1.8.4",
+      "scope": "optional",
+      "description": "Peer dependency (declared range: ^1.8.0)"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/prosemirror-gapcursor@1.4.1",
+      "name": "prosemirror-gapcursor",
+      "version": "1.4.1",
+      "purl": "pkg:npm/prosemirror-gapcursor@1.4.1",
+      "scope": "optional",
+      "description": "Peer dependency (declared range: ^1.4.0)"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/prosemirror-history@1.5.2",
+      "name": "prosemirror-history",
+      "version": "1.5.2",
+      "purl": "pkg:npm/prosemirror-history@1.5.2",
+      "scope": "optional",
+      "description": "Peer dependency (declared range: ^1.5.0)"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/prosemirror-inputrules@1.7.0",
+      "name": "prosemirror-inputrules",
+      "version": "1.7.0",
+      "purl": "pkg:npm/prosemirror-inputrules@1.7.0",
+      "scope": "optional",
+      "description": "Peer dependency (declared range: ^1.7.0)"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/prosemirror-keymap@1.2.3",
+      "name": "prosemirror-keymap",
+      "version": "1.2.3",
+      "purl": "pkg:npm/prosemirror-keymap@1.2.3",
+      "scope": "optional",
+      "description": "Peer dependency (declared range: ^1.2.0)"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/prosemirror-model@1.25.13",
+      "name": "prosemirror-model",
+      "version": "1.25.13",
+      "purl": "pkg:npm/prosemirror-model@1.25.13",
+      "scope": "optional",
+      "description": "Peer dependency (declared range: ^1.25.0)"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/prosemirror-schema-list@1.6.1",
+      "name": "prosemirror-schema-list",
+      "version": "1.6.1",
+      "purl": "pkg:npm/prosemirror-schema-list@1.6.1",
+      "scope": "optional",
+      "description": "Peer dependency (declared range: ^1.6.0)"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/prosemirror-state@1.4.4",
+      "name": "prosemirror-state",
+      "version": "1.4.4",
+      "purl": "pkg:npm/prosemirror-state@1.4.4",
+      "scope": "optional",
+      "description": "Peer dependency (declared range: ^1.4.0)"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/prosemirror-transform@1.12.7",
+      "name": "prosemirror-transform",
+      "version": "1.12.7",
+      "purl": "pkg:npm/prosemirror-transform@1.12.7",
+      "scope": "optional",
+      "description": "Peer dependency (declared range: ^1.12.0)"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/prosemirror-view@1.44.0",
+      "name": "prosemirror-view",
+      "version": "1.44.0",
+      "purl": "pkg:npm/prosemirror-view@1.44.0",
+      "scope": "optional",
+      "description": "Peer dependency (declared range: ^1.44.0)"
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:npm/react@19.2.8",
       "name": "react",
       "version": "19.2.8",
@@ -127,6 +226,17 @@
         "pkg:npm/%40svgrid/grid@3.0.41",
         "pkg:npm/jszip@3.10.1",
         "pkg:npm/pdfmake@0.2.23",
+        "pkg:npm/prosemirror-commands@1.7.2",
+        "pkg:npm/prosemirror-dropcursor@1.8.4",
+        "pkg:npm/prosemirror-gapcursor@1.4.1",
+        "pkg:npm/prosemirror-history@1.5.2",
+        "pkg:npm/prosemirror-inputrules@1.7.0",
+        "pkg:npm/prosemirror-keymap@1.2.3",
+        "pkg:npm/prosemirror-model@1.25.13",
+        "pkg:npm/prosemirror-schema-list@1.6.1",
+        "pkg:npm/prosemirror-state@1.4.4",
+        "pkg:npm/prosemirror-transform@1.12.7",
+        "pkg:npm/prosemirror-view@1.44.0",
         "pkg:npm/react@19.2.8",
         "pkg:npm/react-dom@19.2.8",
         "pkg:npm/svelte@5.57.3",
@@ -144,6 +254,50 @@
     },
     {
       "ref": "pkg:npm/pdfmake@0.2.23",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/prosemirror-commands@1.7.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/prosemirror-dropcursor@1.8.4",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/prosemirror-gapcursor@1.4.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/prosemirror-history@1.5.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/prosemirror-inputrules@1.7.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/prosemirror-keymap@1.2.3",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/prosemirror-model@1.25.13",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/prosemirror-schema-list@1.6.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/prosemirror-state@1.4.4",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/prosemirror-transform@1.12.7",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/prosemirror-view@1.44.0",
       "dependsOn": []
     },
     {

@@ -251,6 +251,70 @@ change the table's design (`permissions.canEditSchema`); the changed table
 comes back through `onTablesChange`. Keep `recordTemplates` with the rest of
 the table's design on your server.
 
+## Records as pages
+
+A table's `page` makes its records open as pages, as Notion's do: a cover
+picture, an icon, the record's name large as the title, the other fields in
+a short block (five, the rest a click away), then the page's text across the
+width. Each names a field of the table by its id: `body` a rich text field,
+`icon` a text field holding an emoji, `cover` an attachment field whose first
+picture is the banner.
+
+```ts
+{
+  id: 'wiki',
+  name: 'Wiki',
+  columns,
+  page: { body: 'text', icon: 'icon', cover: 'photo' },
+}
+```
+
+"Page" in a record's header turns it on and off for whoever may change the
+table's design, and makes a rich text field "Page" when the table has none;
+the changed table comes back through `onTablesChange`. A page's fields stay
+editable when the view hides them: the base writes them as an edit (undo,
+the record's activity, automations, the table's source).
+
+`recordLink` on `SvBase` gives each record an address, for "Copy link" in
+the record's header; your app opens it with a linked table's
+`open(rowId, { dock: 'full' })`, which fills the window this once and keeps
+the person's own choice of where records open.
+
+```svelte
+<SvBase {tables} recordLink={(table, id) => `/app/${table}/${id}`} />
+```
+
+### Writing a page
+
+The page's text is written in blocks, as Notion's: text, three headings,
+bulleted, numbered and to-do lists, toggles and toggle headings, quotes,
+callouts, dividers, code and two or three columns. "/" opens a menu of them,
+Markdown typed at a line's start makes them (`# `, `- `, `1. `, `[] `, `> `,
+three backticks, `---`), a bar over selected words sets bold, italic,
+underline, strike, code, a link and a colour, and a handle beside each block
+drags it or turns it into another. It saves after a pause in typing; a
+version saved by someone else meanwhile is never written over without asking.
+
+The blocks are kept as plain HTML in the rich text field, each marked by a
+class, so exports, cells and anything else that reads the field still show
+every word:
+
+| Block | HTML |
+|---|---|
+| To-do list | `<ul class="sv-todo"><li class="sv-done">...</li></ul>` |
+| Toggle | `<div class="sv-toggle sv-open"><p class="sv-toggle-title">...</p><div class="sv-toggle-body">...</div></div>` |
+| Callout | `<div class="sv-callout sv-c-blue"><span class="sv-callout-icon">💡</span><div class="sv-callout-body">...</div></div>` |
+| Columns | `<div class="sv-columns"><div class="sv-column">...</div>...</div>` |
+| Colour, highlight | `<span class="sv-c-red">`, `<mark class="sv-h-yellow">` |
+
+The block editor is ProseMirror, an optional peer of `@svgrid/enterprise`,
+loaded when a page is first written in. Install it to have it; without it the
+page's text opens the rich text field's usual editor:
+
+```bash
+npm i prosemirror-model prosemirror-state prosemirror-view prosemirror-transform prosemirror-commands prosemirror-keymap prosemirror-history prosemirror-inputrules prosemirror-schema-list prosemirror-dropcursor prosemirror-gapcursor
+```
+
 ## Record ids
 
 A new record gets an id in the page at once, so it can be edited and linked
