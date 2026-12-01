@@ -22,6 +22,15 @@ async function open(page: Page, id: string, height = 1000) {
   await page.locator('.sv-grid-row').first().waitFor()
 }
 
+/** Nothing is pinned until someone pins: the pin divider one column to the right pins the primary field. */
+async function pinFirst(page: Page) {
+  await page.locator('.sv-pin-split-hit').first().focus()
+  await page.keyboard.press('ArrowRight')
+  await page.locator('td[data-pinned="left"]').first().waitFor()
+  // Its focus ring is not the line under test.
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+}
+
 /** Bring the base's bottom edge (footer, "+ Add row", selection bar) on screen: at
  *  700px high it can start below the fold where the demo header wraps taller. */
 async function showBottom(page: Page) {
@@ -61,6 +70,7 @@ test.describe('SvGrid Base record menu (real browser)', () => {
   test('puts "+ Add row" under the summary row, over the pinned cells that scroll behind', async ({ page }) => {
     // Short enough that the records scroll under the footer.
     await open(page, '523-base-expenses', 700)
+    await pinFirst(page)
     const rows = page.locator('.sv-grid-foot > tr')
     await expect(rows.nth(0)).toHaveClass(/sv-grid-summary-row/)
     await expect(rows.nth(1)).toHaveClass(/sv-field-row-adder/)
