@@ -247,6 +247,8 @@ test.describe('SvGrid Base by keyboard, touch and screen reader', () => {
   })
 
   test('a calendar event moves only when picked up, and each step is said', async ({ page }) => {
+    // The demo's deals close in October and November 2026 and the calendar opens on today's month: the clock is pinned there.
+    await page.clock.setFixedTime(new Date('2026-10-15T12:00:00'))
     await open(page)
     await openView(page, 'Closing calendar')
     const event = page.locator('[data-ev-key]').first()

@@ -645,13 +645,17 @@ test.describe('Focus never falls to the page', () => {
   })
 
   test('a calendar event deleted from its menu stays in the calendar', async ({ page }) => {
+    // The demo's deals close in October and November 2026 and the calendar opens on today's month: the clock is pinned there.
+    await page.clock.setFixedTime(new Date('2026-10-15T12:00:00'))
     await open(page)
     await openView(page, 'Closing calendar')
     await page.locator('.sv-sched-bar').first().focus()
     await page.keyboard.press('Shift+F10')
     await page.getByRole('menuitem', { name: 'Delete' }).click()
-    await page.getByRole('dialog').getByRole('button', { name: /^Delete/ }).click()
-    await page.getByRole('dialog').waitFor({ state: 'hidden' })
+    // The confirmation, not the evaluation notice (a dialog too).
+    const confirm = page.getByRole('dialog').filter({ has: page.getByRole('button', { name: /^Delete/ }) })
+    await confirm.getByRole('button', { name: /^Delete/ }).click()
+    await confirm.waitFor({ state: 'hidden' })
     await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('.sv-sched'))).toBe(true)
   })
 
