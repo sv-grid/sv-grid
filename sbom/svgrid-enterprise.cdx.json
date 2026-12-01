@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:5bcbbc7f-c21e-4646-ad5d-4c646db7f924",
+  "serialNumber": "urn:uuid:c60e4203-e559-4044-a752-32c72c430d16",
   "version": 1,
   "metadata": {
     "tools": {
@@ -16,10 +16,10 @@
     },
     "component": {
       "type": "library",
-      "bom-ref": "pkg:npm/%40svgrid/enterprise@3.1.71",
+      "bom-ref": "pkg:npm/%40svgrid/enterprise@3.1.72",
       "name": "@svgrid/enterprise",
-      "version": "3.1.71",
-      "purl": "pkg:npm/%40svgrid/enterprise@3.1.71",
+      "version": "3.1.72",
+      "purl": "pkg:npm/%40svgrid/enterprise@3.1.72",
       "scope": "required",
       "licenses": [
         {
@@ -34,10 +34,10 @@
   "components": [
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40svgrid/grid@3.0.41",
+      "bom-ref": "pkg:npm/%40svgrid/grid@3.0.42",
       "name": "@svgrid/grid",
-      "version": "3.0.41",
-      "purl": "pkg:npm/%40svgrid/grid@3.0.41",
+      "version": "3.0.42",
+      "purl": "pkg:npm/%40svgrid/grid@3.0.42",
       "scope": "required",
       "description": "Peer dependency (declared range: workspace:^)"
     },
@@ -221,9 +221,9 @@
   ],
   "dependencies": [
     {
-      "ref": "pkg:npm/%40svgrid/enterprise@3.1.71",
+      "ref": "pkg:npm/%40svgrid/enterprise@3.1.72",
       "dependsOn": [
-        "pkg:npm/%40svgrid/grid@3.0.41",
+        "pkg:npm/%40svgrid/grid@3.0.42",
         "pkg:npm/jszip@3.10.1",
         "pkg:npm/pdfmake@0.2.23",
         "pkg:npm/prosemirror-commands@1.7.2",
@@ -245,7 +245,7 @@
       ]
     },
     {
-      "ref": "pkg:npm/%40svgrid/grid@3.0.41",
+      "ref": "pkg:npm/%40svgrid/grid@3.0.42",
       "dependsOn": []
     },
     {
