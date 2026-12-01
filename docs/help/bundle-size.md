@@ -12,7 +12,7 @@ typed anywhere else on this page. An earlier version of this page typed its
 numbers and sat a month behind the measurement.
 
 <!-- size:start -->
-Re-measured **1 Dec 2026** at `@svgrid/grid` 3.0.42 with the script that ships in the repo (`pnpm size:json`):
+Re-measured **1 Dec 2026** at `@svgrid/grid` 3.0.43 with the script that ships in the repo (`pnpm size:json`):
 
 | Target | Base JS (gzip) | CSS (gzip) | Loaded on demand |
 | --- | ---: | ---: | ---: |

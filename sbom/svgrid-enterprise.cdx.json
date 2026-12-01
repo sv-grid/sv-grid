@@ -34,10 +34,10 @@
   "components": [
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40svgrid/grid@3.0.42",
+      "bom-ref": "pkg:npm/%40svgrid/grid@3.0.43",
       "name": "@svgrid/grid",
-      "version": "3.0.42",
-      "purl": "pkg:npm/%40svgrid/grid@3.0.42",
+      "version": "3.0.43",
+      "purl": "pkg:npm/%40svgrid/grid@3.0.43",
       "scope": "required",
       "description": "Peer dependency (declared range: workspace:^)"
     },
@@ -223,7 +223,7 @@
     {
       "ref": "pkg:npm/%40svgrid/enterprise@3.1.73",
       "dependsOn": [
-        "pkg:npm/%40svgrid/grid@3.0.42",
+        "pkg:npm/%40svgrid/grid@3.0.43",
         "pkg:npm/jszip@3.10.1",
         "pkg:npm/pdfmake@0.2.23",
         "pkg:npm/prosemirror-commands@1.7.2",
@@ -245,7 +245,7 @@
       ]
     },
     {
-      "ref": "pkg:npm/%40svgrid/grid@3.0.42",
+      "ref": "pkg:npm/%40svgrid/grid@3.0.43",
       "dependsOn": []
     },
     {
