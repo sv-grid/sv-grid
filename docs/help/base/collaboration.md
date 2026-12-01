@@ -592,6 +592,28 @@ setMentionHandler((e: MentionEvent) => {
 })
 ```
 
+#### Links to your own pages
+
+A web address typed in a comment is drawn as a link. `setMentionLinks` lets
+`@` link your app's own pages too, such as notes or documents: they come under
+the people in the comment box, and under the records in a record's page.
+Picking one writes `@Name` in the box; the comment keeps it as a link token,
+`[Name](href)`, drawn as a link. Only web addresses and paths of the same site
+are links; anything else stays text.
+
+```ts
+import { setMentionLinks } from '@svgrid/enterprise/base'
+
+setMentionLinks((query) =>
+  notes
+    .filter((n) => n.title.toLowerCase().includes(query.toLowerCase()))
+    .map((n) => ({ id: n.id, name: n.title, href: `/notes/${n.id}`, icon: '📝', kind: 'Note' })),
+)
+```
+
+`mentionText` gives a link back as `@Name` (the box edits it as a pick), and
+`parseMentions` returns it as `{ link, text }`.
+
 `mentioned` lists each person once, in the order they first appear,
 including the author when they mention themselves. Someone not in
 `setFieldUsers` comes with the name written in the token. A hook that throws
