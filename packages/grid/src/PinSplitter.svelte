@@ -21,13 +21,13 @@
   const edges = $derived(pinEdges(ctrl.systemColumnsWidth ?? 0, cols.map((c) => ctrl.getColumnWidth(c.id) as number)))
   const edge = $derived(edges[count] ?? 0)
   const bottom = $derived(ctrl.hasHorizontalOverflow ? 16 : 0)
-  // Leading columns an extension locks (a table's primary field) stay pinned.
+  // Leading columns an extension locks stay pinned (not one locked only from the right edge).
   const minCount = $derived.by(() => {
     const locked = getGridExtension()?.lockColumn
     let n = 0
     if (locked) {
       for (const c of cols) {
-        if (!pinned.has(c.id) || !locked(ctrl, c.id)) break
+        if (!pinned.has(c.id) || locked(ctrl, c.id) !== true) break
         n += 1
       }
     }

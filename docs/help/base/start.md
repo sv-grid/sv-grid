@@ -65,8 +65,8 @@ The [field types page](../fields.md) lists every type and its properties.
   editable sortable showRowNumbers expandRows summary containerHeight={600} />
 ```
 
-`primaryField` is the record's name: always the first column, pinned, and the
-title of a record, a card or a calendar event. `expandRows` turns the row
+`primaryField` is the record's name: always the first column (pinned only
+when someone pins columns), and the title of a record, a card or a calendar event. `expandRows` turns the row
 number into a checkbox and an expand button that opens the record.
 `summary` adds the row of the fields' summaries under the records, with
 "+ Add row" below it, both on the column headers' ground. The primary

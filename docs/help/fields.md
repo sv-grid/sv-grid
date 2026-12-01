@@ -139,6 +139,7 @@ A view is a name, a type and the settings it had when it was last left:
 |---|---|
 | `id`, `name`, `type` | `'grid'`, `'tree'`, `'kanban'`, `'calendar'`, `'timeline'`, `'gantt'`, `'gallery'`, `'chart'`, `'pivot'`, `'list'`, `'inbox'`, `'dashboard'` or `'form'` |
 | `state` | the grid's state: sorts, groups, the filter, hidden fields, order, widths, pinned columns |
+| `ownPins` | set when the view is kept: its pinned columns are the person's. A view without it that pins only the primary field (the grid did that by itself before 3.1.73) shows it unpinned |
 | `rowHeight`, `color` | the row height and how rows are colored |
 | `stackBy` | Kanban: the single select or user field the cards stack by |
 | `dateField`, `endField` | calendar and Gantt: the dates a record starts and ends on |
@@ -197,9 +198,11 @@ does: field defaults, the next autonumber, then what was typed, and
 ## The primary field
 
 `primaryField` names the field that is the record's name. It is always the
-first column and pinned, it cannot be hidden or deleted (the column menu does
-not offer it, the pin splitter stops at it), and it titles the expanded
-record, a gallery card and a calendar event.
+first column, it cannot be hidden or deleted (the column menu does not offer
+it), and it titles the expanded record, a gallery card and a calendar event.
+It is not pinned until someone pins: pinning any field pins the primary field
+too, before it, and unpinning the primary field unpins them all. It never
+pins to the right edge. A field dragged before it goes back after it.
 
 ```svelte
 <SvGrid {data} {columns} primaryField="task" />
@@ -723,8 +726,8 @@ setRecordComments({
 
 The grid's [`pinSplitter`](./columns/column-pinning.md#drag-to-pin) works over
 field columns too: drag the divider at the edge of the pinned columns to pin
-more or fewer. With a `primaryField` it stops at the primary field, which
-stays pinned.
+more or fewer. With a `primaryField` the pinned columns start with it, and
+dragging the divider back to the start unpins them all.
 
 ```svelte
 <SvGrid {data} {columns} showRowNumbers pinSplitter primaryField="task" />
