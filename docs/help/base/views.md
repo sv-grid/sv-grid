@@ -287,7 +287,9 @@ on compact cards and 4:3 on large ones; a card without one has no picture
 (on a board drawn a window at a time it keeps an empty box, so every card
 stays one height). The cover field is not a line on the card too. A long or
 rich text on a card reads as its first lines, without the formatting: 2 on
-compact cards, 4 on large ones. Large cards make the lanes 340px wide.
+compact cards, 4 on large ones. Large cards make the lanes 340px wide
+(`--sg-board-lane-w-large`); on a phone they take the screen's width as
+the other lanes do.
 
 A board that reads its table a page at a time (a data source) keeps the lanes
 the server counts, so it has no rows or quick filters. Deleting a field the

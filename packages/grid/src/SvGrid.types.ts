@@ -770,9 +770,9 @@ export type BoardConfig<TFeatures extends TableFeatures = TableFeatures, TData e
   /** How the `coverImageField` picture fills its box: `'cover'` crops to fill (default), `'contain'` shows the whole image. */
   coverFit?: 'cover' | 'contain';
   /**
-   * `'compact'` (default) or `'large'`: large cards make the lanes 340px wide,
-   * the picture 4:3 instead of 16:9, and a long or rich text field shows 4
-   * lines instead of 2.
+   * `'compact'` (default) or `'large'`: large cards make the lanes 340px wide
+   * (`--sg-board-lane-w-large`), the picture 4:3 instead of 16:9, and a long
+   * or rich text field shows 4 lines instead of 2.
    */
   cardSize?: 'compact' | 'large';
   /**
