@@ -150,6 +150,9 @@
   // where a band is, read from the rows on screen after a scroll or a change of rows.
   let line = $state<HTMLElement | null>(null)
   let mask = $state('')
+  // The footer (summaries, "+ Add row") keeps its buttons: the strip that takes the
+  // pointer stops where the footer starts, which the same measure reads.
+  let footGap = $state(0)
   $effect(() => {
     const box = ctrl.scrollContainer as HTMLElement | null
     const at = line
@@ -157,9 +160,12 @@
     let frame = 0
     const measure = () => {
       frame = 0
+      const own = at.getBoundingClientRect()
+      const foot = box.querySelector('.sv-grid-foot')?.getBoundingClientRect()
+      footGap = foot && foot.height ? Math.max(0, own.bottom - foot.top) : 0
       const bands = box.querySelectorAll('.sv-grid-placeholder-failed')
       if (!bands.length) return void (mask = '')
-      const top = at.getBoundingClientRect().top
+      const top = own.top
       const head = top + (ctrl.headerHeight ?? 0)
       let stops = ''
       for (const b of bands) {
@@ -174,10 +180,13 @@
     const rows = new MutationObserver(soon)
     rows.observe(box, { childList: true, subtree: true, attributeFilter: ['class'] })
     box.addEventListener('scroll', soon, { passive: true })
+    const sized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(soon)
+    sized?.observe(box)
     soon()
     return () => {
       cancelAnimationFrame(frame)
       rows.disconnect()
+      sized?.disconnect()
       box.removeEventListener('scroll', soon)
     }
   })
@@ -203,6 +212,7 @@
     <div
       class="sv-pin-split-hit"
       style:top={`${ctrl.headerHeight ?? 0}px`}
+      style:bottom={`${footGap}px`}
       style:pointer-events={through ? 'none' : undefined}
       role="separator"
       aria-orientation="vertical"
