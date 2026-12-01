@@ -397,12 +397,13 @@ test.describe('A grouped grid is a treegrid', () => {
 })
 
 test.describe('The fill handle in a base', () => {
-  const columnOf = (page: Page, name: string) => page.evaluate((n) => [...document.querySelector('.sv-fbase-grid')!.querySelectorAll('.sv-grid-head th')].findIndex((t) => t.textContent?.trim().startsWith(n)), name)
-  const cell = (page: Page, row: number, col: number) => page.locator('.sv-fbase-grid .sv-grid-body tr').nth(row).locator('td').nth(col)
+  // By the field's id: a row and the header hold different spacer cells while columns scroll unpinned.
+  const columnOf = (page: Page, name: string) => page.evaluate((n) => [...document.querySelector('.sv-fbase-grid')!.querySelectorAll('.sv-grid-head th')].find((t) => t.textContent?.trim().startsWith(n))?.getAttribute('data-svgrid-header-col') ?? '', name)
+  const cell = (page: Page, row: number, col: string) => page.locator('.sv-fbase-grid .sv-grid-body tr').nth(row).locator(`td[data-col-id="${col}"]`)
   // A press on a handle just drawn belongs to the double-click on its cell: a person
   // takes longer than that to reach for it.
   const reach = (page: Page) => page.waitForTimeout(500)
-  async function drag(page: Page, toRow: number, col: number) {
+  async function drag(page: Page, toRow: number, col: string) {
     await reach(page)
     const handle = (await page.locator('.sv-grid-fill-handle').first().boundingBox())!
     const target = (await cell(page, toRow, col).boundingBox())!
@@ -426,6 +427,11 @@ test.describe('The fill handle in a base', () => {
 
   test('in the field a view sorts by, every filled record gets the value and one undo restores them', async ({ page }) => {
     await open(page)
+    // The deal names stay on screen while it scrolls: pin the primary field (nothing is pinned until someone pins).
+    await page.locator('.sv-pin-split-hit').first().focus()
+    await page.keyboard.press('ArrowRight')
+    await page.locator('td[data-pinned="left"]').first().waitFor()
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
     // All deals sorts by Value, highest first. Its handle is past the right edge until scrolled to.
     await page.evaluate(() => {
       let n = document.querySelector('.sv-fbase-grid .sv-grid-body') as HTMLElement | null
