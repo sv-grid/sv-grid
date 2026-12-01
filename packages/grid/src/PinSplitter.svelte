@@ -160,7 +160,8 @@
     let frame = 0
     const measure = () => {
       frame = 0
-      const own = at.getBoundingClientRect()
+      // The divider's own box: the line may be cut short above the footer, the divider is not.
+      const own = (at.parentElement ?? at).getBoundingClientRect()
       const foot = box.querySelector('.sv-grid-foot')?.getBoundingClientRect()
       footGap = foot && foot.height ? Math.max(0, own.bottom - foot.top) : 0
       const bands = box.querySelectorAll('.sv-grid-placeholder-failed')
@@ -208,7 +209,8 @@
       <div class="sv-pin-split-ghost" style:inset-inline-start={`${drag.x}px`} aria-hidden="true"></div>
       <div class="sv-pin-split-tip" aria-hidden="true">{label}</div>
     {/if}
-    <div class="sv-pin-split-line" bind:this={line} style:mask-image={mask || undefined} aria-hidden="true"></div>
+    <!-- With nothing pinned the line stands at the row numbers: it stops above the footer, not through "+ Add row". -->
+    <div class="sv-pin-split-line" bind:this={line} style:mask-image={mask || undefined} style:bottom={shownCount === 0 && footGap ? `${footGap}px` : undefined} aria-hidden="true"></div>
     <div
       class="sv-pin-split-hit"
       style:top={`${ctrl.headerHeight ?? 0}px`}

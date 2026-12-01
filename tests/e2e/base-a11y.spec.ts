@@ -313,6 +313,25 @@ test.describe('SvGrid Base by keyboard, touch and screen reader', () => {
     await expect(grid(page)).toHaveAttribute('aria-activedescendant', /_cell_0_0$/)
   })
 
+  test('with nothing pinned, the pin line and its grip stop above the footer, and "+ Add row" takes the click', async ({ page }) => {
+    await open(page)
+    await expect(page.locator('td[data-pinned="left"]')).toHaveCount(0)
+    const adder = page.locator('.sv-fbase-grid .sv-field-row-adder-button').first()
+    await adder.scrollIntoViewIfNeeded()
+    await page.evaluate(() => document.querySelectorAll('[data-svgrid-enterprise-upgrade]').forEach((n) => n.remove()))
+    const at = await page.evaluate(() => {
+      const foot = document.querySelector('.sv-fbase-grid .sv-grid-foot')!.getBoundingClientRect()
+      const line = document.querySelector('.sv-pin-split-line')!.getBoundingClientRect()
+      const grip = document.querySelector('.sv-pin-split-hit')!.getBoundingClientRect()
+      return { foot: foot.top, line: line.bottom, grip: grip.bottom }
+    })
+    expect(at.line).toBeLessThanOrEqual(at.foot + 1)
+    expect(at.grip).toBeLessThanOrEqual(at.foot + 1)
+    const add = (await adder.boundingBox())!
+    const hit = await page.evaluate(([x, y]) => !!document.elementFromPoint(x!, y!)?.closest('.sv-field-row-adder'), [add.x + 4, add.y + add.height / 2])
+    expect(hit).toBe(true)
+  })
+
   test('the pin line follows the pinned column under right to left', async ({ page }) => {
     await open(page)
     await pinFirst(page)
