@@ -315,6 +315,37 @@ page's text opens the rich text field's usual editor:
 npm i prosemirror-model prosemirror-state prosemirror-view prosemirror-transform prosemirror-commands prosemirror-keymap prosemirror-history prosemirror-inputrules prosemirror-schema-list prosemirror-dropcursor prosemirror-gapcursor
 ```
 
+### Pictures, files, embeds and bookmarks
+
+A picture or file pasted, dropped or picked from "/" is stored through the
+attachment uploader (`setAttachmentUploader`) into the page's `files` field,
+which the page makes ("Page files") with the first one; each becomes a
+picture block (its width dragged from the edge) or a file block. "/video" and
+"/embed" show a link inside the page when it is one of YouTube, Vimeo, Loom,
+Google Docs, Sheets, Slides, Forms and Maps, Figma, Miro, Spotify or Calendly,
+in a sandboxed frame; the page keeps the link and frames it when shown, so any
+other link stays a link. "/bookmark" makes a card with the link's title and
+description from `SvBase`'s `linkPreview`, which your server answers (fetch
+the page there, never from the browser):
+
+```svelte
+<SvBase {tables} linkPreview={(url) => fetch(`/api/preview?url=${encodeURIComponent(url)}`).then((r) => r.json())} />
+```
+
+### Pages inside pages
+
+"/page" makes a sub-page: a record of the same table, linked to this one by
+the page's `parent` field (a link to the same table, made "Parent page" with
+the first). The page shows a trail of the pages it sits in over its title,
+and under its text the pages inside it and the pages linking to it. "@" links
+any page of the table inline, and "/table of contents" lists the headings.
+Links to pages are kept as `#svrec:<record id>` and show the record's name as
+it is now.
+
+```ts
+{ id: 'wiki', name: 'Wiki', columns, page: { body: 'text', icon: 'icon', cover: 'photo', files: 'files', parent: 'up' } }
+```
+
 ## Record ids
 
 A new record gets an id in the page at once, so it can be edited and linked
