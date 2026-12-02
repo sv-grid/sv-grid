@@ -97855,13 +97855,18 @@ record you pick, as if its trigger had happened.
 | Trigger | Runs |
 |---|---|
 | A record is created | When a record is added: "+ Add row", a form, a board lane, a calendar day, another automation. A record brought back by Restore or an undo of a delete is not created, and no rule runs for it |
-| A record changes | When a record is edited; pick fields to run only when one of them changes. A link made from the other table counts: adding a guest to an event from Guests changes the event's Guests field |
+| A record changes | When a record is edited; pick fields to run only when one of them changes. A link made from the other table counts: adding a guest to an event from Guests changes the event's Guests field. "Only when, before the change" (`from`, a condition) runs it only for a record that matched it before: Status changes from Waiting (`from`) to Done (the condition) |
 | A record matches a condition | When a record starts to match the condition. It does not run again while the record keeps matching |
 | A record enters a view | When a record starts to show in a view through its filter (`{ type: 'recordEntersView', view }`), read as the view has it then, so the trigger follows the view. Once; again only after the record has left the view. A view with no filter sets nothing off |
 | A form is sent | When a form view sends a record; pick the form, or any form of the table |
 | A button is pressed | When a Button field is pressed on a record, after the button's own action (a change it makes is in the record the steps read). `{pressed.name}`, `{pressed.email}` and `{pressed.id}` are the person who pressed it |
 | At a scheduled time | Every day at 9, every Monday, every hour, or a cron expression: once for each record that matches the condition then, or once with no record |
 | A webhook is received | On the server: a request to the automation's own address, with no record. The body's values are `{webhook.name}` in the steps ([below](#a-webhook-starts-it)) |
+
+A reminder a number of days before a date is a schedule with a condition on
+the date: every day at 8, Due date is "number of days from now" 3
+(`{ mode: 'daysFromNow', days: 3 }`; `daysAgo` counts back, for "the day
+after it was due").
 
 A paste or a fill that changes several cells of one record is one change to
 it. An undo or a redo is no change: it runs no automation.
@@ -98178,8 +98183,8 @@ setAutomationDrafter({
 ```
 
 The automation is a `BaseAutomation` as the table keeps them; it gets a new
-id. The automations page (`SvBaseAutomations`) has the same box at the top of
-its list and asks with `tableId` `''`: answer `tableId` with the table the
+id. The automations page (`SvBaseAutomations`) has the same box on its Create
+tab and asks with `tableId` `''`: answer `tableId` with the table the
 automation belongs to, and it is added there. `words`, when given, shows under the note. A question shows under the box,
 and so does the message of a rejected promise. Without a drafter there is no
 box.
@@ -98419,7 +98424,26 @@ automations listen to does nothing in the page.
 ## A page of their own
 
 The dialog shows one table's automations. `SvBaseAutomations` shows every
-table's on a page, the way an app gives automations a section of their own:
+table's on a page, the way an app gives automations a section of their own.
+It has two tabs, **Create** and **Manage**, and opens on Create while the base
+has no automations.
+
+**Create** lists ready recipes, written as sentences with blanks in bold:
+"When **status** changes to **something**, notify **someone**", "**N** days
+before **date**, e-mail a reminder to **e-mail**", "When a record is created,
+AI picks **status** from **a field**". They come in categories (status
+changes, new records, dates and reminders, forms and buttons, AI, e-mail and
+messages, other tables, other apps) with a search box, after "Create from
+scratch" and, with a drafter, the "Describe what should happen" box. **Use
+template** opens the sentence with each blank as a picker filled from the
+table: its single select fields and their choices, its dates, its people and
+the base's, its e-mail and phone fields, the other tables. **Add automation**
+adds an ordinary automation, switched on, and opens it in Manage. A recipe no
+table can fill says what it needs ("Needs a date field"). `featured` puts
+recipe ids first (a template's own); `RECIPES` and `buildRecipe` make the same
+automations in code.
+
+**Manage** is the editor:
 
 - **On the left**, every automation of the base, with its table, what sets it
   off and an on/off switch, "+ Create automation" and "Run history".
@@ -98470,6 +98494,7 @@ they were the other table's fields.
 | `serverRuns` | `() => Promise<AutomationRun[]>` | The server's runs, for Run history. |
 | `runner` | automation runner | Runs automations set to "This browser" when tested, and lists their runs. |
 | `records` | `(tableId) => Promise<Row[]>` | Records to test on, for a table whose rows are on a server. Without it, the table's `data`. |
+| `featured` | `string[]` | Recipe ids the Create tab shows first. |
 | `height` | `number \| string` | The page's height (default `'100%'`). |
 
 The page and the dialog edit the same `automations`. When both are on one
