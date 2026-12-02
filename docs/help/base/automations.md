@@ -369,6 +369,29 @@ automation belongs to, and it is added there. `words`, when given, shows under t
 and so does the message of a rejected promise. Without a drafter there is no
 box.
 
+## Send from, and other apps
+
+An app can say where an e-mail step sends from, with `setEmailSenders`: the
+step then shows **Send from** with the app's choices, and the one picked is the
+step's `from` (empty: the app's own way). A choice that is not set up yet is
+offered with its note and a link to `setup`.
+
+```ts
+import { setEmailSenders, setAutomationConnections } from '@svgrid/enterprise/base'
+
+setEmailSenders({
+  list: async () => (await fetch('/api/automations/senders').then((r) => r.json())).senders,
+  setup: '/settings/mail',
+})
+
+// Cards of their own in the Create tab's "Connect other apps", each opening the app's setup.
+setAutomationConnections([
+  { id: 'google', title: 'Google Calendar', text: 'Records with a date are events, both ways.', icon: 'calendar', open: () => openGoogleSetup() },
+])
+```
+
+Your server reads `from` when it sends (`sendEmail` gets the action).
+
 ## Where they run
 
 Each automation says where it runs, under "Runs in":
