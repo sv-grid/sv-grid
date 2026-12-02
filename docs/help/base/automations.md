@@ -170,6 +170,14 @@ runner's `ai` option, on the server `createAutomationServer({ ai })`: a
 function from a prompt to the answer, behind which you call your model, with
 your key on your server.
 
+Tick **Send it the whole base** (`base: true` on the step) and the records of
+every table go after the prompt, a line each with names for links and
+options: a scheduled "Every Monday at 7:00" step asked `What should I do this
+week? Name the customers to call and the products to order.` writes a letter
+about all of it, and an e-mail step after it sends `{ai}`. Past 60,000
+characters each table keeps an even share and says how many it shows
+(`baseText(tables)` builds the text).
+
 ```ts
 createAutomationServer({ tables, ai: async (prompt) => (await anthropic.messages.create({ model, max_tokens: 1000, messages: [{ role: 'user', content: prompt }] })).content[0].text })
 ```
