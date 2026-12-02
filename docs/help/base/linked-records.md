@@ -314,7 +314,8 @@ deal's value on the Deals tab and the account's numbers follow.
 | `aggregation` | Result |
 |---|---|
 | `SUM` | The total; values that are not numbers count as 0. The default |
-| `AVERAGE`, `MIN`, `MAX` | Over the values that read as numbers; empty when there are none |
+| `AVERAGE` | Over the values that read as numbers; empty when there are none |
+| `MIN`, `MAX` | The smallest or largest number; when no value is a number, the earliest or latest date (a "Last order" over the orders' dates), which shows and filters as a date |
 | `COUNT` | How many values are numbers |
 | `COUNTA` | How many values are not empty |
 | `COUNTALL` | How many linked records, empty values included |
@@ -328,7 +329,13 @@ writes its values, so a sum of dollar amounts shows "$78,000". Set
 `precision` (0 to 8) on the rollup and it keeps the symbol at that many
 decimals: "$78,000.00". A rollup with one of these four or with `COUNT`, `COUNTA`
 or `COUNTALL` is a number column: it right-aligns, and its footer offers Sum,
-Average and the other number summaries (step 7).
+Average and the other number summaries (step 7). A `MIN` or `MAX` over a date
+field is a date column instead.
+
+A rollup can read a field the other table works out: a customer's sales are a
+`SUM` over the orders' totals, each itself a rollup of the order's lines. When
+the other table is held on a server, the grid reads those records and adds up
+there, since the server has no column for a worked-out value.
 
 A count field takes only `linkField` and is the number of linked records
 that exist. That differs from a `COUNT` rollup, which counts the linked
