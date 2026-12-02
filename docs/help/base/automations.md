@@ -392,6 +392,16 @@ setAutomationConnections([
 
 Your server reads `from` when it sends (`sendEmail` gets the action).
 
+The Create tab's cards draw SvGrid's own icons; `setAutomationIcons(name => html | null)`
+draws them your way instead (`bell`, `mail`, `phone`, `chat`, `person`, `checklist`,
+`calendar`, `box`, `link`, `ai`, `form`, `table`). Each card is a `data-live-host`, so an
+icon that plays on hover plays when the card is pointed at.
+
+An automation added from a recipe keeps its sentence as `autoName` too. While its name is
+still that, a change to its trigger, condition or steps names it again from what it does
+now ("When Status changes, where Status is Done: Show a notice"); a name the person
+writes stays.
+
 ## Where they run
 
 Each automation says where it runs, under "Runs in":
