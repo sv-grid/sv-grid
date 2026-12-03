@@ -60,7 +60,7 @@ turn it on; a webhook trigger gets an address of its own.
 | Action | What it does |
 |---|---|
 | Update the record | Sets fields of the record that set it off |
-| Create a record | Adds a record to any table of the base; "Link it back" fills a link field of the new record with the record that set it off |
+| Create a record | Adds a record to any table of the base; "Link it back" fills a link field of the new record with the record that set it off. "Fill the table's empty rows first" (on unless `replaceEmpty: false`) asks your server to put it in place of the table's completely empty rows rather than after them; the step only carries the setting |
 | Delete the record | Deletes the record that set it off; inside "Find records", each record found. A table read from a server removes it as a person's delete does (`server.remove` of the runner, the table source's `remove` on the Node server) |
 | Show a notice | A toast; `{Field name}` is that field of the record. `to` (user ids, or `field:<column id>` for the people a person field names) also sends it to their notifications when a server runs the automation |
 | Color the record while it matches | Colors the whole row, or some fields, for as long as the record matches the condition |
