@@ -67,7 +67,7 @@ turn it on; a webhook trigger gets an address of its own.
 | Call a webhook | POSTs the record (or a body you write) to a URL: a team chat, your API. Secrets as `{secret:NAME}`, read on the server only |
 | Send an email | To, subject and text with field names; sent by the [server](#on-the-server) |
 | Send a Slack, Teams or Google Chat message | A message to a channel through the address its chat app gave; only that app's own addresses ([below](#chat-messages)) |
-| Send a text message (SMS or Viber) | A text to phone numbers, or a phone field, by SMS or by Viber; sent by the [server](#on-the-server) through your provider ([below](#text-messages)) |
+| Send a text message (SMS, Viber or WhatsApp) | A text to phone numbers, or a phone field, by SMS, Viber or WhatsApp (an approved template, [below](#whatsapp)); sent by the [server](#on-the-server) through your provider ([below](#text-messages)) |
 | Find records and, for each, do | Steps run on every record of a table that matches a condition ([below](#if-and-find-records)) |
 | If a condition holds, do | Then steps when the record matches, Otherwise steps when it does not |
 | Ask AI | A prompt with field names; the answer goes into a field, and is `{ai}` in the next steps ([below](#ask-ai)) |
@@ -164,6 +164,25 @@ export const automations = createAutomationServer({
   tables,
   sendText: ({ to, text, channel }) => Promise.all(to.map((phone) => texts.send({ phone, text, viber: channel === 'viber' }))),
 })
+```
+
+### WhatsApp
+
+**Send by** WhatsApp sends through a provider that has it (Twilio, Infobip,
+360dialog and the like). WhatsApp lets a business start a conversation only
+with a **Template** approved for its number: write its name (or, for
+Twilio, its Content SID, `HX...`), its **Language** (`en`, `bg`) and its
+**Template values**, one a line in the order of the template's `{{1}}`,
+`{{2}}`..., each naming fields as `{Name}` does. Without a template the
+message goes as it is, which WhatsApp delivers only to people who wrote to
+you in the last 24 hours. `sendText` then gets `channel: 'whatsapp'` and,
+with a template, `template: { name, language, values }`:
+
+```ts
+sendText: ({ to, text, channel, template }) =>
+  channel === 'whatsapp'
+    ? Promise.all(to.map((phone) => whatsapp.send({ phone, text, template })))
+    : Promise.all(to.map((phone) => texts.send({ phone, text, viber: channel === 'viber' }))),
 ```
 
 ## Ask AI

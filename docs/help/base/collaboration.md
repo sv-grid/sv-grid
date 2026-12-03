@@ -903,7 +903,9 @@ words celebrations use) while the record still has open work, the base asks
 "Keep it open" puts the value back; "Close anyway" keeps it. It asks only
 for a single change made with the keyboard or the mouse in the last few
 seconds, so automations, pastes, imports and your own code never stop on
-it. Turn it off for a field with `fieldProps: { closingCheck: false }`.
+it. It is off until you turn it on with `setClosingCheck(true)` (from
+`@svgrid/enterprise/base`); then a field opts out with
+`fieldProps: { closingCheck: false }`.
 `openReasons(ctrl, row, statusColumnId, statusDef)` gives the same list for
 checks of your own.
 
