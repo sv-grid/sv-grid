@@ -93330,6 +93330,13 @@ them.
 Moving and resizing need `editable` on the base. Without it the calendar is
 read-only.
 
+Customize calendar in the view bar adds two things. `laneField` (a single
+select, person or link field) puts people or rooms side by side in Day and
+Week, a column for each value under each day; an event dragged to another
+column changes that field. `backlog: true` shows a "No date yet" list beside
+Day and Week with the records whose `dateField` is empty: drop one on a time
+and it takes that date (an hour long) and the column's value.
+
 A timeline puts the same bars in lanes: one row per value of `laneField`, so
 records that share a person, a property or a channel share a row, and the gaps
 between them show where there is room.
@@ -93949,7 +93956,7 @@ grid has called `onApiReady`; the box does this for you.
 |---|---|---|
 | `'grid'` | `state`, `rowHeight`, `color` | Hide fields, Filter, Group, Sort, Color, Row height |
 | `'kanban'` | `stackBy`: a single select, or a user field with one person | Hide fields, Filter, Sort |
-| `'calendar'` | `dateField`, `endField` (optional), `color` | Hide fields, Filter, Sort, Color |
+| `'calendar'` | `dateField`, `endField` (optional), `color`, `laneField` (optional), `backlog` (optional) | Hide fields, Filter, Sort, Color, Customize calendar |
 | `'timeline'` | `dateField`, `endField`, `laneField` (a single select, person or link field), `zoom` (`day`, `week`, `month`, `year`), `color` | Hide fields, Filter, Sort, Color, Customize timeline |
 | `'gantt'` | `dateField`, `endField`, `progressField`, `dependencyField`, `zoom`, `color` | Hide fields, Filter, Sort, Color, Customize Gantt |
 | `'tree'` | `parentField`: a link field to the same table | Hide fields, Filter, Sort, Color, Row height |
