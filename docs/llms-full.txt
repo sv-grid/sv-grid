@@ -92162,6 +92162,28 @@ If your records already carry a key under another name, set `getRowId` on
 the table, for example `getRowId: (row) => String(row.uuid)`. Links store
 whatever it returns.
 
+## A map of the base
+
+`BaseMap` draws every table as a box with its first 12 fields, a line from
+each link field to its table (named on the line) and a dotted line for each
+lookup, rollup and count through a link. The most linked table sits in the
+middle. Drag to move, scroll or use the buttons to zoom, click a table to
+open it, and "Download picture" saves it as a PNG:
+
+```svelte
+<script>
+  import { BaseMap } from '@svgrid/enterprise/base'
+</script>
+
+<div style="height: 70vh">
+  <BaseMap {tables} title="Projects" onOpen={(tableId) => (activeTable = tableId)} />
+</div>
+```
+
+`tables` is the base's tables as `SvBase` takes them. `mapLines(tables)`
+and `mapLayout(tables, lines)` give the lines and the positions for a map
+of your own.
+
 ## Pitfalls
 
 - **Loaded data is not repaired.** The base does not reconcile the two
@@ -96490,6 +96512,73 @@ only the edited column: send the stamps along, or have the server write
 browser cannot fake. With `onTablesChange` or a table `source` ([Keep a base
 in a database](./data.md)) the stamps travel with the rest of the row.
 
+### Time in status
+
+A `timeInStatus` field shows how long each record has had the value of a
+single select: "40 min", "5 hours", "3 days". `statusField` names the
+select's column id:
+
+```ts
+{ field: 'inStatus', header: 'Time in status', fieldType: 'timeInStatus', fieldProps: { statusField: 'status' } }
+```
+
+Its value is the ISO time the status last changed, and the cell shows the
+time since then. A change to the status in the base sets it to now; a new
+record starts at its creation time. It is read-only and computed: give the
+value from your server when you load the rows (the time of the record's
+last status change in your audit log, or its creation time), and do not
+save it back. Filters, sorts and summaries treat it as a date, so "is
+before one week ago" finds what has waited more than a week.
+
+## Who else is here
+
+Tell the base who else has a record open and the record view names them at
+the top: "Ana is also looking at this record." The base says which record
+it shows through `opened`; send that to your server and ask it who else is
+on the same record:
+
+```ts
+import { setRecordPresence, presenceChanged } from '@svgrid/enterprise/base'
+
+let others: Array<{ id: string; name: string; table: string; record: string }> = []
+setRecordPresence({
+  // { tableId, rowId } when a record opens, null when it closes.
+  opened: (where) => tellServer(where),
+  // Never the signed-in person.
+  here: ({ tableId, rowId }) => others.filter((o) => o.table === tableId && o.record === rowId),
+})
+
+// Each time your server answers (a poll every 15 seconds, or a socket):
+others = answer.people
+presenceChanged()
+```
+
+`setRecordPresence(null)` takes it away. Errors in your functions are
+caught: the record opens either way.
+
+## A warning before closing
+
+When someone sets a status to done by hand (a single select whose value is
+Done, Closed, Paid, Resolved and the like, or a checkbox named so: the same
+words celebrations use) while the record still has open work, the base asks
+"Close it anyway?" first:
+
+- a `checklist` field with items not ticked: "2 of 5 items in Steps are
+  still open.";
+- a link field to records that are not done, when its header reads like a
+  dependency (Depends on, Waits for, Blocked by, After, Needs, and the
+  Bulgarian words for them): "It waits for Order tiles (Depends on), not
+  done yet."
+
+"Keep it open" puts the value back; "Close anyway" keeps it. It asks only
+for a single change made with the keyboard or the mouse in the last few
+seconds, so automations, pastes, imports and your own code never stop on
+it. It is off until you turn it on with `setClosingCheck(true)` (from
+`@svgrid/enterprise/base`); then a field opts out with
+`fieldProps: { closingCheck: false }`.
+`openReasons(ctrl, row, statusColumnId, statusDef)` gives the same list for
+checks of your own.
+
 ## Protected fields
 
 A protected field takes edits from the people it lists. Everyone else sees
@@ -97894,7 +97983,7 @@ turn it on; a webhook trigger gets an address of its own.
 | Call a webhook | POSTs the record (or a body you write) to a URL: a team chat, your API. Secrets as `{secret:NAME}`, read on the server only |
 | Send an email | To, subject and text with field names; sent by the [server](#on-the-server) |
 | Send a Slack, Teams or Google Chat message | A message to a channel through the address its chat app gave; only that app's own addresses ([below](#chat-messages)) |
-| Send a text message (SMS or Viber) | A text to phone numbers, or a phone field, by SMS or by Viber; sent by the [server](#on-the-server) through your provider ([below](#text-messages)) |
+| Send a text message (SMS, Viber or WhatsApp) | A text to phone numbers, or a phone field, by SMS, Viber or WhatsApp (an approved template, [below](#whatsapp)); sent by the [server](#on-the-server) through your provider ([below](#text-messages)) |
 | Find records and, for each, do | Steps run on every record of a table that matches a condition ([below](#if-and-find-records)) |
 | If a condition holds, do | Then steps when the record matches, Otherwise steps when it does not |
 | Ask AI | A prompt with field names; the answer goes into a field, and is `{ai}` in the next steps ([below](#ask-ai)) |
@@ -97991,6 +98080,25 @@ export const automations = createAutomationServer({
   tables,
   sendText: ({ to, text, channel }) => Promise.all(to.map((phone) => texts.send({ phone, text, viber: channel === 'viber' }))),
 })
+```
+
+### WhatsApp
+
+**Send by** WhatsApp sends through a provider that has it (Twilio, Infobip,
+360dialog and the like). WhatsApp lets a business start a conversation only
+with a **Template** approved for its number: write its name (or, for
+Twilio, its Content SID, `HX...`), its **Language** (`en`, `bg`) and its
+**Template values**, one a line in the order of the template's `{{1}}`,
+`{{2}}`..., each naming fields as `{Name}` does. Without a template the
+message goes as it is, which WhatsApp delivers only to people who wrote to
+you in the last 24 hours. `sendText` then gets `channel: 'whatsapp'` and,
+with a template, `template: { name, language, values }`:
+
+```ts
+sendText: ({ to, text, channel, template }) =>
+  channel === 'whatsapp'
+    ? Promise.all(to.map((phone) => whatsapp.send({ phone, text, template })))
+    : Promise.all(to.map((phone) => texts.send({ phone, text, viber: channel === 'viber' }))),
 ```
 
 ## Ask AI
