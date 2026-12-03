@@ -842,6 +842,71 @@ only the edited column: send the stamps along, or have the server write
 browser cannot fake. With `onTablesChange` or a table `source` ([Keep a base
 in a database](./data.md)) the stamps travel with the rest of the row.
 
+### Time in status
+
+A `timeInStatus` field shows how long each record has had the value of a
+single select: "40 min", "5 hours", "3 days". `statusField` names the
+select's column id:
+
+```ts
+{ field: 'inStatus', header: 'Time in status', fieldType: 'timeInStatus', fieldProps: { statusField: 'status' } }
+```
+
+Its value is the ISO time the status last changed, and the cell shows the
+time since then. A change to the status in the base sets it to now; a new
+record starts at its creation time. It is read-only and computed: give the
+value from your server when you load the rows (the time of the record's
+last status change in your audit log, or its creation time), and do not
+save it back. Filters, sorts and summaries treat it as a date, so "is
+before one week ago" finds what has waited more than a week.
+
+## Who else is here
+
+Tell the base who else has a record open and the record view names them at
+the top: "Ana is also looking at this record." The base says which record
+it shows through `opened`; send that to your server and ask it who else is
+on the same record:
+
+```ts
+import { setRecordPresence, presenceChanged } from '@svgrid/enterprise/base'
+
+let others: Array<{ id: string; name: string; table: string; record: string }> = []
+setRecordPresence({
+  // { tableId, rowId } when a record opens, null when it closes.
+  opened: (where) => tellServer(where),
+  // Never the signed-in person.
+  here: ({ tableId, rowId }) => others.filter((o) => o.table === tableId && o.record === rowId),
+})
+
+// Each time your server answers (a poll every 15 seconds, or a socket):
+others = answer.people
+presenceChanged()
+```
+
+`setRecordPresence(null)` takes it away. Errors in your functions are
+caught: the record opens either way.
+
+## A warning before closing
+
+When someone sets a status to done by hand (a single select whose value is
+Done, Closed, Paid, Resolved and the like, or a checkbox named so: the same
+words celebrations use) while the record still has open work, the base asks
+"Close it anyway?" first:
+
+- a `checklist` field with items not ticked: "2 of 5 items in Steps are
+  still open.";
+- a link field to records that are not done, when its header reads like a
+  dependency (Depends on, Waits for, Blocked by, After, Needs, and the
+  Bulgarian words for them): "It waits for Order tiles (Depends on), not
+  done yet."
+
+"Keep it open" puts the value back; "Close anyway" keeps it. It asks only
+for a single change made with the keyboard or the mouse in the last few
+seconds, so automations, pastes, imports and your own code never stop on
+it. Turn it off for a field with `fieldProps: { closingCheck: false }`.
+`openReasons(ctrl, row, statusColumnId, statusDef)` gives the same list for
+checks of your own.
+
 ## Protected fields
 
 A protected field takes edits from the people it lists. Everyone else sees

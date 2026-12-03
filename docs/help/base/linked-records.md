@@ -603,6 +603,28 @@ If your records already carry a key under another name, set `getRowId` on
 the table, for example `getRowId: (row) => String(row.uuid)`. Links store
 whatever it returns.
 
+## A map of the base
+
+`BaseMap` draws every table as a box with its first 12 fields, a line from
+each link field to its table (named on the line) and a dotted line for each
+lookup, rollup and count through a link. The most linked table sits in the
+middle. Drag to move, scroll or use the buttons to zoom, click a table to
+open it, and "Download picture" saves it as a PNG:
+
+```svelte
+<script>
+  import { BaseMap } from '@svgrid/enterprise/base'
+</script>
+
+<div style="height: 70vh">
+  <BaseMap {tables} title="Projects" onOpen={(tableId) => (activeTable = tableId)} />
+</div>
+```
+
+`tables` is the base's tables as `SvBase` takes them. `mapLines(tables)`
+and `mapLayout(tables, lines)` give the lines and the positions for a map
+of your own.
+
 ## Pitfalls
 
 - **Loaded data is not repaired.** The base does not reconcile the two
