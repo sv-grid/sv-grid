@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:f93c0cd8-ef17-4b18-a219-78088d6fc6d9",
+  "serialNumber": "urn:uuid:ad2534eb-e5ca-4dca-aa6f-6bb2a0dde1d1",
   "version": 1,
   "metadata": {
     "tools": {
@@ -16,10 +16,10 @@
     },
     "component": {
       "type": "library",
-      "bom-ref": "pkg:npm/%40svgrid/mcp@3.0.66",
+      "bom-ref": "pkg:npm/%40svgrid/mcp@3.0.67",
       "name": "@svgrid/mcp",
-      "version": "3.0.66",
-      "purl": "pkg:npm/%40svgrid/mcp@3.0.66",
+      "version": "3.0.67",
+      "purl": "pkg:npm/%40svgrid/mcp@3.0.67",
       "scope": "required",
       "licenses": [
         {
@@ -44,7 +44,7 @@
   ],
   "dependencies": [
     {
-      "ref": "pkg:npm/%40svgrid/mcp@3.0.66",
+      "ref": "pkg:npm/%40svgrid/mcp@3.0.67",
       "dependsOn": [
         "pkg:npm/svelte@5.57.3"
       ]
