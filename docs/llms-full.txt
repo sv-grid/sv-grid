@@ -56,7 +56,7 @@ Every feature is off until its prop is set, so an unconfigured grid stays small.
 
 ## About this file
 
-The full SvGrid documentation, generated 2026-12-04 from 483 pages, 21 comparison pages, plus 83 API reference pages. A shorter selection is at https://svgrid.com/llms-small.txt.
+The full SvGrid documentation, generated 2026-12-05 from 483 pages, 21 comparison pages, plus 83 API reference pages. A shorter selection is at https://svgrid.com/llms-small.txt.
 
 <!-- =================================================================
      /docs/getting-started/  (community)
@@ -93384,6 +93384,12 @@ With a single select or a person field every option or person is a lane, empty
 or not; with a link field the lanes are the records the rows link to, named by
 the linked table's primary field.
 
+`dayStart` and `dayEnd` (whole hours, 0 to 24) set the hours a day shows, in a
+timeline's Day and a calendar's Day and Week: a tennis club open from 7 to 22
+sees `dayStart: 7, dayEnd: 22` instead of a day from midnight. Customize
+timeline and Customize calendar have them as **Hours shown**; **All day** takes
+them away.
+
 ## 6. Effort by team
 
 ```ts
@@ -93978,8 +93984,8 @@ grid has called `onApiReady`; the box does this for you.
 |---|---|---|
 | `'grid'` | `state`, `rowHeight`, `color` | Hide fields, Filter, Group, Sort, Color, Row height |
 | `'kanban'` | `stackBy`: a single select, or a user field with one person | Hide fields, Filter, Sort |
-| `'calendar'` | `dateField`, `endField` (optional), `color`, `laneField` (optional), `backlog` (optional) | Hide fields, Filter, Sort, Color, Customize calendar |
-| `'timeline'` | `dateField`, `endField`, `laneField` (a single select, person or link field), `zoom` (`day`, `week`, `month`, `year`), `color` | Hide fields, Filter, Sort, Color, Customize timeline |
+| `'calendar'` | `dateField`, `endField` (optional), `color`, `laneField` (optional), `backlog` (optional), `dayStart` and `dayEnd` (optional) | Hide fields, Filter, Sort, Color, Customize calendar |
+| `'timeline'` | `dateField`, `endField`, `laneField` (a single select, person or link field), `zoom` (`day`, `week`, `month`, `year`), `dayStart` and `dayEnd` (optional), `color` | Hide fields, Filter, Sort, Color, Customize timeline |
 | `'gantt'` | `dateField`, `endField`, `progressField`, `dependencyField`, `zoom`, `color` | Hide fields, Filter, Sort, Color, Customize Gantt |
 | `'tree'` | `parentField`: a link field to the same table | Hide fields, Filter, Sort, Color, Row height |
 | `'gallery'` | `coverField`: an attachment field; `cardSize` (`small`, `medium`, `large`), `coverFit` (`cover`, `contain`), `cardLabels` | Hide fields, Filter, Sort, Customize cards |

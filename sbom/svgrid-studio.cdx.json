@@ -34,10 +34,10 @@
   "components": [
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40svgrid/enterprise@3.1.81",
+      "bom-ref": "pkg:npm/%40svgrid/enterprise@3.1.82",
       "name": "@svgrid/enterprise",
-      "version": "3.1.81",
-      "purl": "pkg:npm/%40svgrid/enterprise@3.1.81",
+      "version": "3.1.82",
+      "purl": "pkg:npm/%40svgrid/enterprise@3.1.82",
       "scope": "required",
       "description": "Runtime dependency (declared range: workspace:^)"
     }
@@ -46,11 +46,11 @@
     {
       "ref": "pkg:npm/%40svgrid/studio@0.8.5",
       "dependsOn": [
-        "pkg:npm/%40svgrid/enterprise@3.1.81"
+        "pkg:npm/%40svgrid/enterprise@3.1.82"
       ]
     },
     {
-      "ref": "pkg:npm/%40svgrid/enterprise@3.1.81",
+      "ref": "pkg:npm/%40svgrid/enterprise@3.1.82",
       "dependsOn": []
     }
   ]
