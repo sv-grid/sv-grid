@@ -275,6 +275,10 @@ full set of lanes, and a band folds from its header; "Uncategorized" shows only
 while a record has no value. Drop a card in another band and that field
 changes too, in the same undo step as the lane.
 
+A card shows each of its fields as the grid's cell does, a formula, lookup,
+rollup or count worked out for the record; a field with nothing in it is left
+off the card.
+
 `fadeField` reads a date, a Created time or a Last modified time. A Last
 modified time fades the cards nobody has changed, as Trello's card aging does:
 a little after a week, more after two and three, most after four, and a card
