@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:f886a8b9-8af5-4bff-a08f-4791d2f11a3f",
+  "serialNumber": "urn:uuid:56aace3a-e80c-4741-a613-d89b583e5227",
   "version": 1,
   "metadata": {
     "tools": {
@@ -16,10 +16,10 @@
     },
     "component": {
       "type": "library",
-      "bom-ref": "pkg:npm/%40svgrid/grid-wc@3.0.95",
+      "bom-ref": "pkg:npm/%40svgrid/grid-wc@3.0.96",
       "name": "@svgrid/grid-wc",
-      "version": "3.0.95",
-      "purl": "pkg:npm/%40svgrid/grid-wc@3.0.95",
+      "version": "3.0.96",
+      "purl": "pkg:npm/%40svgrid/grid-wc@3.0.96",
       "scope": "required",
       "licenses": [
         {
@@ -80,7 +80,7 @@
   ],
   "dependencies": [
     {
-      "ref": "pkg:npm/%40svgrid/grid-wc@3.0.95",
+      "ref": "pkg:npm/%40svgrid/grid-wc@3.0.96",
       "dependsOn": [
         "pkg:npm/%40angular/common@22.1.5",
         "pkg:npm/%40angular/core@22.1.5",
