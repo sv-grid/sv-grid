@@ -372,6 +372,14 @@ through `onSave` after a pause in typing and as the focus leaves it; give it
 <SvPageEditor {html} onSave={(next) => save(next)} upload={storeFile} records={{ find, get, open, makeSubpage }} />
 ```
 
+Your own words go at the end of the "/" menu with `snippets`: each is
+`{label, text, hint?, icon?}`, and picking it types its `text` where the "/"
+was. Use it for marks your app fills in later, such as a reader's name:
+
+```svelte
+<SvPageEditor {html} onSave={save} snippets={[{ label: 'Client: Name', text: '{{Name}}' }, { label: 'Client: Accountant', text: '{{Accountant}}' }]} />
+```
+
 It needs the same ProseMirror packages; without them `onUnavailable` runs and
 you show your own editor.
 
