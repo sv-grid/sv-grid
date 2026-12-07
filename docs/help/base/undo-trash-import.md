@@ -126,6 +126,10 @@ is told the record is gone.
   and "is not empty", one Empty group, sort, count and the link picker. The key stays in the
   column, so a query of your own still sees it. A link written to a marked record, from a
   picker opened before the delete, is stored, shows empty, and the person is told why.
+- A link kept as values on both sides, by a server that keeps the two in step (a REST API
+  of your own, say), works the same way. The page writes no unlink to the linked records
+  before the delete, and no link after the restore or Undo: the server takes the links off
+  with the record, keeps them in its trash, and puts them back with it.
 - Delete forever and Empty trash are final. Each asks first, the item stays in the trash
   until the database has confirmed, and if it refuses (another table still needs the record)
   the person is told and the record can still be restored. In one Empty trash the others go.
