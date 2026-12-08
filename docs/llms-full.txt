@@ -56,7 +56,7 @@ Every feature is off until its prop is set, so an unconfigured grid stays small.
 
 ## About this file
 
-The full SvGrid documentation, generated 2026-12-07 from 483 pages, 21 comparison pages, plus 83 API reference pages. A shorter selection is at https://svgrid.com/llms-small.txt.
+The full SvGrid documentation, generated 2026-12-08 from 483 pages, 21 comparison pages, plus 83 API reference pages. A shorter selection is at https://svgrid.com/llms-small.txt.
 
 <!-- =================================================================
      /docs/getting-started/  (community)
@@ -97998,6 +97998,7 @@ turn it on; a webhook trigger gets an address of its own.
 | Send an email | To, subject and text with field names; sent by the [server](#on-the-server) |
 | Send a Slack, Teams or Google Chat message | A message to a channel through the address its chat app gave; only that app's own addresses ([below](#chat-messages)) |
 | Send a text message (SMS, Viber or WhatsApp) | A text to phone numbers, or a phone field, by SMS, Viber or WhatsApp (an approved template, [below](#whatsapp)); sent by the [server](#on-the-server) through your provider ([below](#text-messages)) |
+| Phone call | The receptionist calls the phone in **Phone to call** (usually a phone field, `{Phone}`) and says why, from **What the call is about** (fields in braces, at most 2000 characters); what happened is written on the record. Made by the [server](#on-the-server) through your provider ([below](#phone-calls)) |
 | Find records and, for each, do | Steps run on every record of a table that matches a condition ([below](#if-and-find-records)) |
 | If a condition holds, do | Then steps when the record matches, Otherwise steps when it does not |
 | Ask AI | A prompt with field names; the answer goes into a field, and is `{ai}` in the next steps ([below](#ask-ai)) |
@@ -98113,6 +98114,32 @@ sendText: ({ to, text, channel, template }) =>
   channel === 'whatsapp'
     ? Promise.all(to.map((phone) => whatsapp.send({ phone, text, template })))
     : Promise.all(to.map((phone) => texts.send({ phone, text, viber: channel === 'viber' }))),
+```
+
+## Phone calls
+
+"Phone call" calls the phone in **Phone to call**: a number with its country
+code (`+359 88 123 4567`), or a phone field in braces (`{Phone}`). The
+receptionist says who it is, then **What the call is about**, which names
+fields in braces (`Your visit on {Date}`) and has at most 2000 characters;
+what happened is written on the record. The step needs a phone to call.
+
+The browser has no phone, so this step runs on the
+[server](#on-the-server): give `createAutomationServer` a `phoneCall`, which
+gets `{ to, about }` with the fields filled in and calls through your phone
+provider. Without one the step fails and says so.
+
+```ts
+import { createAutomationServer, type BaseTable } from '@svgrid/enterprise/base'
+
+// Your tables, and your phone provider's client.
+declare const tables: BaseTable[]
+declare const phone: { call: (c: { to: string; say: string }) => Promise<unknown> }
+
+export const automations = createAutomationServer({
+  tables,
+  phoneCall: ({ to, about }) => phone.call({ to, say: about }),
+})
 ```
 
 ## Ask AI
@@ -98460,6 +98487,8 @@ export const automations = createAutomationServer({
   sendEmail: (m) => mailer.send({ from: 'tracker@example.com', ...m }),
   // "Send a text message": { to, text, channel } to your SMS or Viber provider.
   // sendText: (m) => texts.send(m),
+  // "Phone call": { to, about } to your phone provider.
+  // phoneCall: (c) => phone.call(c),
   onRun: (run) => {
     if (run.status !== 'ok') console.error('automation failed', run)
   },
