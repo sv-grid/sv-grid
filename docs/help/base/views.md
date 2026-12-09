@@ -1215,6 +1215,34 @@ setRecordActions((tableId, record) =>
 )
 ```
 
+## A page for each record: Data and Details
+
+A record window has two tabs in its header. **Data** shows the record's
+fields. **Details** is the record's own page, written as in Notion: headings,
+to-dos, toggles, callouts, columns, pictures and pages inside pages. The page
+is kept in a rich text field of the table (`BaseTable.page.body`).
+
+On a table without a page, whoever may change the table's design sees
+Details too: the first click makes a "Page" field and uses it. Records keep
+opening on Data (`page.opens: 'data'`) until the page settings (the icon beside
+the tabs, on Details) say to open them on Details. A dot on Details tells,
+from Data, that the record's page has text.
+
+An empty page offers templates under it, when the app gives them with
+`setPageTemplates`. Each is the HTML the page editor writes; a click puts it
+in the page, and its emoji becomes the page's icon when the table keeps one.
+
+```ts
+import { setPageTemplates } from '@svgrid/enterprise/base'
+
+setPageTemplates(async (tableId) => [
+  { key: 'meeting', name: 'Meeting notes', about: 'Agenda, notes and who does what.', icon: '🗓️', html: '<h2>Agenda</h2><ol><li><p>First topic</p></li></ol>' },
+  { key: 'handover', name: 'Handover', group: 'Your templates', html: '<h2>What is done</h2><ul class="sv-todo"><li><p>...</p></li></ul>' },
+])
+```
+
+`group` puts cards under a heading; `setPageTemplates(null)` takes them away.
+
 ## Repeating records on a calendar, timeline or Gantt
 
 The app decides which records repeat ("every Monday", "the 1st of each
