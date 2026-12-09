@@ -308,6 +308,11 @@ the request's approver presses Approve). A button that changes a field is
 also held to that field's "Who can edit": it is greyed out for someone who
 may not set the value on this record, with the field's lock as its tooltip.
 
+An open record (the record view, on a computer or a phone) shows the same
+button, pressed the same way: it asks first, shows its done label, and keeps
+to `when` and `who`. When it cannot be pressed there, the reason is written
+under it, since a phone shows no tooltip.
+
 Whatever the action, the automations listening on the button run after it,
 on the record as the action left it. A `link` button with no link to open runs
 them alone, as a button did before it had actions.
