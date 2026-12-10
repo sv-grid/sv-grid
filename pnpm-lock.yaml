@@ -208,6 +208,9 @@ importers:
       svelte:
         specifier: ^5.57.3
         version: 5.57.3(@typescript-eslint/types@8.67.0)
+      temml:
+        specifier: ^0.14.1
+        version: 0.14.1
       typescript:
         specifier: 6.0.3
         version: 6.0.3
@@ -3282,6 +3285,10 @@ packages:
     resolution: {integrity: sha512-uxc/zpqFg6x7C8vOE7lh6Lbda8eEL9zmVm/PLeTPBRhh1xCgdWaQ+J1CUieGpIfm2HdtsUpRv+HshiasBMcc6A==}
     engines: {node: '>=6'}
 
+  temml@0.14.1:
+    resolution: {integrity: sha512-g4mi74qfAvLPLxI6QRnIIxOVhy3q7cZPMrXFWyh0JOVM47yYWpz5zd7n+Sk+aPDEue/t9rvSnxSW7KKvYPJHRg==}
+    engines: {node: '>=18.13.0'}
+
   tiny-emitter@2.1.0:
     resolution: {integrity: sha512-NB6Dk1A9xgQPMoGqC5CVXn123gWyte215ONT5Pp5a0yt4nlEoO1ZWeCwpncaekPHXO60i47ihFnZPiRPjRMq4Q==}
 
@@ -6228,6 +6235,8 @@ snapshots:
   tailwindcss@4.3.0: {}
 
   tapable@2.3.3: {}
+
+  temml@0.14.1: {}
 
   tiny-emitter@2.1.0: {}
 

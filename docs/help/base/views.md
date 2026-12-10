@@ -1267,9 +1267,65 @@ text field and the cover.
 ### The block menu
 
 The handle beside a block (⋮⋮), or a right-click on the block, opens its menu:
-**Ask AI**, **Turn into**, **Colour**, **Copy text**, **Duplicate**,
-**Move up**, **Move down** and **Delete**. Shift with the right-click keeps the
-browser's own menu (to check spelling, for example).
+**Ask AI**, **Turn into**, **Colour**, **Copy text**, **Copy and sync**,
+**Copy link to block**, **Duplicate**, **Move up**, **Move down** and
+**Delete**. Shift with the right-click keeps the browser's own menu (to check
+spelling, for example).
+
+A selection across several blocks picks them (they turn blue): the menu's
+**Turn into**, **Colour**, **Duplicate**, **Move** and **Delete** then act on
+all of them. Shift+click on another block's handle picks every block between.
+
+Shortcuts, as Notion's: Ctrl+Alt+0 text, +1 to +3 headings, +4 to-do, +5
+bulleted list, +6 numbered list, +7 toggle, +8 code (Cmd+Option on a Mac);
+Ctrl+D duplicates the block; Ctrl+Shift+↑/↓ moves it. AltGr (Ctrl+Alt on
+many keyboards) still types its character.
+
+### More blocks
+
+- **Table**: rows of cells holding words; Tab goes to the next cell and adds a
+  row past the last; Enter goes down. A bar over the table adds or removes rows
+  and columns, switches the header row, or deletes it.
+  `<table class="sv-table sv-th">`.
+- **Equation** and **Inline equation**, in TeX (`$$E = mc^2$$` in a line makes
+  one). Drawn as MathML by `temml`, an optional peer loaded on first use;
+  without it the TeX shows. Click one to change it.
+- **Button**: a label and blocks; a click adds a copy of its blocks under it.
+- Pictures: a bar on hover aligns them (left, centre, right), adds a caption,
+  or opens them full size (a double-click does too). The right edge still
+  resizes them.
+- Code blocks: a language picker, and their words coloured.
+- Files: a sound file plays in place; a PDF is read in place.
+- Columns: drag the line between two to share the width (kept in steps of 5,
+  `sv-w-40`); drop a block beside another to put them in columns.
+- **":"** and a word finds an emoji (`:rocket`). **"@"** names a record or a
+  date (`@today`, `@friday 2pm`, `@12.12`, `@remind tomorrow 9:30`, English and
+  Bulgarian words); a click on a date changes it.
+- A link pasted alone asks to stay a link or become a bookmark, an embed, or a
+  mention of the record it opens (`PageRecords.fromLink`). Pasted over words, it
+  links them.
+- **Copy link to block** gives the block an id (`sv-b-<id>`) and copies the
+  record's link with `#sv-b-<id>`; opening it scrolls to the block.
+- **Copy and sync** copies a block's address; pasted on another page of the
+  table it shows that block, kept up to date, changed on its own page
+  (`PageRecords.blockHtml`).
+
+### Comments on words, reminders, history
+
+- Select words and click 💬 in the bar: the comment goes to the record's
+  Activity with the words quoted (`RecordComment.anchor`, `quote`); the words
+  stay highlighted until the thread is resolved. A click on them shows the
+  comment, and a click on the quote shows the words.
+- A date with **Remind me** (`@remind ...`) tells the app through
+  `setPageReminders(fn)`: `{tableId, rowId, title, set: [{id, at, label}],
+  clear: [id]}`, when the person who wrote it adds, moves or removes one.
+- `setPageHistory({ list(ref), get(ref, id) })` gives the "•••" menu **Page
+  history**: the kept versions, one shown beside the list, and **Restore this
+  version** (a change of its own, in Activity).
+- The "•••" menu is there for anyone who sees the page: **Page history**,
+  **Copy link**, **Duplicate page**, **Move to** (under another page of the
+  table), **Export as Markdown** or **HTML**, its words counted and who changed
+  it last. The page options below are for whoever may change the table.
 
 ### AI in a page
 
