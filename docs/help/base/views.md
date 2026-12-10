@@ -1243,6 +1243,12 @@ setPageTemplates(async (tableId) => [
 
 `group` puts cards under a heading; `setPageTemplates(null)` takes them away.
 
+The speech bubble in a record's header hides the Activity panel (changes and
+comments), so the fields or the page take the whole width. It is kept on this
+device for every record (`setRecordActivityShown`, `recordActivityShown`).
+While hidden, the bubble counts the record's comments. A record opened to
+comment (`focus: 'comment'`) shows the panel anyway, that time only.
+
 ## Repeating records on a calendar, timeline or Gantt
 
 The app decides which records repeat ("every Monday", "the 1st of each
