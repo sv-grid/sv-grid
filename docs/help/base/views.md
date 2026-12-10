@@ -1309,6 +1309,11 @@ many keyboards) still types its character.
 - **Copy and sync** copies a block's address; pasted on another page of the
   table it shows that block, kept up to date, changed on its own page
   (`PageRecords.blockHtml`).
+- **"@"** also names a person of `setFieldUsers` (people first). The page keeps
+  `<span class="sv-person sv-u-<id>">@Name</span>`; `PageEditor.people()` lists
+  the ids, so the app can tell the people a save names for the first time.
+- Markdown pasted as text (an AI chat's answer) comes in as blocks, tables
+  (`| a | b |` with a `| --- |` line) and `$$` equations included.
 
 ### Comments on words, reminders, history
 
@@ -1324,8 +1329,14 @@ many keyboards) still types its character.
   version** (a change of its own, in Activity).
 - The "•••" menu is there for anyone who sees the page: **Page history**,
   **Copy link**, **Duplicate page**, **Move to** (under another page of the
-  table), **Export as Markdown** or **HTML**, its words counted and who changed
+  table), **Export as Markdown** or **HTML**, **Print or save as PDF** (the page
+  alone, laid out for paper, toggles open), its words counted and who changed
   it last. The page options below are for whoever may change the table.
+- Two people writing in one page: when a change from elsewhere arrives while
+  words typed here wait to be saved, the two are merged block by block (a
+  three-way merge against the page both started from), and the caret stays in
+  its block. Only when both changed the same blocks does the page ask
+  **Keep my version** or **Show theirs**.
 
 ### AI in a page
 
