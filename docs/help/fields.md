@@ -297,7 +297,7 @@ A Button field draws a button in every record. What it does is its `action`:
 
 Every button also takes `when`, a condition (the view bar's filter, a
 `FieldFilter`): on records that do not match it is greyed out, and its tooltip
-says why. `ask: true` asks before it runs (`askText` is the question, "Are you
+says what it waits for, such as "Only when Status is any of Draft, Decide." `ask: true` asks before it runs (`askText` is the question, "Are you
 sure?" by default); a delete always asks. A person who may only read cannot
 press one that changes records (`update`, `template`, `duplicate`, `delete`,
 `automation`), and a shared base runs none of them.
