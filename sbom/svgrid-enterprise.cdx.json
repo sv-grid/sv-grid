@@ -196,6 +196,15 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/temml@0.14.1",
+      "name": "temml",
+      "version": "0.14.1",
+      "purl": "pkg:npm/temml@0.14.1",
+      "scope": "optional",
+      "description": "Peer dependency (declared range: ^0.14.0)"
+    },
+    {
+      "type": "library",
       "bom-ref": "vendored:smart-ui-export@26.0.8",
       "supplier": {
         "name": "jQWidgets"
@@ -241,6 +250,7 @@
         "pkg:npm/react-dom@19.2.8",
         "pkg:npm/svelte@5.57.3",
         "pkg:npm/vue@3.5.42",
+        "pkg:npm/temml@0.14.1",
         "vendored:smart-ui-export@26.0.8"
       ]
     },
@@ -314,6 +324,10 @@
     },
     {
       "ref": "pkg:npm/vue@3.5.42",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/temml@0.14.1",
       "dependsOn": []
     },
     {
