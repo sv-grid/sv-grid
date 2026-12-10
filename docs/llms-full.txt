@@ -91669,38 +91669,73 @@ What the link needs:
 `multiple: false` lets a deal pick one account. Leave it out and the field
 links many records; that is the type's default.
 
-### Colours, groups, and the tables on the left
+### Colours, pins, groups, and the tables on the left
+
+The tabs are arranged as a browser's tabs. Everything below is offered to a
+person who may change the base's design (`canEditSchema`), never in a shared
+base.
 
 A table's `color` (any CSS colour) is a line of it along the top of its tab,
 as the open tab has; the tab itself stays plain. Tables without one keep the
 plain tabs.
 
-A table's `section` groups its tab with the others of that heading, as a
-browser groups tabs: along the top, the tables with no heading come first,
-then each heading as a small label before its tabs, in the colour of its
-first coloured table. A click on the label folds its tabs away ("Clients
-+2"), remembered on the device; the open table stays in sight. Left and
-Right go through the tabs as shown.
+**The menu of any tab.** Right-click a tab (or press Shift+F10 on it, or click
+the open tab's arrow) for: Rename table, Duplicate table, Pin table or Unpin
+table, Move left and Move right, Add to a new group, Add to (each other
+group), Remove from group, and Delete table.
 
-With many tables, `tablesAt="left"` lists them on the left of the base
-instead, top to bottom, each with a square of its colour. The headings
-are the same there ("Clients", "Money"), and fold the same way. Up and Down
-go through the list. The table menu has "Put under a heading" (a box with the
-headings there to pick from) in both, and the list of tables (the arrow after the tabs) switches
-between "Show the tables on the left" and "Show the tables as tabs". A base
-narrower than 760 px keeps tabs.
+**Order.** The order of the `tables` list is the order of the tabs. Drag a tab
+to its place; a line shows where it lands. Ctrl+Shift+Left and Right move the
+focused tab one place. Dragged inside a group the tab joins it; dropped on a
+group's outer edge a tab from outside stays outside, so a tab can sit between
+two groups; dropped on a group's label it joins that group, at its end.
+
+**Pins.** A pinned table (`pinned: true`) comes first, with a pin before its
+name, and stays in sight however far the other tabs scroll. Drag a tab next to
+a pinned one to pin it. A pinned table keeps its `section`: unpinned, it goes
+back to its group.
+
+**Groups.** A table's `section` puts its tab in a group with the others of that
+name. Along the top a group is a coloured label before its tabs, with a line of
+its colour under them; each group sits where its first table is. A click on the
+label folds its tabs away ("Clients +2"), remembered on the device; the open
+table stays in sight. Drag the label to move the whole group. Right-click it
+for its name, one of nine colours, and Ungroup (its tables stay, in no group).
+The colour is `sectionColor` on every table of the group; a group without one
+takes the colour of its first coloured table.
+
+**The list of all tables** (the arrow after the tabs) is the way to every table
+however many there are: the pinned ones, then the tables and groups in their
+order, each group under its name with a pencil for its name and colour. With
+more than seven tables a "Find a table" box narrows the list, and Enter opens
+the first match. Each row has a handle to drag it (by touch too), a pin, and the
+table's menu; Alt+Up and Alt+Down move the focused row, F2 renames it.
+
+With many tables, `tablesAt="left"` lists them on the left of the base instead,
+top to bottom, each with a square of its colour. The pinned tables are at the
+top, and a group's tables sit in under its heading on a line of its colour; the
+headings fold the same way. Up and Down go through the list, Ctrl+Shift+Up and
+Down move a table. The list of tables switches between "Show the tables on the
+left" and "Show the tables as tabs". A base narrower than 760 px keeps tabs.
 
 ```svelte
 <SvBase
   bind:tables
   tablesAt={layout.at}
   onTablesAt={(at) => save({ at })}
-  onTableSection={(tableId, section) => save({ tableId, section })}
+  onTableOrder={(ids) => save({ order: ids })}
+  onTablePin={(tableId, pinned) => save({ tableId, pinned })}
+  onTableSection={(tableId, section, color) => save({ tableId, section, color })}
+  onTableGroup={(group, change) => save({ group, ...change })}
 />
 ```
 
-`onTablesAt` and `onTableSection` say what to keep: the tables' new `section`
-also reaches `onTablesChange`, as one undo step.
+The callbacks say what to keep. `onTableOrder` has every table's id in the new
+order, after a drag, a move, a pin or a table put in a group. `onTableSection`
+has `color` when the group is new. `onTableGroup` has `{ name }`, `{ color }` or
+`{ ungroup: true }`. The new order, pins and groups also reach `onTablesChange`.
+They are not steps of the history: as in a browser, Undo leaves the tabs where
+they are.
 
 ## 2. Pick linked records
 
@@ -94268,6 +94303,110 @@ setPageTemplates(async (tableId) => [
 ```
 
 `group` puts cards under a heading; `setPageTemplates(null)` takes them away.
+
+The speech bubble in a record's header hides the Activity panel (changes and
+comments), so the fields or the page take the whole width. It is kept on this
+device for every record (`setRecordActivityShown`, `recordActivityShown`).
+While hidden, the bubble counts the record's comments. A record opened to
+comment (`focus: 'comment'`) shows the panel anyway, that time only.
+
+Beside the table (the record docked right), the arrow in the panel's header
+folds it into a narrow tab on the window's right edge, the record's name written
+down it; the table gets the room back. The tab follows the row picked in the
+grid. Clicking it, or opening a record, unfolds the panel
+(`recordDockFolded`, `setRecordDockFolded`).
+
+### Page options
+
+The "•••" button beside the tabs, on Details, holds the table's page options,
+as Notion's: **Style** (`page.font`: `'serif'` or `'mono'`, else the usual
+type), **Small text** (`page.small`), **Lock pages** (`page.locked`: the pages
+are read, not written, until someone who may change the table unlocks them;
+the page says so under its title), then **Open records on Details**, the page
+text field and the cover.
+
+### The block menu
+
+The handle beside a block (⋮⋮), or a right-click on the block, opens its menu:
+**Ask AI**, **Turn into**, **Colour**, **Copy text**, **Copy and sync**,
+**Copy link to block**, **Duplicate**, **Move up**, **Move down** and
+**Delete**. Shift with the right-click keeps the browser's own menu (to check
+spelling, for example).
+
+A selection across several blocks picks them (they turn blue): the menu's
+**Turn into**, **Colour**, **Duplicate**, **Move** and **Delete** then act on
+all of them. Shift+click on another block's handle picks every block between.
+
+Shortcuts, as Notion's: Ctrl+Alt+0 text, +1 to +3 headings, +4 to-do, +5
+bulleted list, +6 numbered list, +7 toggle, +8 code (Cmd+Option on a Mac);
+Ctrl+D duplicates the block; Ctrl+Shift+↑/↓ moves it. AltGr (Ctrl+Alt on
+many keyboards) still types its character.
+
+### More blocks
+
+- **Table**: rows of cells holding words; Tab goes to the next cell and adds a
+  row past the last; Enter goes down. A bar over the table adds or removes rows
+  and columns, switches the header row, or deletes it.
+  `<table class="sv-table sv-th">`.
+- **Equation** and **Inline equation**, in TeX (`$$E = mc^2$$` in a line makes
+  one). Drawn as MathML by `temml`, an optional peer loaded on first use;
+  without it the TeX shows. Click one to change it.
+- **Button**: a label and blocks; a click adds a copy of its blocks under it.
+- Pictures: a bar on hover aligns them (left, centre, right), adds a caption,
+  or opens them full size (a double-click does too). The right edge still
+  resizes them.
+- Code blocks: a language picker, and their words coloured.
+- Files: a sound file plays in place; a PDF is read in place.
+- Columns: drag the line between two to share the width (kept in steps of 5,
+  `sv-w-40`); drop a block beside another to put them in columns.
+- **":"** and a word finds an emoji (`:rocket`). **"@"** names a record or a
+  date (`@today`, `@friday 2pm`, `@12.12`, `@remind tomorrow 9:30`, English and
+  Bulgarian words); a click on a date changes it.
+- A link pasted alone asks to stay a link or become a bookmark, an embed, or a
+  mention of the record it opens (`PageRecords.fromLink`). Pasted over words, it
+  links them.
+- **Copy link to block** gives the block an id (`sv-b-<id>`) and copies the
+  record's link with `#sv-b-<id>`; opening it scrolls to the block.
+- **Copy and sync** copies a block's address; pasted on another page of the
+  table it shows that block, kept up to date, changed on its own page
+  (`PageRecords.blockHtml`).
+
+### Comments on words, reminders, history
+
+- Select words and click 💬 in the bar: the comment goes to the record's
+  Activity with the words quoted (`RecordComment.anchor`, `quote`); the words
+  stay highlighted until the thread is resolved. A click on them shows the
+  comment, and a click on the quote shows the words.
+- A date with **Remind me** (`@remind ...`) tells the app through
+  `setPageReminders(fn)`: `{tableId, rowId, title, set: [{id, at, label}],
+  clear: [id]}`, when the person who wrote it adds, moves or removes one.
+- `setPageHistory({ list(ref), get(ref, id) })` gives the "•••" menu **Page
+  history**: the kept versions, one shown beside the list, and **Restore this
+  version** (a change of its own, in Activity).
+- The "•••" menu is there for anyone who sees the page: **Page history**,
+  **Copy link**, **Duplicate page**, **Move to** (under another page of the
+  table), **Export as Markdown** or **HTML**, its words counted and who changed
+  it last. The page options below are for whoever may change the table.
+
+### AI in a page
+
+With an AI provider (`setAIProvider` in `@svgrid/grid`), a page offers AI as
+Notion AI does. A provider marked `unavailable: true` (one that only explains
+how to turn AI on) counts as none.
+
+- Over selected words (the bar's **Ask AI**, or the block menu's): **Improve
+  writing**, **Fix spelling and grammar**, **Make shorter**, **Make longer**,
+  **Simplify language**, **Change tone**, then **Summarize**, **Explain this**,
+  **Find action items** and **Translate** (19 languages, each in its own name).
+- On an empty line, **/Ask AI** for the whole page: **Continue writing**,
+  **Brainstorm ideas**, **Summarize the page**, **Find action items** and
+  **Translate the page**.
+- Or type a request in the box at the top.
+
+The model answers in Markdown, shown before it goes in. **Replace** puts it in
+place of the words, **Insert below** under their block (**Insert** where
+"/Ask AI" was typed), **Try again** asks again, **Discard** drops it. Requests
+go out with `task: 'summarize'` and the page's text, at most 12,000 characters.
 
 ## Repeating records on a calendar, timeline or Gantt
 
@@ -101772,7 +101911,7 @@ A Button field draws a button in every record. What it does is its `action`:
 
 Every button also takes `when`, a condition (the view bar's filter, a
 `FieldFilter`): on records that do not match it is greyed out, and its tooltip
-says why. `ask: true` asks before it runs (`askText` is the question, "Are you
+says what it waits for, such as "Only when Status is any of Draft, Decide." `ask: true` asks before it runs (`askText` is the question, "Are you
 sure?" by default); a delete always asks. A person who may only read cannot
 press one that changes records (`update`, `template`, `duplicate`, `delete`,
 `automation`), and a shared base runs none of them.
