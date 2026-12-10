@@ -1249,6 +1249,48 @@ device for every record (`setRecordActivityShown`, `recordActivityShown`).
 While hidden, the bubble counts the record's comments. A record opened to
 comment (`focus: 'comment'`) shows the panel anyway, that time only.
 
+Beside the table (the record docked right), the arrow in the panel's header
+folds it into a narrow tab on the window's right edge, the record's name written
+down it; the table gets the room back. The tab follows the row picked in the
+grid. Clicking it, or opening a record, unfolds the panel
+(`recordDockFolded`, `setRecordDockFolded`).
+
+### Page options
+
+The "•••" button beside the tabs, on Details, holds the table's page options,
+as Notion's: **Style** (`page.font`: `'serif'` or `'mono'`, else the usual
+type), **Small text** (`page.small`), **Lock pages** (`page.locked`: the pages
+are read, not written, until someone who may change the table unlocks them;
+the page says so under its title), then **Open records on Details**, the page
+text field and the cover.
+
+### The block menu
+
+The handle beside a block (⋮⋮), or a right-click on the block, opens its menu:
+**Ask AI**, **Turn into**, **Colour**, **Copy text**, **Duplicate**,
+**Move up**, **Move down** and **Delete**. Shift with the right-click keeps the
+browser's own menu (to check spelling, for example).
+
+### AI in a page
+
+With an AI provider (`setAIProvider` in `@svgrid/grid`), a page offers AI as
+Notion AI does. A provider marked `unavailable: true` (one that only explains
+how to turn AI on) counts as none.
+
+- Over selected words (the bar's **Ask AI**, or the block menu's): **Improve
+  writing**, **Fix spelling and grammar**, **Make shorter**, **Make longer**,
+  **Simplify language**, **Change tone**, then **Summarize**, **Explain this**,
+  **Find action items** and **Translate** (19 languages, each in its own name).
+- On an empty line, **/Ask AI** for the whole page: **Continue writing**,
+  **Brainstorm ideas**, **Summarize the page**, **Find action items** and
+  **Translate the page**.
+- Or type a request in the box at the top.
+
+The model answers in Markdown, shown before it goes in. **Replace** puts it in
+place of the words, **Insert below** under their block (**Insert** where
+"/Ask AI" was typed), **Try again** asks again, **Discard** drops it. Requests
+go out with `task: 'summarize'` and the page's text, at most 12,000 characters.
+
 ## Repeating records on a calendar, timeline or Gantt
 
 The app decides which records repeat ("every Monday", "the 1st of each
