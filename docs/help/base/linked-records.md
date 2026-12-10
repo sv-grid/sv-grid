@@ -110,38 +110,73 @@ What the link needs:
 `multiple: false` lets a deal pick one account. Leave it out and the field
 links many records; that is the type's default.
 
-### Colours, groups, and the tables on the left
+### Colours, pins, groups, and the tables on the left
+
+The tabs are arranged as a browser's tabs. Everything below is offered to a
+person who may change the base's design (`canEditSchema`), never in a shared
+base.
 
 A table's `color` (any CSS colour) is a line of it along the top of its tab,
 as the open tab has; the tab itself stays plain. Tables without one keep the
 plain tabs.
 
-A table's `section` groups its tab with the others of that heading, as a
-browser groups tabs: along the top, the tables with no heading come first,
-then each heading as a small label before its tabs, in the colour of its
-first coloured table. A click on the label folds its tabs away ("Clients
-+2"), remembered on the device; the open table stays in sight. Left and
-Right go through the tabs as shown.
+**The menu of any tab.** Right-click a tab (or press Shift+F10 on it, or click
+the open tab's arrow) for: Rename table, Duplicate table, Pin table or Unpin
+table, Move left and Move right, Add to a new group, Add to (each other
+group), Remove from group, and Delete table.
 
-With many tables, `tablesAt="left"` lists them on the left of the base
-instead, top to bottom, each with a square of its colour. The headings
-are the same there ("Clients", "Money"), and fold the same way. Up and Down
-go through the list. The table menu has "Put under a heading" (a box with the
-headings there to pick from) in both, and the list of tables (the arrow after the tabs) switches
-between "Show the tables on the left" and "Show the tables as tabs". A base
-narrower than 760 px keeps tabs.
+**Order.** The order of the `tables` list is the order of the tabs. Drag a tab
+to its place; a line shows where it lands. Ctrl+Shift+Left and Right move the
+focused tab one place. Dragged inside a group the tab joins it; dropped on a
+group's outer edge a tab from outside stays outside, so a tab can sit between
+two groups; dropped on a group's label it joins that group, at its end.
+
+**Pins.** A pinned table (`pinned: true`) comes first, with a pin before its
+name, and stays in sight however far the other tabs scroll. Drag a tab next to
+a pinned one to pin it. A pinned table keeps its `section`: unpinned, it goes
+back to its group.
+
+**Groups.** A table's `section` puts its tab in a group with the others of that
+name. Along the top a group is a coloured label before its tabs, with a line of
+its colour under them; each group sits where its first table is. A click on the
+label folds its tabs away ("Clients +2"), remembered on the device; the open
+table stays in sight. Drag the label to move the whole group. Right-click it
+for its name, one of nine colours, and Ungroup (its tables stay, in no group).
+The colour is `sectionColor` on every table of the group; a group without one
+takes the colour of its first coloured table.
+
+**The list of all tables** (the arrow after the tabs) is the way to every table
+however many there are: the pinned ones, then the tables and groups in their
+order, each group under its name with a pencil for its name and colour. With
+more than seven tables a "Find a table" box narrows the list, and Enter opens
+the first match. Each row has a handle to drag it (by touch too), a pin, and the
+table's menu; Alt+Up and Alt+Down move the focused row, F2 renames it.
+
+With many tables, `tablesAt="left"` lists them on the left of the base instead,
+top to bottom, each with a square of its colour. The pinned tables are at the
+top, and a group's tables sit in under its heading on a line of its colour; the
+headings fold the same way. Up and Down go through the list, Ctrl+Shift+Up and
+Down move a table. The list of tables switches between "Show the tables on the
+left" and "Show the tables as tabs". A base narrower than 760 px keeps tabs.
 
 ```svelte
 <SvBase
   bind:tables
   tablesAt={layout.at}
   onTablesAt={(at) => save({ at })}
-  onTableSection={(tableId, section) => save({ tableId, section })}
+  onTableOrder={(ids) => save({ order: ids })}
+  onTablePin={(tableId, pinned) => save({ tableId, pinned })}
+  onTableSection={(tableId, section, color) => save({ tableId, section, color })}
+  onTableGroup={(group, change) => save({ group, ...change })}
 />
 ```
 
-`onTablesAt` and `onTableSection` say what to keep: the tables' new `section`
-also reaches `onTablesChange`, as one undo step.
+The callbacks say what to keep. `onTableOrder` has every table's id in the new
+order, after a drag, a move, a pin or a table put in a group. `onTableSection`
+has `color` when the group is new. `onTableGroup` has `{ name }`, `{ color }` or
+`{ ungroup: true }`. The new order, pins and groups also reach `onTablesChange`.
+They are not steps of the history: as in a browser, Undo leaves the tabs where
+they are.
 
 ## 2. Pick linked records
 
