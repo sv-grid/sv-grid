@@ -1256,7 +1256,9 @@ Beside the table (the record docked right), the arrow in the panel's header
 folds it into a narrow tab on the window's right edge, the record's name written
 down it; the table gets the room back. The tab follows the row picked in the
 grid. Clicking it, or opening a record, unfolds the panel
-(`recordDockFolded`, `setRecordDockFolded`).
+(`recordDockFolded`, `setRecordDockFolded`). A docked panel 640px wide or
+more shows the Activity panel at its right, as the dialog does; a narrower one
+puts it under the fields.
 
 ### Page options
 
