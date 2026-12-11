@@ -1254,12 +1254,16 @@ device for every record (`setRecordActivityShown`, `recordActivityShown`).
 While hidden, the bubble counts the record's comments. A record opened to
 comment (`focus: 'comment'`) shows the panel anyway, that time only.
 
-A switch at the top of Activity shows **Comments**, **Changes** or **All**,
-each with its count. The choice is kept on this device for every record
-(`setRecordActivityView`, `recordActivityView`); until someone picks one, a
-record with comments opens on Comments, one without on All. Going to a comment
-(from the page, a new one, or `focus: 'comment'`) shows Comments in that record
-without changing the choice.
+Two tabs at the top of Activity, **Comments** and **Changes**, each with its
+count, show one or the other; the box to write a comment is on Comments only.
+The choice is kept on this device for every record (`setRecordActivityView`,
+`recordActivityView`); until someone picks one, a record opens on Comments.
+Going to a comment (from the page, a new one, or `focus: 'comment'`) shows
+Comments in that record without changing the choice.
+
+A splitter on Activity's left edge sets its width (200 to 560px; the arrow keys
+move it too); it is kept on this device (`setRecordActivityWidth`,
+`recordActivityWidth`), and a double click puts the default back.
 
 Beside the table (the record docked right), the arrow in the panel's header
 folds it into a narrow tab on the window's right edge, the record's name written
