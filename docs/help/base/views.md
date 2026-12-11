@@ -1252,13 +1252,21 @@ device for every record (`setRecordActivityShown`, `recordActivityShown`).
 While hidden, the bubble counts the record's comments. A record opened to
 comment (`focus: 'comment'`) shows the panel anyway, that time only.
 
+A switch at the top of Activity shows **Comments**, **Changes** or **All**,
+each with its count. The choice is kept on this device for every record
+(`setRecordActivityView`, `recordActivityView`); until someone picks one, a
+record with comments opens on Comments, one without on All. Going to a comment
+(from the page, a new one, or `focus: 'comment'`) shows Comments in that record
+without changing the choice.
+
 Beside the table (the record docked right), the arrow in the panel's header
 folds it into a narrow tab on the window's right edge, the record's name written
 down it; the table gets the room back. The tab follows the row picked in the
 grid. Clicking it, or opening a record, unfolds the panel
-(`recordDockFolded`, `setRecordDockFolded`). A docked panel 640px wide or
-more shows the Activity panel at its right, as the dialog does; a narrower one
-puts it under the fields.
+(`recordDockFolded`, `setRecordDockFolded`). A double click on the panel's
+left edge (the one dragged to change its width) folds it too. The docked panel
+shows Activity at the right of the fields or the page, as the dialog does; the
+speech bubble hides it for the whole width.
 
 ### Page options
 
