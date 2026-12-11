@@ -97211,6 +97211,15 @@ narrow what they see; with `canEditViews: false` that stays in their page,
 and a dashboard offers no "Edit dashboard". The default, `chrome="base"`, is
 the base as it always was.
 
+For people who use the page and do not shape it (a portal's clients), add
+`viewTools="find"`: the view bar keeps Filter, Sort and search only. Hide
+fields, Group, Color, Row height and the view's Customize button (board,
+list, calendar, timeline, chart, cards, form) are not offered.
+
+```svelte
+<SvBase bind:tables chrome="page" viewTools="find" activeTable="tickets" permissions={{ viewsOnly: ['tickets.open'], canEditViews: false }} />
+```
+
 ## One table
 
 With `data` and `columns` instead of `tables`, `permissions` works the same.
