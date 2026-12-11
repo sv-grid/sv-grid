@@ -1,7 +1,7 @@
 {
   "name": "sv-grid documentation",
   "site": "https://svgrid.com",
-  "generatedAt": "2026-12-11T12:38:53.892Z",
+  "generatedAt": "2026-12-11T16:23:10.535Z",
   "counts": {
     "pages": 483,
     "enterprise": 112,
@@ -2462,7 +2462,7 @@
       "pillar": "base",
       "tier": "enterprise",
       "group": "Build it out",
-      "words": 11505,
+      "words": 11546,
       "lastUpdated": "2026-12-11",
       "demoIds": [
         "513-base-product-roadmap",
