@@ -1245,6 +1245,8 @@ setPageTemplates(async (tableId) => [
 With two groups or more, a dropdown beside the heading shows one group at a
 time (`All` shows every one), each choice with how many templates it holds.
 The groups keep the order the app gives them, so put the most useful first.
+With more than six templates, a search box beside it finds them by name, by
+`about` or by group, in every group, without minding case or accents.
 
 The speech bubble in a record's header hides the Activity panel (changes and
 comments), so the fields or the page take the whole width. It is kept on this
