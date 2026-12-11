@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:3e42b2d1-b8c9-4b63-a54f-fcd953d64f10",
+  "serialNumber": "urn:uuid:5360620c-a59c-473a-a7dc-b896d2b1e7e7",
   "version": 1,
   "metadata": {
     "tools": {
@@ -16,10 +16,10 @@
     },
     "component": {
       "type": "library",
-      "bom-ref": "pkg:npm/%40svgrid/enterprise@3.1.92",
+      "bom-ref": "pkg:npm/%40svgrid/enterprise@3.1.93",
       "name": "@svgrid/enterprise",
-      "version": "3.1.92",
-      "purl": "pkg:npm/%40svgrid/enterprise@3.1.92",
+      "version": "3.1.93",
+      "purl": "pkg:npm/%40svgrid/enterprise@3.1.93",
       "scope": "required",
       "licenses": [
         {
@@ -230,7 +230,7 @@
   ],
   "dependencies": [
     {
-      "ref": "pkg:npm/%40svgrid/enterprise@3.1.92",
+      "ref": "pkg:npm/%40svgrid/enterprise@3.1.93",
       "dependsOn": [
         "pkg:npm/%40svgrid/grid@3.0.43",
         "pkg:npm/jszip@3.10.1",
