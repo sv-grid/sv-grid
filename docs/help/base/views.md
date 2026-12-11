@@ -1242,9 +1242,9 @@ setPageTemplates(async (tableId) => [
 ```
 
 `group` puts cards under a heading; `setPageTemplates(null)` takes them away.
-With two groups or more, a row of chips above the cards names each group with
-how many templates it holds, and shows one group at a time (`All` shows every
-one). The groups keep the order the app gives them, so put the most useful first.
+With two groups or more, a dropdown beside the heading shows one group at a
+time (`All` shows every one), each choice with how many templates it holds.
+The groups keep the order the app gives them, so put the most useful first.
 
 The speech bubble in a record's header hides the Activity panel (changes and
 comments), so the fields or the page take the whole width. It is kept on this
