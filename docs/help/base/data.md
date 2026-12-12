@@ -380,6 +380,17 @@ was. Use it for marks your app fills in later, such as a reader's name:
 <SvPageEditor {html} onSave={save} snippets={[{ label: 'Client: Name', text: '{{Name}}' }, { label: 'Client: Accountant', text: '{{Accountant}}' }]} />
 ```
 
+With `views`, "/linked view" puts a view of another table in the page, read
+only, as a record's page does. `views.list()` gives the views to choose from,
+each `{table, view, title}`; `views.draw(box, ref)` draws the one a page names.
+Without `draw`, the view is drawn from the tables an `SvBase` on the same page
+(or `registerLinkedTable`) has given, with the view's filter and first sort;
+`drawLinkedView` and `pageViewsOf` are exported for a host that draws it itself:
+
+```svelte
+<SvPageEditor {html} onSave={save} views={{ list: () => pageViewsOf(tables), draw: drawLinkedView }} />
+```
+
 It needs the same ProseMirror packages; without them `onUnavailable` runs and
 you show your own editor.
 
