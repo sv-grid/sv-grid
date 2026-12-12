@@ -99226,6 +99226,14 @@ underline, strike, code, a link and a colour, and a handle beside each block
 drags it or turns it into another. It saves after a pause in typing; a
 version saved by someone else meanwhile is never written over without asking.
 
+The "/" menu shows its blocks in groups, each under a small heading: Basic
+blocks, Lists, Media, Advanced, and From your base (linked views and your own
+`snippets`), with "AI" first when the page has AI. A block that Markdown makes
+shows its shortcut on the right (`#` for Heading 1, `-` for Bulleted list,
+`[]` for To-do list, `>` for Quote, three backticks for Code). Typing after the
+"/" filters all groups at once and hides the heading of a group with nothing
+left; Up and Down move through the items across the groups.
+
 The blocks are kept as plain HTML in the rich text field, each marked by a
 class, so exports, cells and anything else that reads the field still show
 every word:
@@ -99270,6 +99278,10 @@ the page's `parent` field (a link to the same table, made "Parent page" with
 the first). The page shows a trail of the pages it sits in over its title,
 and under its text the pages inside it and the pages linking to it. "@" links
 any page of the table inline, and "/table of contents" lists the headings.
+"@" also names people, those given with `setFieldUsers`: each shows their
+photo (`avatarUrl`) in a small circle, or their initial when there is none,
+in the list and in the name it puts in the page. The page keeps only
+`<span class="sv-person sv-u-<id>">@Name</span>`; the photo is drawn when shown.
 Links to pages are kept as `#svrec:<record id>` and show the record's name as
 it is now.
 
@@ -99320,6 +99332,19 @@ Without `draw`, the view is drawn from the tables an `SvBase` on the same page
 
 ```svelte
 <SvPageEditor {html} onSave={save} views={{ list: () => pageViewsOf(tables), draw: drawLinkedView }} />
+```
+
+`highlights` marks words of the page, such as the words comments are about.
+Each is `{id, text}`: the first place the text is found in one block (spaces
+not minding, also across bold words or links) gets a soft yellow background
+with a dotted line under it (class `sv-pe-highlight`, with `data-id`), and a
+click on it calls `onHighlight(id)`, also on a page that is only read. The
+marks are drawn over the page and never saved in its HTML. Give a new array
+to change them: the editor stays open with the caret where it was, and a text
+no longer in the page is simply not marked:
+
+```svelte
+<SvPageEditor {html} onSave={save} highlights={comments.map((c) => ({ id: c.id, text: c.quote }))} onHighlight={(id) => openComment(id)} />
 ```
 
 It needs the same ProseMirror packages; without them `onUnavailable` runs and
