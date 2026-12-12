@@ -410,7 +410,8 @@ with a dotted line under it (class `sv-pe-highlight`, with `data-id`), and a
 click on it calls `onHighlight(id)`, also on a page that is only read. The
 marks are drawn over the page and never saved in its HTML. Give a new array
 to change them: the editor stays open with the caret where it was, and a text
-no longer in the page is simply not marked:
+no longer in the page is simply not marked. Add `every: true` to an item to
+mark each place its text is found, not only the first:
 
 ```svelte
 <SvPageEditor {html} onSave={save} highlights={comments.map((c) => ({ id: c.id, text: c.quote }))} onHighlight={(id) => openComment(id)} />
