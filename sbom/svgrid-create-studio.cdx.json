@@ -34,10 +34,10 @@
   "components": [
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40svgrid/enterprise@3.1.98",
+      "bom-ref": "pkg:npm/%40svgrid/enterprise@3.1.99",
       "name": "@svgrid/enterprise",
-      "version": "3.1.98",
-      "purl": "pkg:npm/%40svgrid/enterprise@3.1.98",
+      "version": "3.1.99",
+      "purl": "pkg:npm/%40svgrid/enterprise@3.1.99",
       "scope": "required",
       "description": "Runtime dependency (declared range: workspace:^)"
     }
@@ -46,11 +46,11 @@
     {
       "ref": "pkg:npm/%40svgrid/create-studio@0.8.2",
       "dependsOn": [
-        "pkg:npm/%40svgrid/enterprise@3.1.98"
+        "pkg:npm/%40svgrid/enterprise@3.1.99"
       ]
     },
     {
-      "ref": "pkg:npm/%40svgrid/enterprise@3.1.98",
+      "ref": "pkg:npm/%40svgrid/enterprise@3.1.99",
       "dependsOn": []
     }
   ]

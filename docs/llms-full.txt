@@ -93994,6 +93994,28 @@ closes the list, then clears the box. `search={false}` on `SvBase` leaves the
 box out. A shared base (`readOnly`) keeps it, over the tables and fields the
 share shows.
 
+Your app's own results can join the list after the tables, such as its pages
+or notes. `searchMore` is asked a moment after the last key, as a table read
+from a server is, and answers groups of hits; `onSearchMore` gets the group's
+name and the hit's id when one is picked by a click or Enter, and the list
+closes as it does for a record:
+
+```svelte
+<SvBase
+  {tables}
+  searchMore={async (q) => [{ name: 'Wiki pages', hits: await findPages(q) }]}
+  onSearchMore={(group, id) => openPage(id)}
+/>
+```
+
+Each hit is `{ id, title, text?, icon? }`, and a group may say its `total`
+("N more in Wiki pages"). The groups look like the tables' ones: the name as
+the heading, each hit's title (after its icon), and the query's words marked
+in `text`, cut around them, or in the title when there is no text. Up, Down
+and Enter reach them too. An answer to an older query is dropped, and one that
+fails leaves the tables' matches as they are. `searchMoreGroups` turns such an
+answer into the box's groups, for a search of your own.
+
 The same search runs without the box, for a command palette of your own or
 on a server:
 
