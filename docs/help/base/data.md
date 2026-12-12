@@ -417,6 +417,47 @@ mark each place its text is found, not only the first:
 <SvPageEditor {html} onSave={save} highlights={comments.map((c) => ({ id: c.id, text: c.quote }))} onHighlight={(id) => openComment(id)} />
 ```
 
+### Writing a page together
+
+Several people can write in the same page at once and see each other's
+words and carets, as in Notion. The editor uses `prosemirror-collab` (an
+optional peer: install it); your server keeps the authority, a list of
+steps with their versions, and takes steps only from its current version.
+Over a WebSocket or plain polling, the editor's side is the same:
+
+```svelte
+<script>
+  let ed
+  async function begin() {
+    // The page as the server keeps it (JSON from ed.collab.json(), or its HTML) at a version, and the steps since.
+    const s = await server.join(pageId)
+    await ed.collab.start({ version: s.version, doc: s.doc, html: s.html, steps: s.steps, clientIDs: s.clients, clientID: tabId })
+  }
+  async function sync() {
+    const mine = ed.collab.sendable()   // {version, steps, clientID} or null
+    const answer = await server.sync(pageId, mine, ed.collab.version())
+    // Its own steps come back too: they confirm what was sent. A refused send is rebased, then sent again.
+    ed.collab.receive(answer.steps, answer.clients)
+    ed.collab.peers(answer.peers)       // [{id, name, color, from, to}]
+  }
+</script>
+
+<SvPageEditor {html} onSave={save} onReady={(e) => (ed = e)} onSteps={() => sync()} />
+```
+
+`onSteps` runs after each change typed here (not after a pause), so steps
+go out at once. Steps from the others are not handed to `onSave`: save the
+page from the tab that typed, with the version and `ed.collab.json()` so a
+new joiner can start from it. `collab.peers` draws each other writer's caret
+in their colour with their name over it (classes `sv-pe-peer` and
+`sv-pe-peer-name`), and their selection tinted (`sv-pe-peer-sel`); the
+marks move with the text and are never saved. Words typed before joining
+are kept: pass `mine: {base, html}` to `start` (the page as last saved here
+and as it is now), and they go on top of the server's page, merged block by
+block, as this editor's own steps. `collab.replace(html)` makes the page new
+HTML as a change of this editor (a template picked), `collab.stop()` goes
+back to one writer. Without `start` nothing changes.
+
 It needs the same ProseMirror packages; without them `onUnavailable` runs and
 you show your own editor.
 
