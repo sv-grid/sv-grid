@@ -1,5 +1,5 @@
 ---
-'@svgrid/enterprise': major
+'@svgrid/enterprise': minor
 ---
 
 Automations are no longer part of SvGrid. The editor (the view bar's
