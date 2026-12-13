@@ -1240,9 +1240,14 @@ setRecordActions((tableId, record) =>
 ## A page for each record: Data and Details
 
 A record window has two tabs in its header. **Data** shows the record's
-fields. **Details** is the record's own page, written as in Notion: headings,
-to-dos, toggles, callouts, columns, pictures and pages inside pages. The page
-is kept in a rich text field of the table (`BaseTable.page.body`).
+fields. **Details** is the record's own page, written in the page editor the
+app gives (see [Your own page editor](#your-own-page-editor)). The page is
+kept in a rich text field of the table (`BaseTable.page.body`).
+
+SvGrid has no page editor of its own. With none given, a record window shows
+no Details tab: the page's text, icon and files are fields on Data like the
+others, and the table's `page` setting stays as it is, for when an editor is
+given.
 
 On a table without a page, whoever may change the table's design sees
 Details too: the first click makes a "Page" field and uses it. Records keep
@@ -1250,25 +1255,11 @@ opening on Data (`page.opens: 'data'`) until the page settings (the icon beside
 the tabs, on Details) say to open them on Details. A dot on Details tells,
 from Data, that the record's page has text.
 
-An empty page offers templates under it, when the app gives them with
-`setPageTemplates`. Each is the HTML the page editor writes; a click puts it
-in the page, and its emoji becomes the page's icon when the table keeps one.
-
-```ts
-import { setPageTemplates } from '@svgrid/enterprise/base'
-
-setPageTemplates(async (tableId) => [
-  { key: 'meeting', name: 'Meeting notes', about: 'Agenda, notes and who does what.', icon: '🗓️', html: '<h2>Agenda</h2><ol><li><p>First topic</p></li></ol>' },
-  { key: 'handover', name: 'Handover', group: 'Your templates', html: '<h2>What is done</h2><ul class="sv-todo"><li><p>...</p></li></ul>' },
-])
-```
-
-`group` puts cards under a heading; `setPageTemplates(null)` takes them away.
-With two groups or more, a dropdown beside the heading shows one group at a
-time (`All` shows every one), each choice with how many templates it holds.
-The groups keep the order the app gives them, so put the most useful first.
-With more than six templates, a search box beside it finds them by name, by
-`about` or by group, in every group, without minding case or accents.
+An empty page offers templates under it when the app's editor has them
+(`hasPageTemplates()` true): the record window asks `pageTemplatesFor(tableId)`
+for the table's and shows them with the editor's `PageStart`. A pick puts its
+HTML in the page, and its emoji (`icon`) becomes the page's icon when the
+table keeps one.
 
 The speech bubble in a record's header hides the Activity panel (changes and
 comments), so the fields or the page take the whole width. It is kept on this
@@ -1298,134 +1289,75 @@ speech bubble hides it for the whole width.
 
 ### Page options
 
-The "•••" button beside the tabs, on Details, holds the table's page options,
-as Notion's: **Style** (`page.font`: `'serif'` or `'mono'`, else the usual
-type), **Small text** (`page.small`), **Lock pages** (`page.locked`: the pages
-are read, not written, until someone who may change the table unlocks them;
-the page says so under its title), then **Open records on Details**, the page
-text field and the cover.
+The "•••" button beside the tabs, on Details, opens the editor's
+`PageSettings` with the table's page setting. The record window does what the
+setting says: `page.font` (`'serif'` or `'mono'`, else the usual type) and
+`page.small` (small text) set the page's look; `page.locked` shows the pages
+read, not written, until someone who may change the table unlocks them (the
+page says so under its title, with **Unlock**); `page.opens` says which tab a
+record opens on.
 
-### The block menu
-
-The handle beside a block (⋮⋮), or a right-click on the block, opens its menu:
-**Ask AI**, **Turn into**, **Colour**, **Copy text**, **Copy and sync**,
-**Copy link to block**, **Duplicate**, **Move up**, **Move down** and
-**Delete**. Shift with the right-click keeps the browser's own menu (to check
-spelling, for example).
-
-A selection across several blocks picks them (they turn blue): the menu's
-**Turn into**, **Colour**, **Duplicate**, **Move** and **Delete** then act on
-all of them. Shift+click on another block's handle picks every block between.
-
-Shortcuts, as Notion's: Ctrl+Alt+0 text, +1 to +3 headings, +4 to-do, +5
-bulleted list, +6 numbered list, +7 toggle, +8 code (Cmd+Option on a Mac);
-Ctrl+D duplicates the block; Ctrl+Shift+↑/↓ moves it. AltGr (Ctrl+Alt on
-many keyboards) still types its character.
-
-### More blocks
-
-- **Table**: rows of cells holding words; Tab goes to the next cell and adds a
-  row past the last; Enter goes down. A bar over the table adds or removes rows
-  and columns, switches the header row, or deletes it.
-  `<table class="sv-table sv-th">`.
-- **Equation** and **Inline equation**, in TeX (`$$E = mc^2$$` in a line makes
-  one). Drawn as MathML by `temml`, an optional peer loaded on first use;
-  without it the TeX shows. Click one to change it.
-- **Button**: a label and blocks; a click adds a copy of its blocks under it.
-- Pictures: a bar on hover aligns them (left, centre, right), adds a caption,
-  or opens them full size (a double-click does too). The right edge still
-  resizes them.
-- Code blocks: a language picker, and their words coloured.
-- Files: a sound file plays in place; a PDF is read in place.
-- Columns: drag the line between two to share the width (kept in steps of 5,
-  `sv-w-40`); drop a block beside another to put them in columns.
-- **":"** and a word finds an emoji (`:rocket`). **"@"** names a record or a
-  date (`@today`, `@friday 2pm`, `@12.12`, `@remind tomorrow 9:30`, English and
-  Bulgarian words); a click on a date changes it.
-- A link pasted alone asks to stay a link or become a bookmark, an embed, or a
-  mention of the record it opens (`PageRecords.fromLink`). Pasted over words, it
-  links them.
-- **Copy link to block** gives the block an id (`sv-b-<id>`) and copies the
-  record's link with `#sv-b-<id>`; opening it scrolls to the block.
-- **Copy and sync** copies a block's address; pasted on another page of the
-  table it shows that block, kept up to date, changed on its own page
-  (`PageRecords.blockHtml`).
-- **"@"** also names a person of `setFieldUsers` (people first). The page keeps
-  `<span class="sv-person sv-u-<id>">@Name</span>`; `PageEditor.people()` lists
-  the ids, so the app can tell the people a save names for the first time.
-- Markdown pasted as text (an AI chat's answer) comes in as blocks, tables
-  (`| a | b |` with a `| --- |` line) and `$$` equations included.
+The menu also has the record window's actions and lines, for anyone who sees
+the page: **Page history** (when the editor keeps history), **Copy link**,
+**Duplicate page**, **Move to** (under another page of the table), **Export
+as Markdown** or **HTML**, **Print or save as PDF**, the page's words counted
+(the editor's `wordCount`) and who changed it last.
 
 ### Comments on words, reminders, history
 
-- Select words and click 💬 in the bar: the comment goes to the record's
-  Activity with the words quoted (`RecordComment.anchor`, `quote`); the words
-  stay highlighted until the thread is resolved. A click on them shows the
-  comment, and a click on the quote shows the words.
-- A date with **Remind me** (`@remind ...`) tells the app through
-  `setPageReminders(fn)`: `{tableId, rowId, title, set: [{id, at, label}],
-  clear: [id]}`, when the person who wrote it adds, moves or removes one.
-- `setPageHistory({ list(ref), get(ref, id) })` gives the "•••" menu **Page
-  history**: the kept versions, one shown beside the list, and **Restore this
-  version** (a change of its own, in Activity).
-- The "•••" menu is there for anyone who sees the page: **Page history**,
-  **Copy link**, **Duplicate page**, **Move to** (under another page of the
-  table), **Export as Markdown** or **HTML**, **Print or save as PDF** (the page
-  alone, laid out for paper, toggles open), its words counted and who changed
-  it last. The page options below are for whoever may change the table.
-- Two people writing in one page: when a change from elsewhere arrives while
-  words typed here wait to be saved, the two are merged block by block (a
-  three-way merge against the page both started from), and the caret stays in
-  its block. Only when both changed the same blocks does the page ask
-  **Keep my version** or **Show theirs**.
+- Comments on words: the editor's handle (given through `onReady`) shows the
+  words a comment is about (`showComment(id)`); a comment keeps them in
+  `RecordComment.anchor` and `quote`, and goes to the record's Activity.
+- Reminders: the editor calls `onReminders({ set: [{id, at, label}], clear: [id] })`
+  and the record window hands it on, with the table, the record and its title,
+  to the editor's `pageRemindersHook()`.
+- History: when the editor's `pageHistory()` gives a source, **Page history**
+  opens its `PageHistory`, and the version it puts back is a change of its own,
+  in Activity.
 
 ### Your own page editor
 
-An app with a page editor of its own (a copy of SvGrid's, say) gives it to
-the record window, and SvGrid's own is then never read:
+The app gives the page editor, to every record window or to one base:
 
 ```ts
 import { setPageEditor } from '@svgrid/enterprise/base'
 import * as myPages from './my-page-editor/kit'
 
-setPageEditor(myPages) // every record window; setPageEditor(null) for SvGrid's again
+setPageEditor(myPages) // every record window; setPageEditor(null): none, and no Details tab
 ```
 
-or to one base: `<SvBase pageEditor={myPages} ... />`. A kit
-(`PageEditorKit`) has what the record window draws a Details page with, by
-the names SvGrid's own has them (`fields/page/kit.ts`): `loadEditor()` (the
-block editor, loaded when a page is first written in), the components
-`PageBlocks`, `PageSettings`, `PageStart`, `PageHistory` and `EmojiPicker`,
-and `hasPageTemplates`, `pageTemplatesFor`, `pageHistory`,
-`pageRemindersHook`, `frameEmbeds`, `livePage`, `blockById`, `flashBlock`,
-`drawLinkedView`, `pageViewsOf`, `viewRefOf`, `pageMarkdown`, `wordCount`,
-`printPage` and `download`. The record window keeps the rest: the tabs, the
-cover and icon fields, sub-pages and their trail, comments on words, **Move
-to**. Without a kit, a base whose tables have pages reads SvGrid's own as it
-mounts; a base without pages never reads it.
+```svelte
+<SvBase {tables} pageEditor={myPages} />
+```
 
-`richHtml` and `richCellHtml` (a rich text value as safe HTML) are exported
-for such an editor too.
+A base's `pageEditor` wins over `setPageEditor`. A kit (`PageEditorKit`) has
+what the record window draws a Details page with; the record window keeps the
+rest: the tabs, the cover and icon fields, sub-pages and their trail, comments,
+**Move to**.
 
-### AI in a page
+| Member | What the record window does with it |
+|---|---|
+| `loadEditor()` | Loads the block editor (`{ default: Component }`) when a page is first written in. Props: `html`, `onSave(html)`, `onUnavailable()`, `upload`, `preview`, `onError(message)`, `records` (`PageRecords`), `views`, `links`, `blockLink`, `recordRef` (`{id, title}`), `comments`, `onReminders`, `onReady(handle)`. A failed load leaves the page to the rich text field's editor. |
+| `PageBlocks` | Wraps the page's text, read or written (its `children`): the blocks' look. |
+| `PageSettings` | The "•••" menu. Props: `page`, `fields` (`{id, name, type}`), `canDesign`, `actions` (`{id, label, run}`), `info` (lines), `onChange(page)`, `onMakeBody()`, `onClose()`. |
+| `PageStart` | An empty page's templates. Props: `templates` (`PageTemplate[]`), `onPick(template)`. |
+| `PageHistory` | Earlier versions. Props: `source` (what `pageHistory()` gave), `ref` (`{tableId, rowId, field}`), `onClose()`, `onRestore(html)`. |
+| `EmojiPicker` | The page's icon. Props: `value`, `onPick(emoji or null)`, `onClose()`. |
+| `hasPageTemplates()`, `pageTemplatesFor(tableId)` | Whether an empty page offers templates, and which. |
+| `pageHistory()`, `pageRemindersHook()` | The history source and the reminders hook, or null. |
+| `frameEmbeds(root)`, `livePage(root)`, `blockById(root, id)`, `flashBlock(el)` | A page read without the editor: its embeds framed, its live parts drawn, a block found and shown. |
+| `drawLinkedView(box, ref)`, `pageViewsOf(tables)`, `viewRefOf(href)` | Views of the base's tables inside a page. |
+| `pageMarkdown(html, title)`, `wordCount(html)`, `printPage(title, html)`, `download(name, text, type)` | Export, the word count and printing. |
 
-With an AI provider (`setAIProvider` in `@svgrid/grid`), a page offers AI as
-Notion AI does. A provider marked `unavailable: true` (one that only explains
-how to turn AI on) counts as none.
+`PageRecord`, `PageRecords`, `PageReminder`, `PageTemplate` and
+`PageEditorHandle` (what `onReady` hands back: `showComment(id)`) are exported
+with `PageEditorKit`. `richHtml` and `richCellHtml` (a rich text value as safe
+HTML) are exported for such an editor too.
 
-- Over selected words (the bar's **Ask AI**, or the block menu's): **Improve
-  writing**, **Fix spelling and grammar**, **Make shorter**, **Make longer**,
-  **Simplify language**, **Change tone**, then **Summarize**, **Explain this**,
-  **Find action items** and **Translate** (19 languages, each in its own name).
-- On an empty line, **/Ask AI** for the whole page: **Continue writing**,
-  **Brainstorm ideas**, **Summarize the page**, **Find action items** and
-  **Translate the page**.
-- Or type a request in the box at the top.
-
-The model answers in Markdown, shown before it goes in. **Replace** puts it in
-place of the words, **Insert below** under their block (**Insert** where
-"/Ask AI" was typed), **Try again** asks again, **Discard** drops it. Requests
-go out with `task: 'summarize'` and the page's text, at most 12,000 characters.
+Up to 3.2, SvGrid had a page editor of its own, read when no app gave one.
+3.3.0 removed it: `SvPageEditor`, `setPageTemplates`, `setPageHistory`,
+`setPageReminders`, `drawLinkedView`, `pageViewsOf`, `readingStep` and the
+editor's types are gone, and ProseMirror and `temml` are no longer peers.
 
 ## Repeating records on a calendar, timeline or Gantt
 

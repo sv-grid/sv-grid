@@ -253,10 +253,10 @@ the table's design on your server.
 
 ## Records as pages
 
-A table's `page` makes its records open as pages, as Notion's do: a cover
-picture, an icon, the record's name large as the title, the other fields in
-a short block (five, the rest a click away), then the page's text across the
-width. Each names a field of the table by its id: `body` a rich text field,
+A table's `page`, with a page editor the app gives (see
+[Writing a page](#writing-a-page)), makes its records open as pages, as
+Notion's do: a cover picture, an icon, the record's name large as the title,
+then the page's text across the width, on the record's Details tab. Each names a field of the table by its id: `body` a rich text field,
 `icon` a text field holding an emoji, `cover` an attachment field whose first
 picture is the banner.
 
@@ -269,8 +269,8 @@ picture is the banner.
 }
 ```
 
-"Page" in a record's header turns it on and off for whoever may change the
-table's design, and makes a rich text field "Page" when the table has none;
+Details in a record's header is there for whoever may change the table's
+design, and makes a rich text field "Page" when the table has none;
 the changed table comes back through `onTablesChange`. A page's fields stay
 editable when the view hides them: the base writes them as an edit (undo,
 the record's activity, the table's source).
@@ -286,55 +286,23 @@ the person's own choice of where records open.
 
 ### Writing a page
 
-The page's text is written in blocks, as Notion's: text, three headings,
-bulleted, numbered and to-do lists, toggles and toggle headings, quotes,
-callouts, dividers, code and two or three columns. "/" opens a menu of them,
-Markdown typed at a line's start makes them (`# `, `- `, `1. `, `[] `, `> `,
-three backticks, `---`), a bar over selected words sets bold, italic,
-underline, strike, code, a link and a colour, and a handle beside each block
-drags it or turns it into another. It saves after a pause in typing; a
-version saved by someone else meanwhile is never written over without asking.
+SvGrid has no page editor of its own: the app gives one with `setPageEditor`
+(or `SvBase`'s `pageEditor`), as [A page for each record](./views.md#your-own-page-editor)
+shows. Without one, a record window shows no Details tab, and the page's
+fields (its text, icon and files) are on Data like any other field; the
+table's `page` setting is kept as it is.
 
-The "/" menu shows its blocks in groups, each under a small heading: Basic
-blocks, Lists, Media, Advanced, and From your base (linked views, shared blocks and your own
-`snippets`), with "AI" first when the page has AI. A block that Markdown makes
-shows its shortcut on the right (`#` for Heading 1, `-` for Bulleted list,
-`[]` for To-do list, `>` for Quote, three backticks for Code). Typing after the
-"/" filters all groups at once and hides the heading of a group with nothing
-left; Up and Down move through the items across the groups.
+The page's text is plain HTML in the rich text field, so exports, cells and
+anything else that reads the field still show every word. A page that is only
+read (locked, or before the app's editor has loaded) is shown through
+`richCellHtml`, the same safe HTML a cell shows.
 
-The blocks are kept as plain HTML in the rich text field, each marked by a
-class, so exports, cells and anything else that reads the field still show
-every word:
-
-| Block | HTML |
-|---|---|
-| To-do list | `<ul class="sv-todo"><li class="sv-done">...</li></ul>` |
-| Toggle | `<div class="sv-toggle sv-open"><p class="sv-toggle-title">...</p><div class="sv-toggle-body">...</div></div>` |
-| Callout | `<div class="sv-callout sv-c-blue"><span class="sv-callout-icon">💡</span><div class="sv-callout-body">...</div></div>` |
-| Columns | `<div class="sv-columns"><div class="sv-column">...</div>...</div>` |
-| Colour, highlight | `<span class="sv-c-red">`, `<mark class="sv-h-yellow">` |
-
-The block editor is ProseMirror, an optional peer of `@svgrid/enterprise`,
-loaded when a page is first written in. Install it to have it; without it the
-page's text opens the rich text field's usual editor:
-
-```bash
-npm i prosemirror-model prosemirror-state prosemirror-view prosemirror-transform prosemirror-commands prosemirror-keymap prosemirror-history prosemirror-inputrules prosemirror-schema-list prosemirror-dropcursor prosemirror-gapcursor
-```
-
-### Pictures, files, embeds and bookmarks
-
-A picture or file pasted, dropped or picked from "/" is stored through the
-attachment uploader (`setAttachmentUploader`) into the page's `files` field,
-which the page makes ("Page files") with the first one; each becomes a
-picture block (its width dragged from the edge) or a file block. "/video" and
-"/embed" show a link inside the page when it is one of YouTube, Vimeo, Loom,
-Google Docs, Sheets, Slides, Forms and Maps, Figma, Miro, Spotify or Calendly,
-in a sandboxed frame; the page keeps the link and frames it when shown, so any
-other link stays a link. "/bookmark" makes a card with the link's title and
-description from `SvBase`'s `linkPreview`, which your server answers (fetch
-the page there, never from the browser):
+Pictures and files the app's editor uploads (its `upload` prop) are stored
+through the attachment uploader (`setAttachmentUploader`) into the page's
+`files` field, which the record window makes ("Page files") with the first
+one. `SvBase`'s `linkPreview` is handed to the editor as `preview`, for
+bookmarks; your server answers it (fetch the page there, never from the
+browser):
 
 ```svelte
 <SvBase {tables} linkPreview={(url) => fetch(`/api/preview?url=${encodeURIComponent(url)}`).then((r) => r.json())} />
@@ -342,177 +310,18 @@ the page there, never from the browser):
 
 ### Pages inside pages
 
-"/page" makes a sub-page: a record of the same table, linked to this one by
-the page's `parent` field (a link to the same table, made "Parent page" with
-the first). The page shows a trail of the pages it sits in over its title,
-and under its text the pages inside it and the pages linking to it. "@" links
-any page of the table inline, and "/table of contents" lists the headings.
-"@" also names people, those given with `setFieldUsers`: each shows their
-photo (`avatarUrl`) in a small circle, or their initial when there is none,
-in the list and in the name it puts in the page. The page keeps only
-`<span class="sv-person sv-u-<id>">@Name</span>`; the photo is drawn when shown.
-Links to pages are kept as `#svrec:<record id>` and show the record's name as
-it is now.
+A page's `parent` field (a link to the same table) puts records inside other
+records: the record window shows a trail of the pages a page sits in over its
+title, and under its text the pages inside it and the pages linking to it,
+each opening in the same window. It hands the app's editor `records`
+(`PageRecords`: `find`, `get`, `open`, `makeSubpage`, `fromLink`, `blockHtml`)
+for links to the table's pages and new sub-pages, and makes "Parent page" with
+the first sub-page when the table has no `parent` yet. Links to pages are kept
+as `#svrec:<record id>`.
 
 ```ts
 { id: 'wiki', name: 'Wiki', columns, page: { body: 'text', icon: 'icon', cover: 'photo', files: 'files', parent: 'up' } }
 ```
-
-### Views inside pages
-
-"/linked view" shows a view of any table of the base inside the page, read
-only: its first ten records as the view filters and sorts them, the columns
-it shows, and how many there are. A record's name opens it. The page keeps
-`<div class="sv-linked-view"><a href="#svview:<table id>:<view id>">...</a></div>`
-and draws the records each time it is shown, so the list is never stale; a
-view that is gone says so.
-
-### A page on its own
-
-`SvPageEditor` is the same editor without a record around it, for any HTML
-you keep yourself, such as a note or a document. It hands the page back
-through `onSave` after a pause in typing and as the focus leaves it; give it
-`upload` for pictures and files, `preview` for bookmarks, and `records` for
-"@" links and "/page" to your own pages:
-
-```svelte
-<script>
-  import { SvPageEditor } from '@svgrid/enterprise/fields'
-  let html = $state('<h2>Plan</h2><ul class="sv-todo"><li><p>Call Ana</p></li></ul>')
-</script>
-
-<SvPageEditor {html} onSave={(next) => save(next)} upload={storeFile} records={{ find, get, open, makeSubpage }} />
-```
-
-Your own words go at the end of the "/" menu with `snippets`: each is
-`{label, text, hint?, icon?}`, and picking it types its `text` where the "/"
-was. Use it for marks your app fills in later, such as a reader's name:
-
-```svelte
-<SvPageEditor {html} onSave={save} snippets={[{ label: 'Client: Name', text: '{{Name}}' }, { label: 'Client: Accountant', text: '{{Accountant}}' }]} />
-```
-
-With `views`, "/linked view" puts a view of another table in the page, read
-only, as a record's page does. `views.list()` gives the views to choose from,
-each `{table, view, title}`; `views.draw(box, ref)` draws the one a page names.
-Without `draw`, the view is drawn from the tables an `SvBase` on the same page
-(or `registerLinkedTable`) has given, with the view's filter and first sort;
-`drawLinkedView` and `pageViewsOf` are exported for a host that draws it itself:
-
-```svelte
-<SvPageEditor {html} onSave={save} views={{ list: () => pageViewsOf(tables), draw: drawLinkedView }} />
-```
-
-`draw` may draw anything in the box, such as an `SvBase` of that one view
-that people edit in place (Notion's inline database), and give back a
-function that takes it away: the editor calls it when the block leaves the
-page or names another view. The box is drawn once and kept while the rest of
-the page changes, and what happens in it stays its own: clicks, keys, typing
-and pasting in its cells never reach the page.
-
-```svelte
-<SvPageEditor {html} onSave={save} views={{ list, draw: (box, ref) => { const app = mount(MyTable, { target: box, props: ref }); return () => unmount(app) } }} />
-```
-
-With `blocks`, "Shared block" in the "/" menu puts in a block the host keeps
-and shows in many pages, as Notion's synced blocks: opening hours, prices, the
-emergency number, written once and changed in one place. The picker lists
-`blocks.list()` (each `{id, name}`, or a promise of them) with a search box,
-and "New shared block" calls `blocks.make(name)` with the words typed there,
-which gives back `{id, name, html}` (or null). The page keeps the block's id,
-its name and a copy of its HTML, so a reader that does not know the host still
-shows its words:
-
-```html
-<div class="sv-shared"><a href="#svblock:12">Opening hours</a><div class="sv-shared-body"><p>Mon to Fri, 9 to 5</p></div></div>
-```
-
-`blocks.draw(box, block, controls)` draws it, as a linked view is drawn, and
-may give back what takes it away. `controls.editable` says whether the page is
-being written (the block is drawn again when that changes);
-`controls.update({name, html})` keeps the page's copy current, out of undo;
-`controls.unlink(html)` turns the block into the page's own blocks (undo brings
-it back). Without `draw` the copy is shown under the block's name, read only.
-Markdown and printing take the copy, without the name.
-
-```svelte
-<SvPageEditor {html} onSave={save} blocks={{ list: () => myBlocks, make: (name) => newBlock(name), draw: drawBlock }} />
-```
-
-`checklistSteps` adds "Checklist steps" to the "/" menu, for an app that runs
-a page as a checklist. Each is a to-do whose words say what doing it needs,
-kept as plain words in the page:
-
-| Item | The to-do | Its words |
-| --- | --- | --- |
-| Photo step | a photo of it is taken | end with a camera, the caret before it: `Door seal clean 📷` |
-| Reading | a number is written | `Fridge temperature [number 2-8 °C]`, asked for in a small box: what is read, lowest, highest (either may be empty: `2..`, `..5`), unit; a negative end gives `-25..-18` |
-| Signature | someone signs | `[signature]` |
-
-On a to-do's line the step goes into that to-do; elsewhere a new to-do takes
-the line. `readingStep(label, low, high, unit)` gives a reading's words.
-
-```svelte
-<SvPageEditor {html} onSave={save} checklistSteps />
-```
-
-`highlights` marks words of the page, such as the words comments are about.
-Each is `{id, text}`: the first place the text is found in one block (spaces
-not minding, also across bold words or links) gets a soft yellow background
-with a dotted line under it (class `sv-pe-highlight`, with `data-id`), and a
-click on it calls `onHighlight(id)`, also on a page that is only read. The
-marks are drawn over the page and never saved in its HTML. Give a new array
-to change them: the editor stays open with the caret where it was, and a text
-no longer in the page is simply not marked. Add `every: true` to an item to
-mark each place its text is found, not only the first:
-
-```svelte
-<SvPageEditor {html} onSave={save} highlights={comments.map((c) => ({ id: c.id, text: c.quote }))} onHighlight={(id) => openComment(id)} />
-```
-
-### Writing a page together
-
-Several people can write in the same page at once and see each other's
-words and carets, as in Notion. The editor uses `prosemirror-collab` (an
-optional peer: install it); your server keeps the authority, a list of
-steps with their versions, and takes steps only from its current version.
-Over a WebSocket or plain polling, the editor's side is the same:
-
-```svelte
-<script>
-  let ed
-  async function begin() {
-    // The page as the server keeps it (JSON from ed.collab.json(), or its HTML) at a version, and the steps since.
-    const s = await server.join(pageId)
-    await ed.collab.start({ version: s.version, doc: s.doc, html: s.html, steps: s.steps, clientIDs: s.clients, clientID: tabId })
-  }
-  async function sync() {
-    const mine = ed.collab.sendable()   // {version, steps, clientID} or null
-    const answer = await server.sync(pageId, mine, ed.collab.version())
-    // Its own steps come back too: they confirm what was sent. A refused send is rebased, then sent again.
-    ed.collab.receive(answer.steps, answer.clients)
-    ed.collab.peers(answer.peers)       // [{id, name, color, from, to}]
-  }
-</script>
-
-<SvPageEditor {html} onSave={save} onReady={(e) => (ed = e)} onSteps={() => sync()} />
-```
-
-`onSteps` runs after each change typed here (not after a pause), so steps
-go out at once. Steps from the others are not handed to `onSave`: save the
-page from the tab that typed, with the version and `ed.collab.json()` so a
-new joiner can start from it. `collab.peers` draws each other writer's caret
-in their colour with their name over it (classes `sv-pe-peer` and
-`sv-pe-peer-name`), and their selection tinted (`sv-pe-peer-sel`); the
-marks move with the text and are never saved. Words typed before joining
-are kept: pass `mine: {base, html}` to `start` (the page as last saved here
-and as it is now), and they go on top of the server's page, merged block by
-block, as this editor's own steps. `collab.replace(html)` makes the page new
-HTML as a change of this editor (a template picked), `collab.stop()` goes
-back to one writer. Without `start` nothing changes.
-
-It needs the same ProseMirror packages; without them `onUnavailable` runs and
-you show your own editor.
 
 ## Record ids
 
