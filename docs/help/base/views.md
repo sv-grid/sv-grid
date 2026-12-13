@@ -1379,6 +1379,33 @@ many keyboards) still types its character.
   its block. Only when both changed the same blocks does the page ask
   **Keep my version** or **Show theirs**.
 
+### Your own page editor
+
+An app with a page editor of its own (a copy of SvGrid's, say) gives it to
+the record window, and SvGrid's own is then never read:
+
+```ts
+import { setPageEditor } from '@svgrid/enterprise/base'
+import * as myPages from './my-page-editor/kit'
+
+setPageEditor(myPages) // every record window; setPageEditor(null) for SvGrid's again
+```
+
+or to one base: `<SvBase pageEditor={myPages} ... />`. A kit
+(`PageEditorKit`) has what the record window draws a Details page with, by
+the names SvGrid's own has them (`fields/page/kit.ts`): `loadEditor()` (the
+block editor, loaded when a page is first written in), the components
+`PageBlocks`, `PageSettings`, `PageStart`, `PageHistory` and `EmojiPicker`,
+and `hasPageTemplates`, `pageTemplatesFor`, `pageHistory`,
+`pageRemindersHook`, `frameEmbeds`, `livePage`, `blockById`, `flashBlock`,
+`drawLinkedView`, `pageViewsOf`, `viewRefOf`, `pageMarkdown`, `wordCount`,
+`printPage` and `download`. The record window keeps the rest: the tabs, the
+cover and icon fields, sub-pages and their trail, comments on words, **Move
+to**. Without a kit, a base reads SvGrid's own as it mounts.
+
+`richHtml` and `richCellHtml` (a rich text value as safe HTML) are exported
+for such an editor too.
+
 ### AI in a page
 
 With an AI provider (`setAIProvider` in `@svgrid/grid`), a page offers AI as
