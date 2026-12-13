@@ -195,14 +195,18 @@ describe('create template pins', () => {
 
     const pkgFile = join(base, '_package.json')
     const pkg = JSON.parse(readFileSync(pkgFile, 'utf8'))
-    pkg.dependencies['@svgrid/enterprise'] = '^3.2.0'
+    // A range one major ahead of the workspace's enterprise, whatever version that is now
+    // (3.0.5 pinned ^3.2.0 when the workspace was on 3.1; the workspace has since reached 3.2.0).
+    const own = JSON.parse(readFileSync(join(repoRoot, 'packages', 'enterprise', 'package.json'), 'utf8')).version as string
+    const ahead = `${Number(own.split('.')[0]) + 1}.0.0`
+    pkg.dependencies['@svgrid/enterprise'] = `^${ahead}`
     pkg.dependencies['@svgrid/grid'] = 'latest'
     writeFileSync(pkgFile, JSON.stringify(pkg, null, 2))
     const vite = join(base, 'vite.config.ts')
     writeFileSync(vite, readFileSync(vite, 'utf8').replace('split(/[/\\\\]/)', 'split(/[/\\]/)'))
 
     const pins = pinProblems(root)
-    expect(pins).toContainEqual(expect.stringMatching(/^base: @svgrid\/enterprise "\^3\.2\.0" needs 3\.2\.0, the workspace is on /))
+    expect(pins).toContain(`base: @svgrid/enterprise "^${ahead}" needs ${ahead}, the workspace is on ${own}`)
     expect(pins).toContain('base: @svgrid/grid is "latest"; pin a range the registry has')
     const syntax = syntaxProblems(root)
     expect(syntax).toContainEqual(expect.stringContaining('the path regex lost its backslash'))
