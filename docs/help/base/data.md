@@ -296,7 +296,7 @@ drags it or turns it into another. It saves after a pause in typing; a
 version saved by someone else meanwhile is never written over without asking.
 
 The "/" menu shows its blocks in groups, each under a small heading: Basic
-blocks, Lists, Media, Advanced, and From your base (linked views and your own
+blocks, Lists, Media, Advanced, and From your base (linked views, shared blocks and your own
 `snippets`), with "AI" first when the page has AI. A block that Markdown makes
 shows its shortcut on the right (`#` for Heading 1, `-` for Bulleted list,
 `[]` for To-do list, `>` for Quote, three backticks for Code). Typing after the
@@ -412,6 +412,31 @@ and pasting in its cells never reach the page.
 
 ```svelte
 <SvPageEditor {html} onSave={save} views={{ list, draw: (box, ref) => { const app = mount(MyTable, { target: box, props: ref }); return () => unmount(app) } }} />
+```
+
+With `blocks`, "Shared block" in the "/" menu puts in a block the host keeps
+and shows in many pages, as Notion's synced blocks: opening hours, prices, the
+emergency number, written once and changed in one place. The picker lists
+`blocks.list()` (each `{id, name}`, or a promise of them) with a search box,
+and "New shared block" calls `blocks.make(name)` with the words typed there,
+which gives back `{id, name, html}` (or null). The page keeps the block's id,
+its name and a copy of its HTML, so a reader that does not know the host still
+shows its words:
+
+```html
+<div class="sv-shared"><a href="#svblock:12">Opening hours</a><div class="sv-shared-body"><p>Mon to Fri, 9 to 5</p></div></div>
+```
+
+`blocks.draw(box, block, controls)` draws it, as a linked view is drawn, and
+may give back what takes it away. `controls.editable` says whether the page is
+being written (the block is drawn again when that changes);
+`controls.update({name, html})` keeps the page's copy current, out of undo;
+`controls.unlink(html)` turns the block into the page's own blocks (undo brings
+it back). Without `draw` the copy is shown under the block's name, read only.
+Markdown and printing take the copy, without the name.
+
+```svelte
+<SvPageEditor {html} onSave={save} blocks={{ list: () => myBlocks, make: (name) => newBlock(name), draw: drawBlock }} />
 ```
 
 `checklistSteps` adds "Checklist steps" to the "/" menu, for an app that runs
