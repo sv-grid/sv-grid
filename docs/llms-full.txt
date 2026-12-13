@@ -99334,6 +99334,34 @@ Without `draw`, the view is drawn from the tables an `SvBase` on the same page
 <SvPageEditor {html} onSave={save} views={{ list: () => pageViewsOf(tables), draw: drawLinkedView }} />
 ```
 
+`draw` may draw anything in the box, such as an `SvBase` of that one view
+that people edit in place (Notion's inline database), and give back a
+function that takes it away: the editor calls it when the block leaves the
+page or names another view. The box is drawn once and kept while the rest of
+the page changes, and what happens in it stays its own: clicks, keys, typing
+and pasting in its cells never reach the page.
+
+```svelte
+<SvPageEditor {html} onSave={save} views={{ list, draw: (box, ref) => { const app = mount(MyTable, { target: box, props: ref }); return () => unmount(app) } }} />
+```
+
+`checklistSteps` adds "Checklist steps" to the "/" menu, for an app that runs
+a page as a checklist. Each is a to-do whose words say what doing it needs,
+kept as plain words in the page:
+
+| Item | The to-do | Its words |
+| --- | --- | --- |
+| Photo step | a photo of it is taken | end with a camera, the caret before it: `Door seal clean 📷` |
+| Reading | a number is written | `Fridge temperature [number 2-8 °C]`, asked for in a small box: what is read, lowest, highest (either may be empty: `2..`, `..5`), unit; a negative end gives `-25..-18` |
+| Signature | someone signs | `[signature]` |
+
+On a to-do's line the step goes into that to-do; elsewhere a new to-do takes
+the line. `readingStep(label, low, high, unit)` gives a reading's words.
+
+```svelte
+<SvPageEditor {html} onSave={save} checklistSteps />
+```
+
 `highlights` marks words of the page, such as the words comments are about.
 Each is `{id, text}`: the first place the text is found in one block (spaces
 not minding, also across bold words or links) gets a soft yellow background
