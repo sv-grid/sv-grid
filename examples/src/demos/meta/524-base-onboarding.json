@@ -8,6 +8,10 @@
   ],
   "faq": [
     {
+      "question": "What does the Activate button do?",
+      "answer": "In the People table, Ready has an Activate button: pressing it on a person sets their Status to Active. It is a Button field whose action changes the record, set in the field's settings, so no code is needed."
+    },
+    {
       "question": "Which license does it need?",
       "answer": "SvGrid Base is part of the Suite edition of @svgrid/enterprise. Without a key it runs with a watermark, so it can be evaluated as is."
     }

@@ -101,7 +101,7 @@
         { id: 'directory', name: 'Photo directory', type: 'gallery', coverField: 'photo' },
         { id: 'starts', name: 'Start dates', type: 'calendar', dateField: 'start', color: { mode: 'field', field: 'status' } },
         { id: 'by-team', name: 'By department', type: 'grid', state: { grouping: ['department'] } },
-        { id: 'hire', name: 'Add a new hire', type: 'form', formFields: ['name', 'role', 'department', 'start', 'manager', 'email', 'photo'], formTitle: 'Add a new hire', formDescription: 'Their checklist is made for IT, HR and their manager as soon as you submit.' },
+        { id: 'hire', name: 'Add a new hire', type: 'form', formFields: ['name', 'role', 'department', 'start', 'manager', 'email', 'photo'], formTitle: 'Add a new hire', formDescription: 'They join People, ready for their checklist in IT, HR and with their manager.' },
       ],
       props: { rowAdder: { label: 'Add person', defaults: () => ({ id: `h${nextId++}`, photo: [], checklist: [] }) } },
     },
