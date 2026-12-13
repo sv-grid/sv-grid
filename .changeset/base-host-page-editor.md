@@ -9,7 +9,8 @@ the parts the record window draws a page with, by the names SvGrid's own has
 them: `loadEditor`, `PageBlocks`, `PageSettings`, `PageStart`, `PageHistory`,
 `EmojiPicker` and the page functions (templates, history, reminders, embeds,
 linked views, export). With a kit given, SvGrid's own page editor is never
-read. Without one, nothing changes: a base reads SvGrid's own as it mounts,
-and a record window outside a base reads it when it opens.
+read. Without one, nothing changes: a base whose tables have pages reads
+SvGrid's own as it mounts, and a record window reads it when its table has a
+page. A base without pages never reads it.
 
 `richHtml` and `richCellHtml` are exported from `@svgrid/enterprise/fields`.

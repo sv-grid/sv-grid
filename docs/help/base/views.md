@@ -1401,7 +1401,8 @@ and `hasPageTemplates`, `pageTemplatesFor`, `pageHistory`,
 `drawLinkedView`, `pageViewsOf`, `viewRefOf`, `pageMarkdown`, `wordCount`,
 `printPage` and `download`. The record window keeps the rest: the tabs, the
 cover and icon fields, sub-pages and their trail, comments on words, **Move
-to**. Without a kit, a base reads SvGrid's own as it mounts.
+to**. Without a kit, a base whose tables have pages reads SvGrid's own as it
+mounts; a base without pages never reads it.
 
 `richHtml` and `richCellHtml` (a rich text value as safe HTML) are exported
 for such an editor too.
