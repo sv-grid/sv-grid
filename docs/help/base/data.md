@@ -17,7 +17,7 @@ page (PGlite). Change a status and the log shows the `UPDATE` it ran.
 ![SvGrid Base keeps every record in the page. The writer compares the tables with what the database holds and sends inserts, updates and deletes through baseSource to a data source, which talks to Postgres, Supabase or your API.](/docs-media/base-data-flow.svg)
 
 - **The page holds every record of a table.** Views, filters, groups,
-  summaries, colors and automations all work on those records, so they stay
+  summaries and colors all work on those records, so they stay
   instant. A table with more records than the page should hold (10,000 by
   default) is read from the database a part at a time instead, by itself: see
   [A table of millions](#a-table-of-millions).
@@ -232,7 +232,7 @@ neither column is a link.
 A table's `recordTemplates` are saved values a new record can start with,
 as Airtable's record templates. The arrow beside "+ Add row" lists them; a
 record added from one gets its values, worked out at that moment and written
-as an automation's "Update the record" writes them: an option's name, a
+as plain values: an option's name, a
 person's name, `today` or `today+7` for a date, a linked record's name.
 
 ```ts
@@ -273,7 +273,7 @@ picture is the banner.
 table's design, and makes a rich text field "Page" when the table has none;
 the changed table comes back through `onTablesChange`. A page's fields stay
 editable when the view hides them: the base writes them as an edit (undo,
-the record's activity, automations, the table's source).
+the record's activity, the table's source).
 
 `recordLink` on `SvBase` gives each record an address, for "Copy link" in
 the record's header; your app opens it with a linked table's
@@ -771,7 +771,7 @@ Code with your database's MCP server. Give the agent a user id, add it to
 whichever column your `lastModifiedBy` field reads) on every row it writes.
 People then see exactly what it changed, review it in a view filtered on a
 "Needs review" field, correct what it got wrong, and approve the rest with a
-button field and an automation.
+button field.
 
 [Let an AI agent work in your base](./ai-agents.md) walks through it with
 Claude Code and Supabase, and [Review what an agent changed](./review-queue.md)
@@ -921,7 +921,7 @@ rename a table. [Build a base on your API](./rest-api.md) does this end to end.
 
 The other way round, `baseToSql(tables)` writes a base as Postgres SQL:
 tables, foreign keys, the tables behind links to many, and the records, with
-`svgrid:` comments for the field settings, views and automations that SQL
+`svgrid:` comments for the field settings and views that SQL
 has no type for. The tables it makes have text keys with a
 `gen_random_uuid()` default, so a record added later gets its key from the
 database. See [Take a base to a database](./quick-start.md#take-a-base-to-a-database).
@@ -932,7 +932,7 @@ A table has no size limit, and nothing here is a setting you have to get right.
 A table of the thousands of records a team keeps in a tracker, a CRM or an
 inventory is held in the page. One that grows past `holdInPage` is read from the
 database a part at a time, the next time it is read, and looks and works the
-same: every view, link, lookup, rollup, automation and search reads all of it.
+same: every view, link, lookup, rollup and search reads all of it.
 The page then holds none of its records, only what is on screen.
 
 ```ts
@@ -965,7 +965,6 @@ How each part of a base reads such a table:
 | Lookups, rollups and counts | Read the linked records by id. Over a link stored on the big table (a customer's orders), the server counts and adds up: one grouped request a screen, whatever the size. |
 | Search across tables | Each big table searches on the server, and says how many match. |
 | Find in a grid | The search box filters on the server: a find bar could only mark the rows loaded. |
-| Automations | Run on any record, read by id. A scheduled one runs on every matching record, block by block. |
 | Share links | Show the whole table, without the fields the share leaves out. |
 | Autonumber | The next number is the table's largest plus one. Two people can reach it together, so each record is checked once stored: of any two holding a number the later one takes the next, and a column with a UNIQUE constraint refuses the second and the write tries again. Numbers can skip. A number a person deleted in this page is not given out again while it stays open, so an undo finds its number free. After a reload, or on a teammate's page, the number of a deleted record can be given out again, since the next one follows the largest left. A restored record whose number was given out meanwhile takes the next one. |
 | Changing a field's type | Asks first, with the number of records. Then `convertField` does it in one statement (`createSqlDataSource` with `schemaChanges: true` has one on Postgres), or the base reads a block at a time and writes the records whose value changes, sixteen at a time. The other choice changes the field only. |

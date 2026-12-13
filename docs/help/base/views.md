@@ -672,7 +672,7 @@ missing. The records stay records: every cell edits as in a grid, and the
 footer and the view bar count them all, folded or not.
 
 Building it by hand, every change is a write to `parentField`, so undo, the
-database and automations see a plain edit:
+database and `onRecordsUpdated` see a plain edit:
 
 - **Add subtask** on a row's menu, and the "+" at the end of its name: a record
   under it, last, opened for its name. **Enter** on that name keeps it and
@@ -1469,6 +1469,5 @@ like any change and never shows it as changed by someone else.
 - [Forms](./forms.md): required fields, the thank-you screen and forms
   outside the base.
 - [Collaboration](./collaboration.md): comments, people and who changed what.
-- [Automations](./automations.md): conditions written with this same filter.
 - [Keep a base in a database](./data.md): load the tables from Postgres,
   Supabase or your API and write every change back.

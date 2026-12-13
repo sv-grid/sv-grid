@@ -51,7 +51,7 @@ The wizard asks two things:
 ```
 
 The templates are the [ready-to-use bases](./templates.md), as SQL: their
-tables, records, views and automations. Or answer on the command line:
+tables, records and views. Or answer on the command line:
 
 ```bash
 npm create @svgrid@latest my-base -- -t base --data postgres --sample sales-crm
@@ -79,8 +79,7 @@ import { baseToSql } from '@svgrid/enterprise/base'
 const sql = baseToSql(tables)   // tables: the BaseTable[] you pass to <SvBase>
 ```
 
-SQL has no column type for a select's colors, a formula, a view or an
-automation. Those go into comments on the tables and columns
+SQL has no column type for a select's colors, a formula or a view. Those go into comments on the tables and columns
 (`comment on column ... is 'svgrid:{...}'`), and `baseFromDatabase`,
 `createBaseEndpoint` and `baseFromSupabase` read them back. Remove them and
 the base still opens, read from the columns alone. Dates near today are
@@ -289,7 +288,7 @@ your own check, `validate: (table) => ({ values }) => errors`, and
 write. Leave `validate: true` off a table people add blank records to: the base
 adds a record first and fills it in after.
 
-`audit` runs [server automations](./automations.md#on-the-server), and
+`audit` is called for each record written, and
 `maxPageSize` caps the rows one read returns (20,000 by default), and the records one
 block may write. The page follows it: a read of more goes in as many requests as that
 takes, and a block goes in the server's size.
@@ -454,8 +453,7 @@ own, with the position it chose, and no notice shows twice.
 
 ## Make it yours
 
-The base is ordinary `BaseTable` objects: change a field, add a view, set
-[automations](./automations.md). What you change in the app (field types,
+The base is ordinary `BaseTable` objects: change a field, add a view. What you change in the app (field types,
 views, colors) lives in the page; to keep it, store the tables
 `onTablesChange` hands you and start from them next time. The records
 always stay in your database.
@@ -465,4 +463,3 @@ always stay in your database.
 - [Keep a base in a database](./data.md): how the writes work, links,
   record ids, realtime.
 - [Ready-to-use bases](./templates.md): templates to start from.
-- [Automations](./automations.md).

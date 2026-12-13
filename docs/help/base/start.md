@@ -13,8 +13,8 @@ data, the backend and the rest of the app.
 > A key removes both.
 
 To see SvGrid Base in a finished product first, open
-[Artavolo](https://artavolo.com/?utm_source=svgrid&utm_medium=docs): its tables, views, forms and
-automations are this component, under a client portal, booking pages and a shop.
+[Artavolo](https://artavolo.com/?utm_source=svgrid&utm_medium=docs): its tables, views and forms
+are this component, under a client portal, booking pages and a shop.
 
 This page builds a small tracker step by step. Each step works on its own.
 
@@ -161,8 +161,6 @@ what the tabs do.
   your backend and uploads to your storage.
 - [Your own field type](./custom-field-type.md): a type with its own cell,
   editor, filter and summary.
-- [Automations](./automations.md): records that update themselves, new
-  records made for you, notices and buttons that start work.
 - [Keep a base in a database](./data.md): load the tables from Postgres,
   Supabase or your API and write every change back.
 - [Field types](../fields.md): every type, the view bar, filters, records and

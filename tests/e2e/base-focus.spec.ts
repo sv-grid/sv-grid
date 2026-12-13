@@ -1,7 +1,7 @@
 /**
  * E2E: where the keyboard goes when the control it was on goes away (keepFocus
  * and its neighbours), in SvGrid Base and the free grid:
- *  - comments, forms, the form builder, dashboards, filters, automations,
+ *  - comments, forms, the form builder, dashboards, filters,
  *    attachments and the inbox never drop focus to the body,
  *  - a cell editor that commits hands focus back to the grid,
  *  - a form takes the mouse, in its typed boxes and on its stars,
@@ -190,20 +190,6 @@ test.describe('Focus stays when its control goes', () => {
     await page.keyboard.press('Enter')
     await expect(remove).toHaveCount(0)
     await notOnBody(page)
-  })
-
-  test('Run now and removing a condition in an automation keep the keyboard in the dialog', async ({ page }) => {
-    await open(page)
-    await page.getByRole('button', { name: 'Automations' }).click()
-    const dialog = page.getByRole('dialog').first()
-    await dialog.waitFor()
-    const run = dialog.getByRole('button', { name: /Run now/ }).first()
-    if (await run.count()) {
-      await run.focus()
-      await page.keyboard.press('Enter')
-      await notOnBody(page)
-      await expect.poll(() => dialog.evaluate((d) => d.contains(document.activeElement))).toBe(true)
-    }
   })
 
   test('attachments: Remove by keyboard removes, the next tile takes focus', async ({ page }) => {
@@ -513,19 +499,6 @@ test.describe('axe on the surfaces the first passes missed', () => {
     await page.keyboard.press('Control+Enter')
     await page.locator('.sv-frv-item.is-comment').waitFor()
     expect((await faults(page)).filter((f) => f.includes('sv-frv'))).toEqual([])
-  })
-
-  test('the automations, with one selected', async ({ page }) => {
-    await open(page)
-    await page.getByRole('button', { name: 'Automations' }).click()
-    const dialog = page.getByRole('dialog').first()
-    await dialog.waitFor()
-    const pick = dialog.locator('.sv-bauto-pick').first()
-    if (await pick.count()) {
-      await pick.click()
-      await expect(pick).toHaveAttribute('aria-current', 'true')
-    }
-    expect((await faults(page)).filter((f) => f.includes('sv-bauto') || f.startsWith('heading-order'))).toEqual([])
   })
 
   test('a dashboard', async ({ page }) => {
@@ -940,9 +913,9 @@ test('a button of the view bar reached at 320 px is whole on screen', async ({ p
   await open(page, CRM, '.sv-btabs')
   await page.setViewportSize({ width: 320, height: 640 })
   await page.locator('.sv-gal-title').first().waitFor()
-  const button = page.locator('.sv-fvb').getByRole('button', { name: /automation/i }).first()
-  await page.locator('.sv-fvb').getByRole('button', { name: /Row height/ }).focus()
-  await page.keyboard.press('Tab')
+  // The last of the bar's buttons, past the right edge of a phone until it is reached.
+  const button = page.locator('.sv-fvb').getByRole('button').last()
+  await button.focus()
   await expect(button).toBeFocused()
   await expect.poll(() => button.evaluate((el) => el.getBoundingClientRect().right <= innerWidth)).toBe(true)
 })

@@ -17,10 +17,6 @@
       "answer": "A link to one record is a foreign key column, named in the links option: { project: { column: 'project_id' } }. A link to many records goes through a junction table: { tags: { through: junctionSource, from: 'task_id', to: 'tag_id' } }. The field that links back, such as a project's Tasks, is worked out in the page from the other side and never stored."
     },
     {
-      "question": "Can automations run on the server?",
-      "answer": "Yes. An automation set to run on the server is run by createAutomationServer in your backend, for every change to the database whoever made it. It can call webhooks with secrets the page never sees and send email. In the demo a server runs in the page: set a task to Blocked and its chat message shows under Sent by the server."
-    },
-    {
       "question": "What happens when the database refuses a change?",
       "answer": "The base puts the cell back as the database has it, and the tab bar and a notice give the database's message. Add a check constraint with Run SQL and break it to see it."
     },

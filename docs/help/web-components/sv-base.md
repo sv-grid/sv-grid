@@ -5,7 +5,7 @@ seoTitle: Table Database Web Component Built in Svelte: sv-base | SvGrid
 # `<sv-base>`: SvGrid Base as a custom element
 
 [SvGrid Base](../base/start.md), tables with typed fields, linked records,
-views, forms and automations, as one custom element for a page or a host with
+views and forms, as one custom element for a page or a host with
 no Svelte in its build: React, Vue, Angular, or a plain `<script>` tag. It is
 part of `@svgrid/enterprise` (Suite edition): without a key it runs and shows
 the pack's watermark and notice, as every entry does.
@@ -108,7 +108,7 @@ app: two elements that set different lists share the last one set.
 
 | Event | `detail` |
 | --- | --- |
-| `tableschange` | the whole `tables` list, after an edit, a record added or deleted, a field, a view, an automation or a table changed |
+| `tableschange` | the whole `tables` list, after an edit, a record added or deleted, a field, a view or a table changed |
 | `viewschange` | the views of the one table (without `tables`; with it, a view change is a `tableschange`) |
 | `remotechange` | changes made in the database by someone else, for tables with a realtime `source` |
 | `ready` | `{ api }`, when the shown table's grid mounts. It fires again when another tab is opened. |
@@ -117,6 +117,21 @@ app: two elements that set different lists share the last one set.
 | `recordsdelete` | `{ table, ids, rows }`, after records of the shown table were deleted (they are in the trash) |
 | `trashchange` | the whole trash, to store, after something was deleted, restored or emptied |
 | `mention` | `{ comment, mentioned, rowId, tableId, record }`, when a comment mentions people: send the notifications |
+
+Functions cannot be attributes. To react in code to what happens in the base,
+pass them in `options`, under the names `<SvBase>` gives them:
+`onRecordsCreated({ table, records })`, `onRecordsUpdated({ table, changes })`,
+`onFormSubmitted({ table, record, view })`, `buttonHandler(tableId, columnId)`
+(what a button field runs after its own action), `rowFormats(tableId)`
+(conditional row colors) and `viewBarActions(tableId)` (your own buttons in the
+view bar). SvGrid has no automation builder: your app decides what these do.
+
+```js
+base.options = {
+  onRecordsCreated: ({ table, records }) => sendToMyServer(table, records),
+  buttonHandler: (tableId, columnId) => (row) => runMyAction(tableId, columnId, row),
+}
+```
 
 `ready` parks the api on the element (`base.api`) and `tableschange` parks the
 list (`base.tables`), so code that runs later reads them without having caught
@@ -172,7 +187,7 @@ grid's api.
 
 `<sv-base>` renders in the light DOM, like `<sv-grid>` and `<sv-sheet>`, so the
 `--sg-*` theme tokens set on the page or on the element reach it, and its dialogs, menus and toasts portal to `document.body`. The element
-draws the toaster that automation notices and save errors show in; with several
+draws the toaster that notices and save errors show in; with several
 `<sv-base>` elements on a page, only the first one draws it.
 
 ## What it does not carry

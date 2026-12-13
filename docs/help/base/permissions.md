@@ -34,7 +34,7 @@ Everything is allowed by default. Each key turns one thing off:
 | `canEdit` | No cell, record view, card drag or date drag changes a value. Adding and deleting records are off too. |
 | `canCreate` | No "+" row, no group "+", no Insert record above or below, no Duplicate record, no "+" on board lanes or calendar days, no form views, no "Import records from a file". |
 | `canDelete` | No Delete record in the row and card menus, no Delete in the selection bar, no trash button. |
-| `canEditSchema` | No field editor or "+" field column, no Add, Rename, Duplicate or Delete table, no "Import a file as a table", no Automations button, no SQL export. The field menu keeps Filter, Group, Hide and Color by. |
+| `canEditSchema` | No field editor or "+" field column, no Add, Rename, Duplicate or Delete table, no "Import a file as a table", no SQL export. The field menu keeps Filter, Group, Hide and Color by. |
 | `canEditViews` | No Create, Rename, Duplicate, Delete, Lock or Unlock on shared views. Filters, sorts and groups the person changes stay in their page; they may still make personal views, which are saved. |
 | `canComment` | Comments are read, not written: no comment box, no Comment in the menus, no votes. |
 | `deleters` | Who of those with `canDelete` deletes a given record: user ids, and `field:<field>` for whoever a person field of the record names. The others get no Delete record for it. |

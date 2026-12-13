@@ -288,8 +288,7 @@ A Button field draws a button in every record. What it does is its `action`:
 | `action` | What a press does | Its properties |
 | --- | --- | --- |
 | `link` (the default) | Opens a link. Web links open in a new tab, a link to this site (`/orders/7`) in the same tab, and `mailto:`, `tel:` and `sms:` in the app that takes them. Nothing else opens (no `javascript:` or `data:`) | `url`: text starting as a link does, with `{Field name}` filled in and URL-encoded (`https://maps.google.com/?q={Address}`), or else a formula, as Airtable's button takes one (`"mailto:" & {Email} & "?subject=" & ENCODE_URL_COMPONENT({Name})`, or `{Website}` for the link a field holds). A bare `example.com` is a web link |
-| `automation` | Runs the automations whose trigger is "A button is pressed" on this field | none |
-| `update` | Sets fields of the record, in one step that Ctrl+Z takes back | `values`: column id to value, written as an automation's "Update the record" writes them (an option's name, `today+7`, `{Task} done`); in a person field `me` is whoever presses. `doneLabel`: once the record holds the values the button shows a check and this label, and is not pressed again |
+| `update` | Sets fields of the record, in one step that Ctrl+Z takes back | `values`: column id to value, written as a plain value for the field (an option's name, `today+7`, `{Task} done`); in a person field `me` is whoever presses. `doneLabel`: once the record holds the values the button shows a check and this label, and is not pressed again |
 | `template` | Fills the record's empty fields from one of the table's record templates; fields that have a value keep it | `template`: the template's id; `doneLabel` as above, once nothing is left to fill |
 | `recordAction` | Runs one of the app's record actions (`setRecordActions`): Print, Make a document | `recordAction`: its id |
 | `copy` | Copies text made from the record | `copy`: text with `{Field name}`, or a formula after `=` |
@@ -299,8 +298,8 @@ Every button also takes `when`, a condition (the view bar's filter, a
 `FieldFilter`): on records that do not match it is greyed out, and its tooltip
 says what it waits for, such as "Only when Status is any of Draft, Decide." `ask: true` asks before it runs (`askText` is the question, "Are you
 sure?" by default); a delete always asks. A person who may only read cannot
-press one that changes records (`update`, `template`, `duplicate`, `delete`,
-`automation`), and a shared base runs none of them.
+press one that changes records (`update`, `template`, `duplicate`, `delete`),
+and a shared base runs none of them.
 
 `who` keeps the button to some people: user ids, and `field:<field>` for
 whoever a person field of the record names (`who: ['field:approver']`: only
@@ -313,9 +312,9 @@ button, pressed the same way: it asks first, shows its done label, and keeps
 to `when` and `who`. When it cannot be pressed there, the reason is written
 under it, since a phone shows no tooltip.
 
-Whatever the action, the automations listening on the button run after it,
-on the record as the action left it. A `link` button with no link to open runs
-them alone, as a button did before it had actions.
+Whatever the action, the app's `buttonHandler(tableId, columnId)` on `<SvBase>`
+runs after it, on the record as the action left it. A `link` button with no
+link to open runs the handler alone.
 
 Outside `<SvBase>`, in a plain grid, a button opens its link or copies its
 text; the actions that need a base's records are not offered.
@@ -389,13 +388,18 @@ does on text, and Space or Enter on a checkbox cell ticks it.
 Records keep an option's name. Rename an option in the field editor and every
 record that holds it takes the new name, on a board its cards stay in the lane,
 and what names the option follows: a view's filter and condition colors, form
-logic, dashboard tiles, automations and the field's default. Remove an option and
+logic, dashboard tiles and the field's default. Remove an option and
 the editor says how many records hold it, next to Save; saving clears it from
 them, and their cards go to the Uncategorized lane. Ctrl+Z puts it all back. On a
 table in a database a rename is a write to each record that holds it, a block at
 a time, and the tab bar says how far it has got. The option's `id` is how a save
 tells a rename from a remove and an add; the editor gives one to any option
 that has none.
+
+An app that keeps its own data about an option (a rule that names it, a
+mapping) follows a rename, a merge or a removal with `setOptionChangeHandler(fn)`,
+and adds its own lines to the warning when someone deletes a field with
+`setFieldUses(fn)`.
 
 A select cell opens a panel over itself: the chosen options as pills (each
 with a remove button), a search box and the options. Typing filters them; a
@@ -668,15 +672,6 @@ To keep the records in a database instead, give each table a `source`: the
 base loads from it and writes every change back, a link to one record as a
 foreign key and a link to many through a junction table. See
 [Keep a base in a database](./base/data.md).
-
-## Automations
-
-A table's `automations` do things on their own when a record is created,
-changes, starts matching a condition, is sent with a form or has its button
-pressed, or at a scheduled time: update the record, create a record in any
-table and link it back, show a notice, color the record while it matches, or
-run an action your app adds. "Automations" in the view bar edits them and
-lists every run. See [Automations](./base/automations.md).
 
 ## Add a row
 

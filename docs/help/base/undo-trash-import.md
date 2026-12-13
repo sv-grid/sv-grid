@@ -43,7 +43,7 @@ database has stored it waits for the insert, then takes the record out; a new re
 was never stored (left empty, or refused) just goes, with no Redo. Its activity starts
 once it is stored: a refused record has none.
 
-An undo or a redo puts values back. It runs no automation, and the row returns to its
+An undo or a redo puts values back. It calls none of your callbacks, and the row returns to its
 place in the view at once.
 
 An undo of a delete that fails (the network dropped, the database refused) leaves the

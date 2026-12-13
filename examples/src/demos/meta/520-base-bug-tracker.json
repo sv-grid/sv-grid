@@ -1,5 +1,5 @@
 {
-  "description": "A bug tracker built with SvGrid Base for Svelte 5: Bugs and Releases as linked tables. Triage grouped by status, a Kanban board, a view of what is critical now, bugs by area, and a report form, with automations that flag critical bugs, stamp fix dates and start work from a button.",
+  "description": "A bug tracker built with SvGrid Base for Svelte 5: Bugs and Releases as linked tables. Triage grouped by status, a Kanban board, a view of what is critical now, bugs by area, and a report form, and a button that starts work on a bug.",
   "keywords": [
     "svelte bug tracker",
     "svelte issue tracker component",
@@ -8,8 +8,8 @@
   ],
   "faq": [
     {
-      "question": "What do the automations do?",
-      "answer": "A critical bug that is not fixed turns red and raises a notice; setting Status to Fixed stamps Fixed on with today; a bug sent with the form starts as New; Start in the Fix column moves a bug to In progress. Open 4 automations in the view bar to change them."
+      "question": "What does the Start button do?",
+      "answer": "Start in the Fix column is a button field with an update action: it moves a bug to In progress in one step that Ctrl+Z takes back."
     },
     {
       "question": "Can it run on my database?",

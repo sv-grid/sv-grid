@@ -7,7 +7,7 @@ own database, `<SvBase>` renders editable views inside your app, and every
 change is written back to those tables.
 
 > Estimated effort: **1-3 hours** per database, plus the time to rebuild
-> its automations.
+> its automations in your app.
 
 <!-- facts:start baserow -->
 > **Facts, checked 9 Nov 2026.** `@svgrid/grid` 3.0.32, MIT, last published 3 Nov 2026, 44,600 npm downloads in the 30 days to 8 Nov 2026. Baserow pricing, as its site states it: Baserow's self-hosted open-source edition is free with unlimited rows. baserow.io/pricing lists Premium at $10 per user per month billed yearly ($12 monthly), Advanced at $18 per user per month billed yearly ($22 monthly) and Enterprise on request, at the same prices on cloud and self-hosted; cloud Free is $0 with 3,000 rows per workspace (https://baserow.io/pricing, read 14 Oct 2026). SvGrid: SvGrid Base ships in Enterprise Suite of @svgrid/enterprise, $999 per developer per year, unlimited apps and end users; the grid it runs on is MIT. Side by side, with sources: [SvGrid vs Baserow](https://svgrid.com/compare/baserow/).
@@ -29,7 +29,7 @@ change is written back to those tables.
 | A database | A `<SvBase tables>` with one tab per table |
 | A table | A table in your database, opened as a `BaseTable` |
 | A view | A `FieldView`: `grid`, `kanban`, `calendar`, `gallery`, `chart` or `form` |
-| An automation | An automation in the view bar, or `createAutomationServer` on your server |
+| An automation | Your app's own code, called from `onRecordsCreated`, `onRecordsUpdated` or `onFormSubmitted` |
 | Workspace roles | Your app's login, and `authorize` on the endpoint |
 | Row comments | `setRecordComments`, stored where your app stores them |
 | An application builder page | Your own Svelte page around the base |
@@ -53,7 +53,7 @@ change is written back to those tables.
 | Button | `button` |
 | UUID | `text`, or the table's key |
 | Password | none: passwords belong to your app's login |
-| AI prompt | none: an automation action you register with `registerAutomationAction` |
+| AI prompt | none: call your own AI service from your app |
 
 Baserow formulas name fields in square brackets (`[Quantity] * [Unit Price]`);
 SvGrid Base names them in braces (`{Quantity} * {Unit Price}`). Change the
@@ -113,7 +113,7 @@ pairing tables become links to many records, and a text column that repeats
 a few values becomes a single select with a color per value. See
 [what it reads from your database](./base/quick-start.md#what-it-reads-from-your-database).
 
-## 4. Views, automations and access
+## 4. Views and access
 
 Recreate the views you used, including the Kanban and calendar views that
 were paid on Baserow:
@@ -128,9 +128,8 @@ const views: FieldView[] = [
 ]
 ```
 
-Automations take the triggers you know (a record created or changed, a
-condition, a form, a button, a schedule) and update records, create
-records, call webhooks or send email; see [Automations](./base/automations.md).
+SvGrid has no automation builder. `<SvBase>` calls `onRecordsCreated`,
+`onRecordsUpdated` and `onFormSubmitted`, and your app does the rest.
 Roles move into the endpoint's `authorize`, or into row level security on
 Supabase.
 

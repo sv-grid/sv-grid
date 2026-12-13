@@ -1,5 +1,5 @@
 {
-  "description": "OKRs built with SvGrid Base for Svelte 5: key results measure progress from start to target with a formula, objectives average them with a rollup. Views by objective, a confidence board, a weekly check-in and a progress chart, with automations for off-track and achieved results.",
+  "description": "OKRs built with SvGrid Base for Svelte 5: key results measure progress from start to target with a formula, objectives average them with a rollup. Views by objective, a confidence board, a weekly check-in and a progress chart.",
   "keywords": [
     "svelte okr tracker",
     "okr template app",
@@ -10,10 +10,6 @@
     {
       "question": "How is progress worked out?",
       "answer": "Each key result has a formula, (Current minus Start) divided by (Target minus Start), held between 0 and 100%. Each objective averages its key results with a rollup of that formula."
-    },
-    {
-      "question": "What happens when a target is reached?",
-      "answer": "An automation marks the key result Achieved, stamps the check-in date and shows a notice. One that falls Off track turns red."
     },
     {
       "question": "Which license does it need?",

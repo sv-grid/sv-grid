@@ -124,9 +124,7 @@ bugs and counts them.
 - **Bugs by area:** a bar chart.
 - **Report a bug:** the form anyone can fill in.
 
-Automations: a critical bug that is not fixed turns red and raises a notice;
-setting Status to Fixed stamps "Fixed on"; a bug from the form starts as
-New; **Start** in the Fix column moves a bug to In progress.
+Buttons: **Start** in the Fix column moves a bug to In progress.
 
 ## Event planning
 
@@ -146,11 +144,6 @@ date.
 - **Tickets by type:** a donut.
 - **RSVP:** the form a guest fills in.
 
-Automations: an event that turns Confirmed gets its checklist (three items
-created in Checklist and linked back to it); an event with no seats left
-turns red and raises a notice, also when the last seat goes from the
-Attendees table; a guest who RSVPs is told they are in.
-
 ## OKRs
 
 <div data-docs-demo="522-base-okrs" data-height="640"></div>
@@ -167,9 +160,6 @@ owner, and averages the progress of its key results with a rollup.
 - **Confidence:** a Kanban.
 - **Weekly check-in:** the numbers to update, least recently checked first.
 - **Progress by objective:** a bar chart of the rollup.
-
-Automations: a key result that falls Off track turns red and raises a
-notice; one that reaches its target is marked Achieved.
 
 ## Expense approvals
 
@@ -188,10 +178,8 @@ it and when. A budget category lists its expenses, adds up what was spent
 - **Receipts:** a gallery.
 - **Submit an expense:** the form.
 
-Automations: an expense over $1,000 goes to Needs approval; **Approve** in
-the Review column approves it and records who and when; a rejected expense
-turns red; one sent with the form starts as Submitted; a category over its
-budget raises a notice.
+Buttons: **Approve** in the Review column approves an expense and records
+who and when.
 
 ## Employee onboarding
 
@@ -210,16 +198,13 @@ people and count them.
 - **By department:** grouped by department.
 - **Add a new hire:** the form.
 
-Automations: a new hire, from "+ Add row" or the form, gets a checklist:
-three items for IT, HR and their manager, created in Checklist and linked
-back. Someone starting within a week has their start date colored, and
-**Activate** in the Ready column marks them Active.
+Buttons: **Activate** in the Ready column marks a person Active.
 
 ## Start from your own database
 
 Every template here is also a database. `npm create @svgrid@latest my-base
 -- -t base` offers each one by name and writes it as SQL to `db/schema.sql`,
-with its records, views and automations, on Postgres in the browser, your
+with its records and views, on Postgres in the browser, your
 own Postgres or Supabase ([From a database to an app](./quick-start.md)):
 
 ```bash

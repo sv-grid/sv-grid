@@ -56,7 +56,7 @@ Every feature is off until its prop is set, so an unconfigured grid stays small.
 
 ## About this file
 
-The full SvGrid documentation, generated 2026-12-13 from 483 pages, 21 comparison pages, plus 83 API reference pages. A shorter selection is at https://svgrid.com/llms-small.txt.
+The full SvGrid documentation, generated 2026-12-13 from 482 pages, 21 comparison pages, plus 83 API reference pages. A shorter selection is at https://svgrid.com/llms-small.txt.
 
 <!-- =================================================================
      /docs/getting-started/  (community)
@@ -11953,7 +11953,7 @@ as a Svelte 5 component. The records move into your own database, `<SvBase>`
 renders the views inside your app, and every edit goes back to your tables.
 
 > Estimated effort: **half a day** for a typical base, plus the time to
-> rebuild its automations.
+> rebuild its automations in your app.
 
 <!-- facts:start airtable -->
 > **Facts, checked 9 Nov 2026.** `@svgrid/grid` 3.0.32, MIT, last published 3 Nov 2026, 44,600 npm downloads in the 30 days to 8 Nov 2026. Airtable pricing, as its site states it: Airtable Free has no cost. airtable.com/pricing lists Team at $20 per seat per month billed annually ($24 monthly) and Business at $45 per seat per month billed annually ($54 monthly); Enterprise Scale pricing is custom. Read-only collaborators are not charged on Team or Business (https://airtable.com/pricing, read 14 Oct 2026). SvGrid: SvGrid Base ships in Enterprise Suite of @svgrid/enterprise, $999 per developer per year, unlimited apps and end users; the grid it runs on is MIT. Side by side, with sources: [SvGrid vs Airtable](https://svgrid.com/compare/airtable/).
@@ -11967,7 +11967,7 @@ renders the views inside your app, and every edit goes back to your tables.
 | A table | A table in your database, opened as a `BaseTable` |
 | A linked record field | A foreign key (link to one) or a junction table (link to many) |
 | A view | A `FieldView`: `grid`, `kanban`, `calendar`, `gallery`, `chart` or `form` |
-| An automation | An automation in the view bar, or `createAutomationServer` on your server |
+| An automation | Your app's own code. SvBase has none; it calls `onRecordsCreated`, `onRecordsUpdated` and `onFormSubmitted` for you to hook into |
 | Collaborators and permissions | Your app's login, and `authorize` on the endpoint |
 | Comments | `setRecordComments`, stored where your app stores them |
 | An interface | Your own Svelte page around the base |
@@ -12353,19 +12353,17 @@ What you change in the app (field types, views, colors) comes back through
 `onTablesChange`; store it and start from it next time. The records stay in
 your database either way.
 
-## 5. Rebuild the automations
+## 5. Rebuild the automations in your app
 
-Open **Automations** in the view bar. The triggers you know are there: a
-record is created, a record changes, a record matches a condition, a form
-is sent, a button is pressed, a scheduled time. The actions update the
-record, create a record in any table, show a notice, color the record,
-call a webhook or send an email. An Airtable script that calls an API
-becomes a webhook action, or an action you register in code with
-`registerAutomationAction`.
+SvGrid has no automation builder. Your app brings its own, and SvBase tells
+it what happened: `onRecordsCreated({ table, records })`,
+`onRecordsUpdated({ table, changes })` and `onFormSubmitted({ table, record,
+view })`. An Airtable script that calls an API becomes a function in your
+code that one of these calls, or a job on your server.
 
-Automations that must run whoever made the change, or that hold secrets,
-run on your server with `createAutomationServer`; see
-[Automations on the server](./base/automations.md#on-the-server).
+A button field still works: it does its own action, then calls
+`buttonHandler(tableId, columnId)` for whatever else your app should do.
+Conditional row colors come from `rowFormats(tableId)`.
 
 ## 6. Users, permissions and comments
 
@@ -12414,7 +12412,7 @@ own database, `<SvBase>` renders editable views inside your app, and every
 change is written back to those tables.
 
 > Estimated effort: **1-3 hours** per database, plus the time to rebuild
-> its automations.
+> its automations in your app.
 
 <!-- facts:start baserow -->
 > **Facts, checked 9 Nov 2026.** `@svgrid/grid` 3.0.32, MIT, last published 3 Nov 2026, 44,600 npm downloads in the 30 days to 8 Nov 2026. Baserow pricing, as its site states it: Baserow's self-hosted open-source edition is free with unlimited rows. baserow.io/pricing lists Premium at $10 per user per month billed yearly ($12 monthly), Advanced at $18 per user per month billed yearly ($22 monthly) and Enterprise on request, at the same prices on cloud and self-hosted; cloud Free is $0 with 3,000 rows per workspace (https://baserow.io/pricing, read 14 Oct 2026). SvGrid: SvGrid Base ships in Enterprise Suite of @svgrid/enterprise, $999 per developer per year, unlimited apps and end users; the grid it runs on is MIT. Side by side, with sources: [SvGrid vs Baserow](https://svgrid.com/compare/baserow/).
@@ -12436,7 +12434,7 @@ change is written back to those tables.
 | A database | A `<SvBase tables>` with one tab per table |
 | A table | A table in your database, opened as a `BaseTable` |
 | A view | A `FieldView`: `grid`, `kanban`, `calendar`, `gallery`, `chart` or `form` |
-| An automation | An automation in the view bar, or `createAutomationServer` on your server |
+| An automation | Your app's own code, called from `onRecordsCreated`, `onRecordsUpdated` or `onFormSubmitted` |
 | Workspace roles | Your app's login, and `authorize` on the endpoint |
 | Row comments | `setRecordComments`, stored where your app stores them |
 | An application builder page | Your own Svelte page around the base |
@@ -12460,7 +12458,7 @@ change is written back to those tables.
 | Button | `button` |
 | UUID | `text`, or the table's key |
 | Password | none: passwords belong to your app's login |
-| AI prompt | none: an automation action you register with `registerAutomationAction` |
+| AI prompt | none: call your own AI service from your app |
 
 Baserow formulas name fields in square brackets (`[Quantity] * [Unit Price]`);
 SvGrid Base names them in braces (`{Quantity} * {Unit Price}`). Change the
@@ -12520,7 +12518,7 @@ pairing tables become links to many records, and a text column that repeats
 a few values becomes a single select with a color per value. See
 [what it reads from your database](./base/quick-start.md#what-it-reads-from-your-database).
 
-## 4. Views, automations and access
+## 4. Views and access
 
 Recreate the views you used, including the Kanban and calendar views that
 were paid on Baserow:
@@ -12535,9 +12533,8 @@ const views: FieldView[] = [
 ]
 ```
 
-Automations take the triggers you know (a record created or changed, a
-condition, a form, a button, a schedule) and update records, create
-records, call webhooks or send email; see [Automations](./base/automations.md).
+SvGrid has no automation builder. `<SvBase>` calls `onRecordsCreated`,
+`onRecordsUpdated` and `onFormSubmitted`, and your app does the rest.
 Roles move into the endpoint's `authorize`, or into row level security on
 Supabase.
 
@@ -13983,7 +13980,7 @@ inside your own app, on your own database, and writes every change back.
 | A base | A `<SvBase tables>` with one tab per table |
 | A table | A table in your database, opened as a `BaseTable` |
 | A view | A `FieldView`: `grid`, `kanban`, `calendar`, `gallery`, `chart` or `form` |
-| A workflow or webhook | An automation in the view bar, or `createAutomationServer` on your server |
+| A workflow or webhook | Your app's own code, called from `onRecordsCreated`, `onRecordsUpdated` or `onFormSubmitted` |
 | Roles | Your app's login, and `authorize` on the endpoint |
 | Record comments | `setRecordComments`, stored where your app stores them |
 
@@ -14054,7 +14051,7 @@ you name.
 <SvToaster />
 ```
 
-## 3. Views, automations and access
+## 3. Views and access
 
 Recreate the views you used:
 
@@ -14068,11 +14065,9 @@ const views: FieldView[] = [
 ]
 ```
 
-Workflows become automations: a record created or changed, a condition, a
-form, a button or a schedule sets them off, and they update or create
-records, call webhooks and send email. Integration nodes (Slack, Gmail and
-so on) become webhook calls or actions you register with
-`registerAutomationAction`. See [Automations](./base/automations.md).
+SvGrid has no automation builder. `<SvBase>` calls `onRecordsCreated`,
+`onRecordsUpdated` and `onFormSubmitted`, and your app does the rest.
+Integration nodes (Slack, Gmail and so on) become calls in your own code.
 
 NocoDB's roles move into the endpoint's `authorize`, or into row level
 security on Supabase.
@@ -18468,33 +18463,10 @@ runs on your server, and it reaches systems you name. Nothing here calls us.
 | The page | Your endpoint (`createKitDataSource`, `baseFromEndpoint`), your REST API, or your Supabase project | Every read and write of a table on one. Supabase also reads `/rest/v1/` to learn the columns. |
 | The page | An attachment's URL | The browser loads an image with `<img>`, and the library itself `fetch`es a file a person opens in a PDF preview. |
 | Your server | Your database | Through the `execute` you pass, with your driver and your credentials. |
-| Your server | A webhook's URL | When a server automation runs. Its author wrote the URL. |
-| Your server | Your mail provider | Through the `sendEmail` you pass. The library sends no mail itself. |
 
 Under a strict CSP, `connect-src` and `img-src` need your attachment host and your
 endpoint, and `frame-src blob:` allows the PDF preview. Without those a PDF offers
 its Download link instead.
-
-### Webhooks and email
-
-A server automation runs in your server with its network position, and whoever can
-write an automation chooses the URL. So:
-
-- It refuses private, local, link-local and reserved addresses, the cloud metadata
-  service, names under `.internal`, `.local` and the like, and IPv6 forms that wrap
-  one (`::ffff:`, NAT64, 6to4). `allowInternalWebhooks: true` lifts this.
-- The name is checked and then the connection is made to those checked addresses,
-  on Node, so a name cannot resolve one way for the check and another for the call.
-  A `fetch` of your own passed to `createAutomationServer` gets the check but not
-  that pin, and neither does a runtime with no socket API of its own.
-- It does not follow a redirect.
-- A secret is named by the automation (`{secret:NAME}`), from the `secrets` you
-  list. What a record holds is data: `{secret:NAME}` typed into a field stays text.
-  Whoever can write an automation can send any secret you list, so list only those
-  it needs.
-
-The browser runner has no secrets and cannot send email, and a browser's own rules
-apply to its webhooks.
 
 ### Attachments
 
@@ -18538,12 +18510,8 @@ apply to its webhooks.
   whose key is named like a credential does not start until you name it in
   `exposeSecretKeys`. Until then no client reads it, and a foreign key holding that value
   stays out as well.
-- An automation's webhook and email are described by `GET` only to a person `authorize`
-  lets change the table, and an automation that runs on the server never sends its URL,
-  headers or addresses to a page. A webhook that runs in the browser has to be in the
-  page, so its URL is a person's to see: run it on the server if the URL is a secret.
-  On Supabase a table's comment, automations included, is in the API description any
-  holder of the anon key can read, so name a secret there with `{secret:NAME}`.
+- On Supabase a table's comment is in the API description any holder of the anon key
+  can read, so keep secrets out of it.
 - A delete on a soft-delete table keeps the row and its personal data until it is
   purged: see [GDPR](../compliance/gdpr.md#erasure-in-svgrid-base). The `audit` hook
   logs marks, restores and purges apart: see [audit log](../compliance/audit-log.md#soft-delete-restore-and-purge).
@@ -18689,7 +18657,7 @@ Yes. `@svgrid/grid` is a client-side library: it makes no network calls of its
 own, sends no telemetry, and runs CSP-clean (no `eval`, no `new Function`, no
 inline scripts). All data stays in the browser, so it does not change your app's
 data egress posture. SvGrid Base in `@svgrid/enterprise` has server code and reaches
-your own database, webhooks and attachment hosts, listed in
+your own database and attachment hosts, listed in
 [SvGrid Base](#svgrid-base).
 
 ### Does SvGrid send any telemetry or phone home?
@@ -83802,9 +83770,6 @@ expression editor for the predicates its `accepts` takes.
 cover, such as a field named with spaces (`{Due date}`). The overlay's
 `onRulesChange` hands over the list after each edit in the manager.
 
-For a base, its own [Automations](./base/automations.md) do what alerts do
-and can also change records.
-
 ## More examples
 
 ### Styling rules
@@ -90722,7 +90687,7 @@ The wizard asks two things:
 ```
 
 The templates are the [ready-to-use bases](./templates.md), as SQL: their
-tables, records, views and automations. Or answer on the command line:
+tables, records and views. Or answer on the command line:
 
 ```bash
 npm create @svgrid@latest my-base -- -t base --data postgres --sample sales-crm
@@ -90750,8 +90715,7 @@ import { baseToSql } from '@svgrid/enterprise/base'
 const sql = baseToSql(tables)   // tables: the BaseTable[] you pass to <SvBase>
 ```
 
-SQL has no column type for a select's colors, a formula, a view or an
-automation. Those go into comments on the tables and columns
+SQL has no column type for a select's colors, a formula or a view. Those go into comments on the tables and columns
 (`comment on column ... is 'svgrid:{...}'`), and `baseFromDatabase`,
 `createBaseEndpoint` and `baseFromSupabase` read them back. Remove them and
 the base still opens, read from the columns alone. Dates near today are
@@ -90960,7 +90924,7 @@ your own check, `validate: (table) => ({ values }) => errors`, and
 write. Leave `validate: true` off a table people add blank records to: the base
 adds a record first and fills it in after.
 
-`audit` runs [server automations](./automations.md#on-the-server), and
+`audit` is called for each record written, and
 `maxPageSize` caps the rows one read returns (20,000 by default), and the records one
 block may write. The page follows it: a read of more goes in as many requests as that
 takes, and a block goes in the server's size.
@@ -91125,8 +91089,7 @@ own, with the position it chose, and no notice shows twice.
 
 ## Make it yours
 
-The base is ordinary `BaseTable` objects: change a field, add a view, set
-[automations](./automations.md). What you change in the app (field types,
+The base is ordinary `BaseTable` objects: change a field, add a view. What you change in the app (field types,
 views, colors) lives in the page; to keep it, store the tables
 `onTablesChange` hands you and start from them next time. The records
 always stay in your database.
@@ -91136,7 +91099,6 @@ always stay in your database.
 - [Keep a base in a database](./data.md): how the writes work, links,
   record ids, realtime.
 - [Ready-to-use bases](./templates.md): templates to start from.
-- [Automations](./automations.md).
 
 ## Transcript: Meet SvGrid Base: tables inside your Svelte app, on your own database (video, 108 s)
 
@@ -91161,8 +91123,8 @@ data, the backend and the rest of the app.
 > A key removes both.
 
 To see SvGrid Base in a finished product first, open
-[Artavolo](https://artavolo.com/?utm_source=svgrid&utm_medium=docs): its tables, views, forms and
-automations are this component, under a client portal, booking pages and a shop.
+[Artavolo](https://artavolo.com/?utm_source=svgrid&utm_medium=docs): its tables, views and forms
+are this component, under a client portal, booking pages and a shop.
 
 This page builds a small tracker step by step. Each step works on its own.
 
@@ -91309,8 +91271,6 @@ what the tabs do.
   your backend and uploads to your storage.
 - [Your own field type](./custom-field-type.md): a type with its own cell,
   editor, filter and summary.
-- [Automations](./automations.md): records that update themselves, new
-  records made for you, notices and buttons that start work.
 - [Keep a base in a database](./data.md): load the tables from Postgres,
   Supabase or your API and write every change back.
 - [Field types](../fields.md): every type, the view bar, filters, records and
@@ -91446,9 +91406,7 @@ bugs and counts them.
 - **Bugs by area:** a bar chart.
 - **Report a bug:** the form anyone can fill in.
 
-Automations: a critical bug that is not fixed turns red and raises a notice;
-setting Status to Fixed stamps "Fixed on"; a bug from the form starts as
-New; **Start** in the Fix column moves a bug to In progress.
+Buttons: **Start** in the Fix column moves a bug to In progress.
 
 ## Event planning
 
@@ -91468,11 +91426,6 @@ date.
 - **Tickets by type:** a donut.
 - **RSVP:** the form a guest fills in.
 
-Automations: an event that turns Confirmed gets its checklist (three items
-created in Checklist and linked back to it); an event with no seats left
-turns red and raises a notice, also when the last seat goes from the
-Attendees table; a guest who RSVPs is told they are in.
-
 ## OKRs
 
 <div data-docs-demo="522-base-okrs" data-height="640"></div>
@@ -91489,9 +91442,6 @@ owner, and averages the progress of its key results with a rollup.
 - **Confidence:** a Kanban.
 - **Weekly check-in:** the numbers to update, least recently checked first.
 - **Progress by objective:** a bar chart of the rollup.
-
-Automations: a key result that falls Off track turns red and raises a
-notice; one that reaches its target is marked Achieved.
 
 ## Expense approvals
 
@@ -91510,10 +91460,8 @@ it and when. A budget category lists its expenses, adds up what was spent
 - **Receipts:** a gallery.
 - **Submit an expense:** the form.
 
-Automations: an expense over $1,000 goes to Needs approval; **Approve** in
-the Review column approves it and records who and when; a rejected expense
-turns red; one sent with the form starts as Submitted; a category over its
-budget raises a notice.
+Buttons: **Approve** in the Review column approves an expense and records
+who and when.
 
 ## Employee onboarding
 
@@ -91532,16 +91480,13 @@ people and count them.
 - **By department:** grouped by department.
 - **Add a new hire:** the form.
 
-Automations: a new hire, from "+ Add row" or the form, gets a checklist:
-three items for IT, HR and their manager, created in Checklist and linked
-back. Someone starting within a week has their start date colored, and
-**Activate** in the Ready column marks them Active.
+Buttons: **Activate** in the Ready column marks a person Active.
 
 ## Start from your own database
 
 Every template here is also a database. `npm create @svgrid@latest my-base
 -- -t base` offers each one by name and writes it as SQL to `db/schema.sql`,
-with its records, views and automations, on Postgres in the browser, your
+with its records and views, on Postgres in the browser, your
 own Postgres or Supabase ([From a database to an app](./quick-start.md)):
 
 ```bash
@@ -91783,8 +91728,8 @@ deleted on one side drop out of the links on the other. A record added with
 "+ Add row", a form or a group's "+" is linked on both sides as soon as it
 exists.
 
-Automations hear these changes too: linking a deal from Accounts counts as a
-change to the deal's Account field. See [Automations](./automations.md#when).
+`onRecordsUpdated` hears these changes too: linking a deal from Accounts
+counts as a change to the deal's Account field.
 
 ### Pick only from a view
 
@@ -91800,7 +91745,7 @@ field's `pickFrom`, a view id:
 A table read from a server searches with the view's filter
 (`filterModel.expression`); a source that cannot apply it answers as before
 and the picker keeps that page to the view itself. A link written another
-way (a paste, the API, an automation) is not held to the view, as in
+way (a paste, the API) is not held to the view, as in
 Airtable. `baseFromAirtable` brings Airtable's "Limit record selection to a
 view" over as `pickFrom`; Airtable's API does not say a view's filter, so
 set it again on the imported view.
@@ -92229,7 +92174,7 @@ of your own.
   the other side from the table where the change was made. It does not fix
   the data on load because that would be a write nobody made:
   `onTablesChange` would fire, a table with a `source` would save to the
-  database, and automations would run on records the app just loaded. It
+  database, and `onRecordsUpdated` would run for records the app just loaded. It
   also cannot tell which side is right. Fix the data at its source, or sync
   it yourself before you pass it in.
 - **A missing field back means no syncing.** `inverse` must name a link field
@@ -92256,8 +92201,6 @@ of your own.
 - [Forms](./forms.md): a form view whose link fields open the same picker.
 - [Keep a base in a database](./data.md): links as foreign keys and junction
   tables.
-- [Automations](./automations.md): create a record in another table and
-  link it back.
 - [Field types](../fields.md#tables-and-links): the reference for tables and
   links.
 
@@ -92270,7 +92213,7 @@ of your own.
 A formula field works out its value from the other fields of the same
 record: a stock value from quantity and unit cost, a status from a reorder
 level, a date 90 days after the last count. Nobody types into it, and views,
-footers, charts and automations read it like any other field.
+footers and charts read it like any other field.
 
 <div data-docs-demo="515-base-inventory" data-height="680"></div>
 
@@ -92614,27 +92557,6 @@ otherwise the field gets the text operators (contains,
 does not contain, is, is not, is empty, is not empty). A condition written
 in code names its kind itself:
 `{ column: 'value', kind: 'number', op: 'gte', value: 1000 }`.
-
-Automations see computed values as well. A condition on a formula fires
-when the formula's result starts to match, and `{Field name}` in a message
-is the formatted value. A token matches a header or a `field` key the way a
-formula does, ignoring case and outer spaces, so `{reorder note}` works too:
-
-```ts
-import type { BaseAutomation } from '@svgrid/enterprise/base'
-
-const lowStock: BaseAutomation = {
-  id: 'low-stock',
-  name: 'Low stock',
-  enabled: true,
-  trigger: { type: 'recordMatches' },
-  condition: { kind: 'fieldFilter', conjunction: 'and', conditions: [{ column: 'status', kind: 'text', op: 'is', value: 'Low' }] },
-  actions: [{ type: 'notify', message: '{Item}: {Reorder note}', severity: 'warning' }],
-}
-```
-
-The [OKR template](./templates.md#okrs) does this with a number: its
-"Target reached" automation runs when Progress, a formula, reaches 1.
 
 ## 8. Write a formula in the field editor
 
@@ -93048,8 +92970,6 @@ and reads the stored record (empty) instead of hanging.
   tables, which formulas read.
 - [Views](./views.md): filters, sorts, groups and charts over computed
   fields.
-- [Automations](./automations.md): conditions and messages that use formula
-  results.
 - [Your own field type](./custom-field-type.md): a computed type of your own
   when a formula is not enough.
 - [Field types](../fields.md#declare-columns-by-type): every type and its
@@ -93733,7 +93653,7 @@ missing. The records stay records: every cell edits as in a grid, and the
 footer and the view bar count them all, folded or not.
 
 Building it by hand, every change is a write to `parentField`, so undo, the
-database and automations see a plain edit:
+database and `onRecordsUpdated` see a plain edit:
 
 - **Add subtask** on a row's menu, and the "+" at the end of its name: a record
   under it, last, opened for its name. **Enter** on that name keeps it and
@@ -94530,7 +94450,6 @@ like any change and never shows it as changed by someone else.
 - [Forms](./forms.md): required fields, the thank-you screen and forms
   outside the base.
 - [Collaboration](./collaboration.md): comments, people and who changed what.
-- [Automations](./automations.md): conditions written with this same filter.
 - [Keep a base in a database](./data.md): load the tables from Postgres,
   Supabase or your API and write every change back.
 
@@ -94668,8 +94587,7 @@ to move it and a box to require it. Each change shows in the form behind the
 dialog and is kept in the view as `formTitle`, `formDescription`,
 `formSubmitLabel`, `formFields` and `formRequired`.
 
-For a form view, the view bar keeps the view menu, "Customize form" and, when the base runs
-automations, the Automations button. Hide fields, Filter, Sort, the record
+For a form view, the view bar keeps the view menu and "Customize form". Hide fields, Filter, Sort, the record
 count and search are gone.
 
 Without `formFields`, the form asks for every field a person can fill in:
@@ -94682,7 +94600,7 @@ view's `name`.
 
 ## 3. See what a sent form adds
 
-![What happens when a form is sent: the fields start with the defaults and each value goes through valueParser; Submit checks required fields, the email, URL and phone formats and the column's validate; the record gets its defaults and an id and is appended to the grid, then onRowAdd runs; onSubmit settles into Thank you or the error, and in a base it runs the "A form is sent" automations.](/docs-media/base-forms.svg)
+![What happens when a form is sent: the fields start with the defaults and each value goes through valueParser; Submit checks required fields, the email, URL and phone formats and the column's validate; the record gets its defaults and an id and is appended to the grid, then onRowAdd runs; onSubmit settles into Thank you or the error, and in a base it calls onFormSubmitted.](/docs-media/base-forms.svg)
 
 A form with nothing in any field does not send: it says "Fill in at least one
 field before you send this." and adds no record. A field filled by a default or
@@ -94960,7 +94878,6 @@ candidate may set, and sets the team's fields itself:
 import { error, json } from '@sveltejs/kit'
 import { linkHref } from '@svgrid/enterprise/base'
 import { SOURCES } from '$lib/hiring'
-import { automations } from '$lib/server/automations'
 
 declare const db: {
   roleIsOpen: (id: string) => Promise<boolean>
@@ -95006,8 +94923,7 @@ export async function POST({ request }: { request: Request }) {
     // Never from the request: these belong to the team.
     stage: 'Applied', recruiter: null, applied: new Date().toISOString(),
   })
-  // Step 8: the "A form is sent" automations that run on the server.
-  await automations.formSubmitted('candidates', id, 'apply')
+  // Step 8: anything else your app does when a form is sent.
   return json({ id })
 }
 ```
@@ -95019,54 +94935,30 @@ To see new applications in the base without a reload, give the Candidates
 table a `source` with `realtime`:
 [Keep a base in a database](./data.md#changes-made-elsewhere).
 
-## 8. Run an automation when a form is sent
+## 8. Do something when a form is sent
 
-In the Automations dialog the trigger is "A form is sent", with a Form
-picker: "Any form of this table" or one form view. In code it is
-`formSubmitted`, and `view` names the form:
+`SvBase` calls `onFormSubmitted` after a form view adds its record. It gets
+the table's id, the new record and the form view's id, so your app can send a thank-you
+email, tell the team or call your own service:
 
-```ts
-import type { BaseAutomation } from '@svgrid/enterprise/base'
-
-export const candidateAutomations: BaseAutomation[] = [
-  {
-    id: 'new-application',
-    name: 'Announce a new application',
-    enabled: true,
-    trigger: { type: 'formSubmitted', view: 'apply' },
-    actions: [{ type: 'notify', message: 'New application from {Candidate}', severity: 'info' }],
-  },
-  {
-    id: 'thank-you-email',
-    name: 'Thank the candidate',
-    enabled: true,
-    runOn: 'server',
-    trigger: { type: 'formSubmitted', view: 'apply' },
-    actions: [
-      {
-        type: 'email',
-        to: '{Email}',
-        subject: 'We got your application',
-        body: 'Hi {Candidate}, thank you for applying. We reply within a week.',
-      },
-    ],
-  },
-]
+```svelte
+<SvBase
+  {tables}
+  onFormSubmitted={({ table, record, view }) => {
+    if (table === 'candidates' && view === 'apply') {
+      notifyTeam(`New application from ${record.name}`)
+    }
+  }}
+/>
 ```
 
-Put them on the table (`automations: candidateAutomations`). A form on its own
-needs one `<SvToaster />` from `@svgrid/grid` for the notice; inside a base it
-shows without one. In the base, a form view
-sends its record to the table's automations with the view's `id`. They need
-`<SvBase tables>`: with `data` and `columns` a form still adds records, but
-no automation runs.
+A form on its own needs one `<SvToaster />` from `@svgrid/grid` for a notice;
+inside a base it shows without one. The callback needs `<SvBase tables>`: with
+`data` and `columns` a form still adds records, but `onFormSubmitted` is not
+called.
 
-The public page has no base and no browser runner, so the endpoint in step 7
-tells the [automation server](./automations.md#on-the-server) after the
-insert. The view id there is whatever string your automations name. Only
-automations with `runOn: 'server'` run on the server. If it has not seen
-the record yet, it reads the table again first, and that reading also runs
-the table's "A record is created" server automations for the new record.
+The public page has no base in the browser, so the endpoint in step 7 does
+its own follow-up after the insert (an email, a message to the team).
 
 ## Show a field only for some answers
 
@@ -95301,8 +95193,8 @@ elsewhere), so the suggestions come then, not on every key.
 | `formLabels` | Column id -> the question asked for that field, as `labels` on `SvBaseForm` |
 | `formHelp` | Column id -> the help under that field, as `help` on `SvBaseForm` |
 
-A record the view sends reaches `onRowAdd`, `onTablesChange` and the
-`formSubmitted` automations, which get the view's `id`.
+A record the view sends reaches `onRowAdd`, `onTablesChange` and
+`onFormSubmitted`, which gets the view.
 
 ## What a screen reader and a browser get
 
@@ -95369,17 +95261,17 @@ message goes away when that field gets a new value.
 - **Automatic values come from the browser.** On the public page the hidden
   grid has no rows, so an autonumber is always 1, and a created time is the
   visitor's clock. Set them on the server.
-- **One form sets off two triggers.** In `<SvBase tables>`, a sent form runs
-  the "A record is created" automations, then the "A form is sent" ones. An
-  automation on each that does the same thing does it twice.
+- **One form sets off two callbacks.** In `<SvBase tables>`, a sent form calls
+  `onRecordsCreated`, then `onFormSubmitted`. If both do the same thing, it
+  happens twice.
 - **Uploads outlive abandoned forms.** A file is uploaded when it is added,
   so a candidate who adds a resume and leaves leaves a file behind. Remove
   stored files no record points to.
 
 ## Next
 
-- [Automations](./automations.md): the other triggers, and the server
-  runner the public page reports to.
+- [SvBase](../web-components/sv-base.md): the `onRecordsCreated`,
+  `onRecordsUpdated` and `onFormSubmitted` callbacks.
 - [Keep a base in a database](./data.md): give Candidates a source so
   applications show up for the team.
 - [Saved views](./views.md): the Kanban the recruiters work in, its stacks
@@ -95438,7 +95330,7 @@ database has stored it waits for the insert, then takes the record out; a new re
 was never stored (left empty, or refused) just goes, with no Redo. Its activity starts
 once it is stored: a refused record has none.
 
-An undo or a redo puts values back. It runs no automation, and the row returns to its
+An undo or a redo puts values back. It calls none of your callbacks, and the row returns to its
 place in the view at once.
 
 An undo of a delete that fails (the network dropped, the database refused) leaves the
@@ -96736,7 +96628,7 @@ none. The time is an ISO string; the person is the current user's id. With
 nobody signed in, the time still moves and the person stays as it was. A
 commit that leaves the value as it was (an editor opened and closed with
 Enter) is not an edit: nothing is stamped and `onCellValueChange` does not
-fire. An automation's `updateRecord` moves the time but not the person.
+fire.
 
 The stamp is written into the row before `onCellValueChange` fires, so the
 event's `row` already holds it. If you save cell by cell, the event names
@@ -96805,8 +96697,7 @@ words celebrations use) while the record still has open work, the base asks
 
 "Keep it open" puts the value back; "Close anyway" keeps it. It asks only
 for a single change made with the keyboard or the mouse in the last few
-seconds, so automations, pastes, imports and your own code never stop on
-it. It is off until you turn it on with `setClosingCheck(true)` (from
+seconds, so pastes, imports and your own code never stop on it. It is off until you turn it on with `setClosingCheck(true)` (from
 `@svgrid/enterprise/base`); then a field opts out with
 `fieldProps: { closingCheck: false }`.
 `openReasons(ctrl, row, statusColumnId, statusDef)` gives the same list for
@@ -96905,7 +96796,7 @@ share link your app serves, pass `readOnly`:
 What it closes:
 
 - cells and the record view: no typing, pasting, fill handle, Delete or
-  checkbox clicks, and buttons do not run automations;
+  checkbox clicks, and buttons do nothing;
 - the record menu keeps Expand record and Copy; the field menu keeps Filter,
   Group, Hide and Color rows by this field;
 - no "+ Add row", no "+" column, no "+" on a group, and the selection bar
@@ -96914,7 +96805,6 @@ What it closes:
   timeline's events do not drag, and a day picked adds no record;
 - the tab bar has no table menu, no renaming, no Add table, no import, no
   trash, no undo, and no Download as SQL; it shows a "View only" badge;
-- no Automations button, and scheduled automations do not run in the page;
 - comments are read, and the box to write one is gone;
 - form views are not shared.
 
@@ -96967,9 +96857,7 @@ holds the time, the current user's id, the column, the new value and the one
 before it, and the record view writes it as "Ana Ruiz changed Status" over the
 old value and the new one as the cell shows them, or "(cleared)". Undo and redo
 are noted too, as "You undid a change to Status" and "You redid a change to
-Status", so the log ends on what the record holds. A field an automation's `updateRecord` sets is
-noted under the automation's name: "Automation: Done ticks the box changed
-Done".
+Status", so the log ends on what the record holds.
 
 A change someone else made in the database, read in through a table's
 `realtime` source, is noted too, under the name in the record's
@@ -97007,9 +96895,8 @@ setRecordHistory({
 ```
 
 A change is `{ at, by, columnId, value, from? }` (`at` in milliseconds,
-`by` a user id from `setFieldUsers`), plus `automation` for a change an
-automation made, `via` for a proposal someone accepted ("CRM agent (accepted
-by Ana)"), and `through` for a change a person made through an app as
+`by` a user id from `setFieldUsers`), plus `via` for a proposal someone
+accepted ("CRM agent (accepted by Ana)"), and `through` for a change a person made through an app as
 themselves, an AI chat client say ("Ana via Claude"). The record view
 shows what `list` gave with this session's changes it does not have yet;
 give back the `at` that `add` received, and a change shows once. A change
@@ -97070,9 +96957,8 @@ card's right-click menu has Expand record and Comment, and with `editable`
   keeps the page's id until the table loads again; re-key its comments when
   the insert returns.
 - **`'@me'` is whoever runs the filter.** Before `setCurrentUser` it
-  matches no one; the grid filters again once a user is set. In an
-  automation's condition it is the person whose edit set it off, and on the
-  server runner, where nobody is signed in, it matches no one.
+  matches no one; the grid filters again once a user is set. On a server,
+  where nobody is signed in, it matches no one.
 - **A URL's type is its extension.** Under `accept: 'image/*'` a URL with no
   extension is refused, and a URL's size is checked only when it is known.
   The browser checks are for the user; check types and sizes on the server
@@ -97095,7 +96981,6 @@ card's right-click menu has Expand record and Comment, and with `editable`
 - [Forms](./forms.md): let people outside the team add records.
 - [Your own field type](./custom-field-type.md): a cell of your own, with the
   grid's `ctrl` to open records from it.
-- [Automations](./automations.md): tell the assignee when a task is blocked.
 
 <!-- =================================================================
      /docs/help/base/permissions/  (enterprise)
@@ -97137,7 +97022,7 @@ Everything is allowed by default. Each key turns one thing off:
 | `canEdit` | No cell, record view, card drag or date drag changes a value. Adding and deleting records are off too. |
 | `canCreate` | No "+" row, no group "+", no Insert record above or below, no Duplicate record, no "+" on board lanes or calendar days, no form views, no "Import records from a file". |
 | `canDelete` | No Delete record in the row and card menus, no Delete in the selection bar, no trash button. |
-| `canEditSchema` | No field editor or "+" field column, no Add, Rename, Duplicate or Delete table, no "Import a file as a table", no Automations button, no SQL export. The field menu keeps Filter, Group, Hide and Color by. |
+| `canEditSchema` | No field editor or "+" field column, no Add, Rename, Duplicate or Delete table, no "Import a file as a table", no SQL export. The field menu keeps Filter, Group, Hide and Color by. |
 | `canEditViews` | No Create, Rename, Duplicate, Delete, Lock or Unlock on shared views. Filters, sorts and groups the person changes stay in their page; they may still make personal views, which are saved. |
 | `canComment` | Comments are read, not written: no comment box, no Comment in the menus, no votes. |
 | `deleters` | Who of those with `canDelete` deletes a given record: user ids, and `field:<field>` for whoever a person field of the record names. The others get no Delete record for it. |
@@ -97349,7 +97234,7 @@ and dashboard views, with `viewbar.calendar.*` for a calendar's own buttons;
 `grid` for what the grid draws itself: its column menu, filter panel, find bar
 and the names a screen reader reads; `record` for the record view, forms, comments and the
 cell editors; `fields` for the field editor, the field types and the field
-menu; `extras` for automations; `palette` for color and icon names.
+menu; `palette` for color and icon names.
 
 ## Placeholders and counts
 
@@ -98120,8 +98005,8 @@ that order within each section:
   row passes `row: null`. The group header (its first record), the
   expanded record, a form, and gallery and Kanban cards pass
   `{ value, row, column }` with `row` shaped as the grid's,
-  `{ id, original }`; in a form `id` is `''`. A linked record's preview,
-  automation messages and alert text pass the plain record as `row`. The
+  `{ id, original }`; in a form `id` is `''`. A linked record's preview
+  and alert text pass the plain record as `row`. The
   footer summary and the
   chart view's axis and tooltips pass `{ value }` alone.
 - **On a card, editing is off.** In a base's gallery and Kanban views,
@@ -98153,779 +98038,6 @@ that order within each section:
 - [Keep a base in a database](./data.md): load the tables and write every change back.
 
 <!-- =================================================================
-     /docs/help/base/automations/  (enterprise)
-     ================================================================== -->
-
-# Automations
-
-An automation does something on its own when something happens to a
-record: a task set to Done ticks its Done box, a new request goes to Todo, a
-blocked task tells its owner, a button starts the work. Each table of a base
-has its own, under "Automations" in the view bar.
-
-<div data-docs-demo="504-project-tracker" data-height="680"></div>
-
-In the demo, set a task's Status to Done, press Start in the Kick off
-column, or send the Request a task form, then open "5 automations" and look
-at Runs.
-
-![An automation has three parts: when, only for records where, and do. What an action changes can set off other automations, up to four deep.](/docs-media/base-automation.svg)
-
-## Add one
-
-Open "Automations" in the view bar and press "+ New automation". The dialog
-has three parts:
-
-- **When**: what sets it off.
-- **Only for records where**: a condition written with the view bar's
-  filter, so it compares a select's option, a person, a linked record's name
-  or "within the past week" the way the filter does. Leave it empty for
-  every record.
-- **Do**: the actions, in order.
-
-![The Automations dialog: the list of automations with an on/off switch each, and the one picked: when Status changes, only for records where Status is Done, do update the record and show a notice.](/docs-media/base-automations.png)
-
-Every change is kept as you make it. "Run now" tries the automation on the
-record you pick, as if its trigger had happened.
-
-## When
-
-| Trigger | Runs |
-|---|---|
-| A record is created | When a record is added: "+ Add row", a form, a board lane, a calendar day, another automation. A record brought back by Restore or an undo of a delete is not created, and no rule runs for it |
-| A record changes | When a record is edited; pick fields to run only when one of them changes. A link made from the other table counts: adding a guest to an event from Guests changes the event's Guests field. "Only when, before the change" (`from`, a condition) runs it only for a record that matched it before: Status changes from Waiting (`from`) to Done (the condition) |
-| A record matches a condition | When a record starts to match the condition. It does not run again while the record keeps matching |
-| A record enters a view | When a record starts to show in a view through its filter (`{ type: 'recordEntersView', view }`), read as the view has it then, so the trigger follows the view. Once; again only after the record has left the view. A view with no filter sets nothing off |
-| A form is sent | When a form view sends a record; pick the form, or any form of the table |
-| A button is pressed | When a Button field is pressed on a record, after the button's own action (a change it makes is in the record the steps read). `{pressed.name}`, `{pressed.email}` and `{pressed.id}` are the person who pressed it |
-| At a scheduled time | Every day at 9, every Monday, every hour, or a cron expression: once for each record that matches the condition then, or once with no record |
-| A webhook is received | On the server: a request to the automation's own address, with no record. The body's values are `{webhook.name}` in the steps ([below](#a-webhook-starts-it)) |
-
-A reminder a number of days before a date is a schedule with a condition on
-the date: every day at 8, Due date is "number of days from now" 3
-(`{ mode: 'daysFromNow', days: 3 }`; `daysAgo` counts back, for "the day
-after it was due").
-
-A paste or a fill that changes several cells of one record is one change to
-it. An undo or a redo is no change: it runs no automation.
-
-Duplicate, at the foot of an automation's settings, puts a copy right after it,
-named "<name> copy" and switched off, so the two do not both run until you
-turn it on; a webhook trigger gets an address of its own.
-
-## Do
-
-| Action | What it does |
-|---|---|
-| Update the record | Sets fields of the record that set it off |
-| Create a record | Adds a record to any table of the base; "Link it back" fills a link field of the new record with the record that set it off. "Fill the table's empty rows first" (on unless `replaceEmpty: false`) asks your server to put it in place of the table's completely empty rows rather than after them; the step only carries the setting |
-| Delete the record | Deletes the record that set it off; inside "Find records", each record found. A table read from a server removes it as a person's delete does (`server.remove` of the runner, the table source's `remove` on the Node server) |
-| Show a notice | A toast; `{Field name}` is that field of the record. `to` (user ids, or `field:<column id>` for the people a person field names) also sends it to their notifications when a server runs the automation |
-| Color the record while it matches | Colors the whole row, or some fields, for as long as the record matches the condition |
-| Call a webhook | POSTs the record (or a body you write) to a URL: a team chat, your API. Secrets as `{secret:NAME}`, read on the server only |
-| Send an email | To, subject and text with field names; sent by the [server](#on-the-server) |
-| Send a Slack, Teams or Google Chat message | A message to a channel through the address its chat app gave; only that app's own addresses ([below](#chat-messages)) |
-| Send a text message (SMS, Viber or WhatsApp) | A text to phone numbers, or a phone field, by SMS, Viber or WhatsApp (an approved template, [below](#whatsapp)); sent by the [server](#on-the-server) through your provider ([below](#text-messages)) |
-| Phone call | The receptionist calls the phone in **Phone to call** (usually a phone field, `{Phone}`) and says why, from **What the call is about** (fields in braces, at most 2000 characters); what happened is written on the record. Made by the [server](#on-the-server) through your provider ([below](#phone-calls)) |
-| Find records and, for each, do | Steps run on every record of a table that matches a condition ([below](#if-and-find-records)) |
-| If a condition holds, do | Then steps when the record matches, Otherwise steps when it does not |
-| Ask AI | A prompt with field names; the answer goes into a field, and is `{ai}` in the next steps ([below](#ask-ai)) |
-| Run a script | JavaScript in a sandbox in the browser, as Airtable's automation scripts ([below](#run-a-script)) |
-| Your own actions | Anything the app adds with `registerAutomationAction` |
-
-A webhook's URL, headers and body name fields in braces, and secrets as
-`{secret:NAME}`; leave the body empty to send the record as JSON. A secret is
-named only by the automation: what a record holds is data, so `{secret:NAME}`
-typed into a field goes out as that text.
-
-From the server a webhook does not call private or local addresses (`localhost`,
-`10.x`, `192.168.x`, `169.254.169.254`, a name that resolves to one, an IPv6 form
-that wraps one) and does not follow redirects. On Node it connects to the
-addresses it checked, so a name cannot answer one way for the check and another
-for the call; a name that does not resolve is not sent. A `fetch` of your own
-passed to `createAutomationServer` gets the check but not that pin, and neither
-does a runtime with no sockets of its own. For a webhook on your own network, set
-`allowInternalWebhooks: true` on `createAutomationServer`.
-
-
-![A server automation that calls a webhook: POST to https://chat.example.com/hooks/{secret:CHAT_HOOK} with the body {"text": "{Task} is blocked. Assignee: {Assignee}"}.](/docs-media/base-automation-webhook.png)
-
-Values are written as the field shows them:
-
-| Field | Write |
-|---|---|
-| Single or multiple select | The option's name: `Done`, `Bug, Risk` |
-| Person | The person's name: `Ana Ruiz` |
-| Checkbox | `true` or `false` |
-| Number | `42`; in a percent field, `100%` |
-| Date | `2026-11-01`, `today`, `today+7`, `today-1`, `now` |
-| Link | A record's name, several with commas, or `{record}` for the record that set it off |
-| Any text | Text with fields in braces: `{Task} follow-up` |
-| Any field | Nothing, to clear it |
-
-## If and Find records
-
-"If a condition holds" runs its Then steps when the record matches the
-condition, and its Otherwise steps when it does not. With no record (a
-schedule, a webhook) only an "If" with no condition runs Then.
-
-"Find records and, for each, do" reads the records of a table that match a
-condition, at most the number you set (100, up to 1,000), and runs its steps
-on each: in them `{Field}` is the found record's field, `{trigger.Field}` the
-field of the record that set the automation off, and `{found}` how many were
-found. "Update the record" there updates the found record.
-
-```ts
-{ type: 'repeat', table: 'tasks', condition: statusIs('Todo'), limit: 50, actions: [
-  { type: 'updateRecord', values: { note: 'Waiting on {trigger.Task}' } },
-] }
-{ type: 'if', condition: statusIs('Done'), then: [{ type: 'notify', message: 'Shipped' }], else: [] }
-```
-
-A step can be inside an "If" or a "Find records", and one of those inside
-another, but no deeper. A script or a color is a step of the automation
-itself only.
-
-## Chat messages
-
-Paste the address the chat app gives for its channel:
-
-| App | Where the address comes from | What is sent |
-|---|---|---|
-| Slack | Apps, Incoming Webhooks, Add to a channel (`https://hooks.slack.com/...`) | `{ "text": ... }` |
-| Microsoft Teams | The channel's Workflows, "Post to a channel when a webhook request is received" (`*.logic.azure.com`, `*.powerplatform.com`) | An Adaptive Card with the text |
-| Google Chat | The space's Apps and integrations, Webhooks (`https://chat.googleapis.com/...`) | `{ "text": ... }` |
-
-The text names fields in braces. A message goes only to its app's own https
-addresses, so a chat step cannot be pointed at any other server; an address
-may name a secret (`{secret:SLACK_HOOK}`) on the server.
-
-## Text messages
-
-"Send a text message" sends a text to the numbers in **To**: written with their
-country code (`+359 88 123 4567`), or a phone field in braces (`{Phone}`),
-several apart with commas. The message names fields in braces. **Send by** is
-SMS, or Viber, which your provider may send as an SMS to a phone that is not on
-Viber.
-
-The browser has no account to send texts with, so this step runs on the
-[server](#on-the-server): give `createAutomationServer` a `sendText`, which gets
-`{ to, text, channel }` and calls your SMS or Viber provider.
-
-```ts
-import { createAutomationServer, type BaseTable } from '@svgrid/enterprise/base'
-
-// Your tables, and your SMS or Viber provider's client.
-declare const tables: BaseTable[]
-declare const texts: { send: (m: { phone: string; text: string; viber: boolean }) => Promise<unknown> }
-
-export const automations = createAutomationServer({
-  tables,
-  sendText: ({ to, text, channel }) => Promise.all(to.map((phone) => texts.send({ phone, text, viber: channel === 'viber' }))),
-})
-```
-
-### WhatsApp
-
-**Send by** WhatsApp sends through a provider that has it (Twilio, Infobip,
-360dialog and the like). WhatsApp lets a business start a conversation only
-with a **Template** approved for its number: write its name (or, for
-Twilio, its Content SID, `HX...`), its **Language** (`en`, `bg`) and its
-**Template values**, one a line in the order of the template's `{{1}}`,
-`{{2}}`..., each naming fields as `{Name}` does. Without a template the
-message goes as it is, which WhatsApp delivers only to people who wrote to
-you in the last 24 hours. `sendText` then gets `channel: 'whatsapp'` and,
-with a template, `template: { name, language, values }`:
-
-```ts
-sendText: ({ to, text, channel, template }) =>
-  channel === 'whatsapp'
-    ? Promise.all(to.map((phone) => whatsapp.send({ phone, text, template })))
-    : Promise.all(to.map((phone) => texts.send({ phone, text, viber: channel === 'viber' }))),
-```
-
-## Phone calls
-
-"Phone call" calls the phone in **Phone to call**: a number with its country
-code (`+359 88 123 4567`), or a phone field in braces (`{Phone}`). The
-receptionist says who it is, then **What the call is about**, which names
-fields in braces (`Your visit on {Date}`) and has at most 2000 characters;
-what happened is written on the record. The step needs a phone to call.
-
-The browser has no phone, so this step runs on the
-[server](#on-the-server): give `createAutomationServer` a `phoneCall`, which
-gets `{ to, about }` with the fields filled in and calls through your phone
-provider. Without one the step fails and says so.
-
-```ts
-import { createAutomationServer, type BaseTable } from '@svgrid/enterprise/base'
-
-// Your tables, and your phone provider's client.
-declare const tables: BaseTable[]
-declare const phone: { call: (c: { to: string; say: string }) => Promise<unknown> }
-
-export const automations = createAutomationServer({
-  tables,
-  phoneCall: ({ to, about }) => phone.call({ to, say: about }),
-})
-```
-
-## Ask AI
-
-The prompt names fields in braces: `Write a two-line summary of {Name} for
-the weekly report.` The answer goes into a text field of the record when you
-pick one, and is `{ai}` in the steps after it. In the page the model is the
-runner's `ai` option, on the server `createAutomationServer({ ai })`: a
-function from a prompt to the answer, behind which you call your model, with
-your key on your server.
-
-Tick **Send it the whole base** (`base: true` on the step) and the records of
-every table go after the prompt, a line each with names for links and
-options: a scheduled "Every Monday at 7:00" step asked `What should I do this
-week? Name the customers to call and the products to order.` writes a letter
-about all of it, and an e-mail step after it sends `{ai}`. Past 60,000
-characters each table keeps an even share and says how many it shows
-(`baseText(tables)` builds the text).
-
-```ts
-createAutomationServer({ tables, ai: async (prompt) => (await anthropic.messages.create({ model, max_tokens: 1000, messages: [{ role: 'user', content: prompt }] })).content[0].text })
-```
-
-## Run a script
-
-A script is JavaScript with Airtable's automation scripting objects:
-
-```js
-const { recordId, Status } = input.config()   // the record's fields, as text, by name
-const tasks = base.getTable('Tasks')
-const query = await tasks.selectRecordsAsync()
-for (const r of query.records) {
-  if (r.getCellValueAsString('Status') === 'Blocked') await tasks.updateRecordAsync(r.id, { Owner: 'Ana Ruiz' })
-}
-output.set('blocked', query.records.length)    // {script.blocked} in the next steps
-```
-
-`base.getTable(name)` has `selectRecordsAsync`, `updateRecordAsync`,
-`updateRecordsAsync`, `createRecordAsync`, `createRecordsAsync`,
-`deleteRecordAsync` and `deleteRecordsAsync`; a record has `id`, `name`,
-`getCellValue` and `getCellValueAsString`. Values are written as the field
-shows them, as in "Update the record". `console.log` lines are the step's
-detail in the run history, and `fetch` calls https addresses that allow it.
-
-It runs in the browser, in a sandboxed iframe with no access to the page, its
-cookies or its storage, for up to 30 seconds and 1,000 calls to the base
-(`runScript` from `@svgrid/enterprise/base` runs one with a bridge of your
-own). The browser runner runs it in the page of the person who made the
-change; the server runner (`createAutomationServer`) cannot run JavaScript of
-a person's and fails the step, saying so. An app can hand a server run's
-script to that person's page instead, as Artavolo does: pass
-`scriptsInPage` to `<SvBaseAutomations>` so the editor does not warn.
-
-## A webhook starts it
-
-"A webhook is received" gives the automation an address of its own: the
-editor shows it (`webhookUrl` on `<SvBaseAutomations>` turns the token into
-your endpoint's URL) and makes a new one on request. Your endpoint hands the
-request to the server runner:
-
-```ts
-// POST /hooks/[token]
-export const POST = async ({ params, request }) => json(await automations.webhookReceived(params.token, await request.json()))
-```
-
-The JSON body's values are `{webhook.name}` in the steps, `{webhook.order.id}`
-inside objects and `{webhook.items.0.sku}` in lists; `{webhook}` is the whole
-body. The run has no record: "Create a record" with values from the body is
-the usual first step. Anyone with the address can start the automation, so
-keep it secret, and limit how often your endpoint takes a request.
-
-## Runs
-
-Every run is listed under Runs, newest first, with what each action did and
-the record it ran on. A failed action stops the run there and says why.
-
-Edit fields on more than 10,000 records asks first, and that question says how many
-runs the change can start in the page and how long they will likely take: at the rate
-runs went in this tab, or, before any did, from how long the server takes to answer. Untick
-"Also run automations" to make the change without them. The choice holds for that change
-only. An automation that runs on the server is not counted and cannot be skipped from here.
-
-Runs in the page go one at a time, in the tab, after the change is saved. From 20 runs on, the top
-bar says how far they are and about how long is left, with a Stop button. Stop drops the runs
-not started and says how many, and those do not run later. Runs left when the tab closes do
-not happen either, so the browser asks before it closes. For a change of hundreds of thousands of records,
-run the automation on the server (`runOn: 'server'`).
-
-![Runs: Task blocked on Paste URLs as attachments showed a notice; Done closes the task on Lightbox preview set Done to checked and Progress to 100%, then showed a notice; Start a task on Docs page set Status to In progress and Start to today.](/docs-media/base-automation-runs.png)
-
-## In code
-
-A table's automations are its `automations`, plain data you can store with
-the rest of the table:
-
-```ts
-import type { BaseAutomation } from '@svgrid/enterprise/base'
-
-const statusIs = (value: string) => ({
-  kind: 'fieldFilter' as const,
-  conjunction: 'and' as const,
-  conditions: [{ column: 'status', kind: 'select' as const, op: 'is' as const, value }],
-})
-
-export const taskAutomations: BaseAutomation[] = [
-  {
-    id: 'done',
-    name: 'Done closes the task',
-    enabled: true,
-    trigger: { type: 'recordUpdated', fields: ['status'] },
-    condition: statusIs('Done'),
-    actions: [
-      { type: 'updateRecord', values: { done: 'true', progress: '100%' } },
-      { type: 'notify', message: '{Task} is done', severity: 'success' },
-    ],
-  },
-  {
-    id: 'blocked',
-    name: 'Open an issue for a blocked task',
-    enabled: true,
-    trigger: { type: 'recordMatches' },
-    condition: statusIs('Blocked'),
-    actions: [{ type: 'createRecord', table: 'issues', values: { title: 'Unblock {Task}', owner: '{Assignee}' }, linkField: 'task' }],
-  },
-]
-```
-
-```svelte
-<script lang="ts">
-  import { SvToaster } from '@svgrid/grid'
-  import { SvBase, enableBase, type BaseTable } from '@svgrid/enterprise/base'
-  import { taskAutomations } from '$lib/automations'
-
-  enableBase()
-  let { tasks, issues }: { tasks: BaseTable; issues: BaseTable } = $props()
-  let tables = $state.raw([{ ...tasks, automations: taskAutomations }, issues])
-</script>
-
-<SvBase bind:tables editable onTablesChange={(t) => console.log('save', t)} />
-<SvToaster />
-```
-
-Automations edited in the dialog reach `onTablesChange` with the rest of the
-table. Automations need `<SvBase tables>`; one table is a list of one.
-Notices show as a base's other notices do: see [Notices](./quick-start.md#notices).
-
-## Your own actions
-
-`registerAutomationAction` adds an action to the dialog's list. It runs in
-the page, so call your own server for anything that needs a secret:
-
-```ts
-import { registerAutomationAction } from '@svgrid/enterprise/base'
-
-registerAutomationAction('post-to-chat', {
-  label: 'Post to the team chat',
-  run: async ({ record, text }) => {
-    if (!record) return 'No record'
-    const res = await fetch('/api/chat', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ message: `${text('Task')} needs a hand (${text('Assignee')})` }),
-    })
-    if (!res.ok) throw new Error(`Chat answered ${res.status}`)
-    return 'Posted'
-  },
-})
-```
-
-An automation runs it with `{ type: 'run', action: 'post-to-chat' }`. What it
-returns is the run's detail; what it throws is the run's error.
-
-## Describe it in words
-
-`setAutomationDrafter` puts a box at the top of the dialog, "Describe what
-should happen". What the person writes goes to your app, which turns it into
-an automation (with its own AI, say); the dialog adds it switched off and
-selected, with a note to check each part before switching it on.
-
-```ts
-import { setAutomationDrafter } from '@svgrid/enterprise/base'
-
-setAutomationDrafter({
-  // Asked when the dialog opens: no box when it answers false.
-  available: async () => (await fetch('/api/ai/status').then((r) => r.json())).available,
-  // { automation } to add, { question } when the words do not say enough.
-  draft: async (text, tableId) => {
-    const res = await fetch(`/api/tables/${tableId}/automations/draft`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ text }),
-    })
-    if (!res.ok) throw new Error((await res.json()).error)
-    return res.json()
-  },
-})
-```
-
-The automation is a `BaseAutomation` as the table keeps them; it gets a new
-id. The automations page (`SvBaseAutomations`) has the same box on its Create
-tab and asks with `tableId` `''`: answer `tableId` with the table the
-automation belongs to, and it is added there. `words`, when given, shows under the note. A question shows under the box,
-and so does the message of a rejected promise. Without a drafter there is no
-box.
-
-## Send from, and other apps
-
-An app can say where an e-mail step sends from, with `setEmailSenders`: the
-step then shows **Send from** with the app's choices, and the one picked is the
-step's `from` (empty: the app's own way). A choice that is not set up yet is
-offered with its note and a link to `setup`.
-
-```ts
-import { setEmailSenders, setAutomationConnections } from '@svgrid/enterprise/base'
-
-setEmailSenders({
-  list: async () => (await fetch('/api/automations/senders').then((r) => r.json())).senders,
-  setup: '/settings/mail',
-})
-
-// Cards of their own in the Create tab's "Connect other apps", each opening the app's setup.
-setAutomationConnections([
-  { id: 'google', title: 'Google Calendar', text: 'Records with a date are events, both ways.', icon: 'calendar', open: () => openGoogleSetup() },
-])
-```
-
-Your server reads `from` when it sends (`sendEmail` gets the action).
-
-The Create tab's cards draw SvGrid's own icons; `setAutomationIcons(name => html | null)`
-draws them your way instead (`bell`, `mail`, `phone`, `chat`, `person`, `checklist`,
-`calendar`, `box`, `link`, `ai`, `form`, `table`). Each card is a `data-live-host`, so an
-icon that plays on hover plays when the card is pointed at.
-
-An automation added from a recipe keeps its sentence as `autoName` too. While its name is
-still that, a change to its trigger, condition or steps names it again from what it does
-now ("When Status changes, where Status is Done: Show a notice"); a name the person
-writes stays.
-
-## Where they run
-
-Each automation says where it runs, under "Runs in":
-
-- **This browser** (the default): in the page of the person who made the
-  change, right away and once. A change that arrives from someone else
-  through [realtime](./data.md#changes-made-elsewhere) does not run it again
-  in your page. Scheduled ones run while the base is open.
-- **The server**: in your server, for every change to the database, whoever
-  or whatever made it, with secrets and email. Set it up as below.
-
-Either way, a change an automation makes is an ordinary change: with a
-[source](./data.md), it is written to the database like an edit. What an
-action changes can set off other automations, up to four deep; past that the
-run stops and says so, so two automations that answer each other cannot loop.
-
-## On the server
-
-![Automations on the server: the base writes through your endpoint to the database; the automation server hears each change through the endpoint's audit hook or a database webhook, writes back through the same sources, and calls webhooks and sends email with secrets that stay on the server.](/docs-media/base-automation-server.svg)
-
-`createAutomationServer` runs the automations set to "The server". It reads
-the same tables, with the same automations, through sources of its own. It remembers
-the last 10,000 records of a table it heard deleted: on a table with no `softDelete` an
-undo writes the record again, and only that memory tells it from a new one, so such an
-undo after a server restart reads as a creation.
-Keep the tables in one module both sides import, each side handing in its
-own way to reach the data:
-
-```ts
-// src/lib/tables.ts: the tables, for the browser and for the server.
-import { baseSource, type BaseTable } from '@svgrid/enterprise/base'
-import type { ServerDataSource } from '@svgrid/grid'
-
-export function trackerTables(source: (table: string) => ServerDataSource<Record<string, unknown>>): BaseTable[] {
-  return [
-    {
-      id: 'tasks',
-      name: 'Tasks',
-      primaryField: 'name',
-      data: [],
-      columns: [
-        { field: 'name', header: 'Task', fieldType: 'text' },
-        { field: 'status', header: 'Status', fieldType: 'singleSelect', fieldProps: { options: [{ value: 'Todo' }, { value: 'Blocked' }, { value: 'Done' }] } },
-        { field: 'owner_email', header: 'Owner email', fieldType: 'email' },
-      ],
-      automations: [
-        {
-          id: 'blocked',
-          name: 'Tell the team about a blocked task',
-          enabled: true,
-          runOn: 'server',
-          trigger: { type: 'recordMatches' },
-          condition: { kind: 'fieldFilter', conjunction: 'and', conditions: [{ column: 'status', kind: 'select', op: 'is', value: 'Blocked' }] },
-          actions: [
-            { type: 'webhook', url: 'https://hooks.slack.com/services/{secret:SLACK_HOOK}', body: '{"text": "{Task} is blocked"}' },
-            { type: 'email', to: '{Owner email}', subject: '{Task} is blocked', body: 'Someone marked {Task} as blocked.' },
-          ],
-        },
-      ],
-      source: baseSource(source('tasks')),
-    },
-  ]
-}
-```
-
-The server side, in a SvelteKit app:
-
-The code on this page is for SvelteKit 2. On SvelteKit 3,
-[these names differ](../../getting-started/sveltekit.md#on-sveltekit-3).
-
-```ts
-// src/lib/server/automations.ts
-import pg from 'pg'
-import { createAutomationServer } from '@svgrid/enterprise/base'
-import { createSqlDataSource, type EntitySchema } from '@svgrid/enterprise'
-import { env } from '$env/dynamic/private'
-import { trackerTables } from '$lib/tables'
-
-const pool = new pg.Pool({ connectionString: env.DATABASE_URL })
-const schemas: Record<string, EntitySchema> = {
-  tasks: {
-    name: 'tasks',
-    fields: [
-      { field: 'id', type: 'text', primaryKey: true },
-      { field: 'name', type: 'text' },
-      { field: 'status', type: 'text' },
-      { field: 'owner_email', type: 'text' },
-    ],
-  },
-}
-
-// Your mail provider's client.
-declare const mailer: { send: (m: { from: string; to: string[]; subject: string; text: string }) => Promise<unknown> }
-
-export const automations = createAutomationServer({
-  tables: trackerTables((table) =>
-    createSqlDataSource({
-      schema: schemas[table]!,
-      table,
-      dialect: { placeholders: '$', ilike: true },
-      execute: async (sql, params) => (await pool.query(sql, params)).rows,
-    }),
-  ),
-  // {secret:SLACK_HOOK} in a webhook reads this. List what automations may use:
-  // whoever writes an automation can send any secret named here to any URL.
-  secrets: { SLACK_HOOK: env.SLACK_HOOK },
-  sendEmail: (m) => mailer.send({ from: 'tracker@example.com', ...m }),
-  // "Send a text message": { to, text, channel } to your SMS or Viber provider.
-  // sendText: (m) => texts.send(m),
-  // "Phone call": { to, about } to your phone provider.
-  // phoneCall: (c) => phone.call(c),
-  onRun: (run) => {
-    if (run.status !== 'ok') console.error('automation failed', run)
-  },
-})
-```
-
-Then tell it about changes, in whichever way fits your app:
-
-- **Through your endpoint.** Pass its `audit` hook to `createKitHandlers`:
-  every create, update and delete through the endpoint reaches it, with the
-  record as stored. It compares with what it read last, so it needs a server
-  that stays up between requests. A server that has just started reads its
-  tables before the first write reaches the database: the hook has a `before`
-  that `createKitHandlers` waits for. So each record of a pasted block is
-  judged by what it held, and a record the write left as it was runs nothing.
-  Columns the row carries that no field names, such as a tenant, are not
-  compared.
-
-  To keep an audit hook of your own, pass it as the second argument,
-  `automations.audit('tasks', (entry) => log(entry))`. It is called first with
-  each entry. A hook that wraps this one loses `before`; then the server reads
-  its tables after the first write, and each record of that request goes by
-  the fields the write named.
-
-  ```ts
-  // src/routes/api/[table]/+server.ts
-  import { createKitHandlers, createSqlDataSource, type EntitySchema } from '@svgrid/enterprise'
-  import { automations } from '$lib/server/automations'
-
-  declare const schema: EntitySchema
-  declare const source: ReturnType<typeof createSqlDataSource>
-
-  export const { POST } = createKitHandlers({ schema, source, audit: automations.audit('tasks') })
-  ```
-
-- **From the database.** A Supabase database webhook, or a Postgres trigger
-  that posts the old and new row, hands over both sides of the change.
-  Nothing has to stay in memory, so it suits serverless hosts too:
-
-  ```ts
-  // src/routes/api/automations/changes/+server.ts
-  import { error } from '@sveltejs/kit'
-  import { env } from '$env/dynamic/private'
-  import { automations } from '$lib/server/automations'
-
-  export async function POST({ request }: { request: Request }) {
-    if (request.headers.get('x-webhook-secret') !== env.WEBHOOK_SECRET) error(401, 'No')
-    // Supabase sends { type, table, record, old_record }.
-    const change = await request.json()
-    await automations.recordChanged(change.table, { before: change.old_record, after: change.record })
-    return new Response('ok')
-  }
-  ```
-
-- **By reading the table again**, when all you know is that it changed:
-  `automations.tableChanged('tasks')`.
-
-Scheduled automations run on `tick()`. Call it once a minute: from a cron
-job your host runs against an endpoint, or a timer in a long-running server.
-Two ticks in one minute run them once.
-
-```ts
-// src/routes/api/automations/tick/+server.ts: called by your host's cron every minute.
-import { automations } from '$lib/server/automations'
-
-export async function POST() {
-  const runs = await automations.tick()
-  return new Response(JSON.stringify({ ran: runs.length }))
-}
-```
-
-The server's runs show in the dialog next to the page's, tagged Server,
-when the base can fetch them:
-
-```ts
-// src/routes/api/automations/runs/+server.ts
-import { json } from '@sveltejs/kit'
-import { automations } from '$lib/server/automations'
-
-export function GET() {
-  return json(automations.runs)
-}
-```
-
-```svelte
-<SvBase bind:tables editable serverRuns={() => fetch('/api/automations/runs').then((r) => r.json())} />
-```
-
-![Runs with the server's among them: Tell the team about a blocked task, tagged Server, posted to chat.example.com; Email the lead, tagged Server, sent the email; Done ticks the box ran in the page.](/docs-media/base-automation-server-runs.png)
-
-The server ignores the echo of its own writes (the webhook the database
-sends for a change it made), so one change runs each automation once.
-
-The [Postgres demo](./postgres.md) runs a server in the page, standing in
-for yours: set a task to Blocked and its chat message shows under "Sent by
-the server"; run `update tasks set status = 'Blocked' where id = 't9'` and it
-runs for that change too.
-
-## Every automation on the server
-
-An app whose server hears of every change (people, its API, AI agents)
-can run all of a base's automations there and none in the page:
-
-```svelte
-<SvBase
-  bind:tables
-  editable
-  automationsOnServer
-  serverRuns={() => fetch('/api/automations/runs').then((r) => r.json())}
-  runAutomation={(automation, tableId, recordId) =>
-    fetch('/api/automations/run', { method: 'POST', body: JSON.stringify({ automation: automation.id, table: tableId, record: recordId }) })}
-/>
-```
-
-With `automationsOnServer` the dialog offers no "Runs in", every
-automation saved through it is `runOn: 'server'`, and none runs in the page.
-`runAutomation` is "Run now" in the dialog and what a Button field does:
-the page asks the server to run the automation on that record (or on none),
-then reads the server's runs. A Promise that rejects shows its message in
-the dialog, or as a notice for a button. Without `runAutomation` the dialog
-says the automation runs on the server, and a Button field that only server
-automations listen to does nothing in the page.
-
-## A page of their own
-
-The dialog shows one table's automations. `SvBaseAutomations` shows every
-table's on a page, the way an app gives automations a section of their own.
-It has two tabs, **Create** and **Manage**, and opens on Create while the base
-has no automations.
-
-**Create** lists ready recipes, written as sentences with blanks in bold:
-"When **status** changes to **something**, notify **someone**", "**N** days
-before **date**, e-mail a reminder to **e-mail**", "When a record is created,
-AI picks **status** from **a field**". They come in categories (status
-changes, new records, dates and reminders, forms and buttons, AI, e-mail and
-messages, other tables, other apps) with a search box, after "Create from
-scratch" and, with a drafter, the "Describe what should happen" box. **Use
-template** opens the sentence with each blank as a picker filled from the
-table: its single select fields and their choices, its dates, its people and
-the base's, its e-mail and phone fields, the other tables. **Add automation**
-adds an ordinary automation, switched on, and opens it in Manage. A recipe no
-table can fill says what it needs ("Needs a date field"). `featured` puts
-recipe ids first (a template's own); `RECIPES` and `buildRecipe` make the same
-automations in code.
-
-**Manage** is the editor:
-
-- **On the left**, every automation of the base, with its table, what sets it
-  off and an on/off switch, "+ Create automation" and "Run history".
-- **In the middle**, the one picked as a flow of cards: its trigger, its
-  condition, then its actions in order. A "+" between two cards adds an
-  action there, and "+ Add an action" adds one at the end.
-- **On the right**, the settings of the card picked: the trigger and its
-  table, the condition, or the action, with its order and Remove. Under them,
-  Test on a record of the table, and Delete automation.
-
-Changing the trigger's table moves the automation to that table: its trigger
-starts again there, and its condition and the fields its actions set go, as
-they were the other table's fields.
-
-```svelte
-<script lang="ts">
-  import { SvBaseAutomations, enableBase, type BaseAutomation, type BaseTable } from '@svgrid/enterprise/base'
-
-  enableBase()
-
-  let { tables }: { tables: BaseTable[] } = $props()
-
-  // The page hands back a table's whole list after each change: store it with the table.
-  function changed(tableId: string, automations: BaseAutomation[]) {
-    tables = tables.map((t) => (t.id === tableId ? { ...t, automations } : t))
-    void fetch(`/api/tables/${tableId}/automations`, { method: 'PUT', body: JSON.stringify(automations) })
-  }
-</script>
-
-<SvBaseAutomations
-  {tables}
-  onChange={changed}
-  onServer
-  serverRuns={() => fetch('/api/automations/runs').then((r) => r.json())}
-  runOnServer={(automation, tableId, recordId) =>
-    fetch('/api/automations/run', { method: 'POST', body: JSON.stringify({ automation: automation.id, table: tableId, record: recordId }) })}
-  records={(tableId) => fetch(`/api/tables/${tableId}/rows?limit=200`).then((r) => r.json())}
-  height="100%"
-/>
-```
-
-| Prop | Type | What it does |
-|---|---|---|
-| `tables` | `BaseTable[]` | The base's tables, each with its `automations`. |
-| `onChange` | `(tableId, automations) => void` | A table's automations changed: its whole list, as `automations` on the table. |
-| `onServer` | `boolean` | Every automation runs on the server, as `automationsOnServer`: no "Runs in" to pick. |
-| `runOnServer` | `(automation, tableId, recordId) => Promise` | Test for an automation that runs on the server: your server runs it on that record (or on none). |
-| `serverRuns` | `() => Promise<AutomationRun[]>` | The server's runs, for Run history. |
-| `runner` | automation runner | Runs automations set to "This browser" when tested, and lists their runs. |
-| `records` | `(tableId) => Promise<Row[]>` | Records to test on, for a table whose rows are on a server. Without it, the table's `data`. |
-| `featured` | `string[]` | Recipe ids the Create tab shows first. |
-| `height` | `number \| string` | The page's height (default `'100%'`). |
-
-The page and the dialog edit the same `automations`. When both are on one
-page, keep one copy of the tables and hand each list the page gives back to
-that copy, so a change in one is not undone by the other.
-
-## See also
-
-- [Keep a base in a database](./data.md)
-- [Field types](../fields.md): the view bar's filter, which conditions use
-
-<!-- =================================================================
      /docs/help/base/data/  (enterprise)
      ================================================================== -->
 
@@ -98948,7 +98060,7 @@ page (PGlite). Change a status and the log shows the `UPDATE` it ran.
 ![SvGrid Base keeps every record in the page. The writer compares the tables with what the database holds and sends inserts, updates and deletes through baseSource to a data source, which talks to Postgres, Supabase or your API.](/docs-media/base-data-flow.svg)
 
 - **The page holds every record of a table.** Views, filters, groups,
-  summaries, colors and automations all work on those records, so they stay
+  summaries and colors all work on those records, so they stay
   instant. A table with more records than the page should hold (10,000 by
   default) is read from the database a part at a time instead, by itself: see
   [A table of millions](#a-table-of-millions).
@@ -99163,7 +98275,7 @@ neither column is a link.
 A table's `recordTemplates` are saved values a new record can start with,
 as Airtable's record templates. The arrow beside "+ Add row" lists them; a
 record added from one gets its values, worked out at that moment and written
-as an automation's "Update the record" writes them: an option's name, a
+as plain values: an option's name, a
 person's name, `today` or `today+7` for a date, a linked record's name.
 
 ```ts
@@ -99204,7 +98316,7 @@ picture is the banner.
 table's design, and makes a rich text field "Page" when the table has none;
 the changed table comes back through `onTablesChange`. A page's fields stay
 editable when the view hides them: the base writes them as an edit (undo,
-the record's activity, automations, the table's source).
+the record's activity, the table's source).
 
 `recordLink` on `SvBase` gives each record an address, for "Copy link" in
 the record's header; your app opens it with a linked table's
@@ -99702,7 +98814,7 @@ Code with your database's MCP server. Give the agent a user id, add it to
 whichever column your `lastModifiedBy` field reads) on every row it writes.
 People then see exactly what it changed, review it in a view filtered on a
 "Needs review" field, correct what it got wrong, and approve the rest with a
-button field and an automation.
+button field.
 
 [Let an AI agent work in your base](./ai-agents.md) walks through it with
 Claude Code and Supabase, and [Review what an agent changed](./review-queue.md)
@@ -99852,7 +98964,7 @@ rename a table. [Build a base on your API](./rest-api.md) does this end to end.
 
 The other way round, `baseToSql(tables)` writes a base as Postgres SQL:
 tables, foreign keys, the tables behind links to many, and the records, with
-`svgrid:` comments for the field settings, views and automations that SQL
+`svgrid:` comments for the field settings and views that SQL
 has no type for. The tables it makes have text keys with a
 `gen_random_uuid()` default, so a record added later gets its key from the
 database. See [Take a base to a database](./quick-start.md#take-a-base-to-a-database).
@@ -99863,7 +98975,7 @@ A table has no size limit, and nothing here is a setting you have to get right.
 A table of the thousands of records a team keeps in a tracker, a CRM or an
 inventory is held in the page. One that grows past `holdInPage` is read from the
 database a part at a time, the next time it is read, and looks and works the
-same: every view, link, lookup, rollup, automation and search reads all of it.
+same: every view, link, lookup, rollup and search reads all of it.
 The page then holds none of its records, only what is on screen.
 
 ```ts
@@ -99896,7 +99008,6 @@ How each part of a base reads such a table:
 | Lookups, rollups and counts | Read the linked records by id. Over a link stored on the big table (a customer's orders), the server counts and adds up: one grouped request a screen, whatever the size. |
 | Search across tables | Each big table searches on the server, and says how many match. |
 | Find in a grid | The search box filters on the server: a find bar could only mark the rows loaded. |
-| Automations | Run on any record, read by id. A scheduled one runs on every matching record, block by block. |
 | Share links | Show the whole table, without the fields the share leaves out. |
 | Autonumber | The next number is the table's largest plus one. Two people can reach it together, so each record is checked once stored: of any two holding a number the later one takes the next, and a column with a UNIQUE constraint refuses the second and the write tries again. Numbers can skip. A number a person deleted in this page is not given out again while it stays open, so an undo finds its number free. After a reload, or on a teammate's page, the number of a deleted record can be given out again, since the next one follows the largest left. A restored record whose number was given out meanwhile takes the next one. |
 | Changing a field's type | Asks first, with the number of records. Then `convertField` does it in one statement (`createSqlDataSource` with `schemaChanges: true` has one on Postgres), or the base reads a block at a time and writes the records whose value changes, sixteen at a time. The other choice changes the field only. |
@@ -101205,8 +100316,9 @@ The module also exports the formula engine (`compileFormula`,
 
 ## Next
 
-- [Automations](./automations.md): the server runner, which acts on the same
-  records.
+- [SvBase](../web-components/sv-base.md): `onRecordsCreated`,
+  `onRecordsUpdated` and `onFormSubmitted`, where your app runs its own server
+  work on the same records.
 - [Permissions](./permissions.md): what each person may do in the base.
 - [Formulas](./formulas.md): every function a formula can use.
 
@@ -101328,7 +100440,7 @@ export const tables: BaseTable[] = [
       { field: 'priority', header: 'Priority', fieldType: 'singleSelect', fieldProps: { options: options(['Urgent', 'High', 'Normal', 'Low']) } },
       { field: 'review', header: 'Review', fieldType: 'singleSelect', fieldProps: { options: options(['Needs review', 'Approved']) } },
       { field: 'updated_by', header: 'Last changed by', fieldType: 'lastModifiedBy' },
-      { field: 'approve', header: 'Approve', fieldType: 'button', fieldProps: { label: 'Approve' } },
+      { field: 'approve', header: 'Approve', fieldType: 'button', fieldProps: { label: 'Approve', action: 'update', values: { review: 'Approved' } } },
       { field: 'reply', header: 'Draft reply', fieldType: 'longText' },
       { field: 'customer', header: 'Customer', fieldType: 'email' },
       { field: 'message', header: 'Message', fieldType: 'longText' },
@@ -101341,15 +100453,6 @@ export const tables: BaseTable[] = [
         name: 'Needs review',
         type: 'grid',
         state: { advancedFilter: { kind: 'fieldFilter', conjunction: 'and', conditions: [{ column: 'review', kind: 'select', op: 'is', value: 'Needs review' }] } },
-      },
-    ],
-    automations: [
-      {
-        id: 'approve',
-        name: 'Approve the triage',
-        enabled: true,
-        trigger: { type: 'button', field: 'approve' },
-        actions: [{ type: 'updateRecord', values: { review: 'Approved' } }],
       },
     ],
     source: baseSource(createSupabaseDataSource({ client, table: 'tickets', schema }), {
@@ -101451,7 +100554,7 @@ after a reload the base shows the records as they are, without them.
 Switch to **Needs review**. Where you disagree, change the field: your edit is
 written to the same table with `updated_by` set to you, and the record's
 activity shows it under your name, after the agent's. Press **Approve** on
-the rest: the automation sets Review to Approved and the ticket leaves the
+the rest: the button sets Review to Approved and the ticket leaves the
 view.
 
 ## AI fields
@@ -101588,7 +100691,6 @@ the record.
   database, a toast for each batch of changes, and an agent of your own.
 - [Keep a base in a database](./data.md#changes-made-elsewhere): how changes
   made elsewhere are read and marked.
-- [Automations](./automations.md): more than one button.
 
 ## Transcript: An AI agent and your team, one table: Claude Code, Supabase and SvGrid Base (video, 78 s)
 
@@ -101690,23 +100792,16 @@ const needsReview: FieldView = {
 
 ## 4. Approve
 
-A button field and an automation on it. Approve sets Review to Approved, and
-the record leaves the view:
+A button field. Approve sets Review to Approved, and the record leaves the
+view:
 
 ```ts
-import type { BaseAutomation } from '@svgrid/enterprise/base'
-
 export const buttons = [
-  { field: 'approve', header: 'Approve', fieldType: 'button', fieldProps: { label: 'Approve' } },
-]
-
-export const automations: BaseAutomation[] = [
   {
-    id: 'approve',
-    name: 'Approve',
-    enabled: true,
-    trigger: { type: 'button', field: 'approve' },
-    actions: [{ type: 'updateRecord', values: { review: 'Approved' } }],
+    field: 'approve',
+    header: 'Approve',
+    fieldType: 'button',
+    fieldProps: { label: 'Approve', action: 'update', values: { review: 'Approved' } },
   },
 ]
 ```
@@ -101796,7 +100891,6 @@ UPDATE.
 
 - [Let an AI agent work in your base](./ai-agents.md): Supabase and Claude
   Code, end to end.
-- [Automations](./automations.md): conditions, webhooks and email.
 - [People, comments and files](./collaboration.md): the people list and the
   record's activity.
 
@@ -102094,8 +101188,7 @@ A Button field draws a button in every record. What it does is its `action`:
 | `action` | What a press does | Its properties |
 | --- | --- | --- |
 | `link` (the default) | Opens a link. Web links open in a new tab, a link to this site (`/orders/7`) in the same tab, and `mailto:`, `tel:` and `sms:` in the app that takes them. Nothing else opens (no `javascript:` or `data:`) | `url`: text starting as a link does, with `{Field name}` filled in and URL-encoded (`https://maps.google.com/?q={Address}`), or else a formula, as Airtable's button takes one (`"mailto:" & {Email} & "?subject=" & ENCODE_URL_COMPONENT({Name})`, or `{Website}` for the link a field holds). A bare `example.com` is a web link |
-| `automation` | Runs the automations whose trigger is "A button is pressed" on this field | none |
-| `update` | Sets fields of the record, in one step that Ctrl+Z takes back | `values`: column id to value, written as an automation's "Update the record" writes them (an option's name, `today+7`, `{Task} done`); in a person field `me` is whoever presses. `doneLabel`: once the record holds the values the button shows a check and this label, and is not pressed again |
+| `update` | Sets fields of the record, in one step that Ctrl+Z takes back | `values`: column id to value, written as a plain value for the field (an option's name, `today+7`, `{Task} done`); in a person field `me` is whoever presses. `doneLabel`: once the record holds the values the button shows a check and this label, and is not pressed again |
 | `template` | Fills the record's empty fields from one of the table's record templates; fields that have a value keep it | `template`: the template's id; `doneLabel` as above, once nothing is left to fill |
 | `recordAction` | Runs one of the app's record actions (`setRecordActions`): Print, Make a document | `recordAction`: its id |
 | `copy` | Copies text made from the record | `copy`: text with `{Field name}`, or a formula after `=` |
@@ -102105,8 +101198,8 @@ Every button also takes `when`, a condition (the view bar's filter, a
 `FieldFilter`): on records that do not match it is greyed out, and its tooltip
 says what it waits for, such as "Only when Status is any of Draft, Decide." `ask: true` asks before it runs (`askText` is the question, "Are you
 sure?" by default); a delete always asks. A person who may only read cannot
-press one that changes records (`update`, `template`, `duplicate`, `delete`,
-`automation`), and a shared base runs none of them.
+press one that changes records (`update`, `template`, `duplicate`, `delete`),
+and a shared base runs none of them.
 
 `who` keeps the button to some people: user ids, and `field:<field>` for
 whoever a person field of the record names (`who: ['field:approver']`: only
@@ -102119,9 +101212,9 @@ button, pressed the same way: it asks first, shows its done label, and keeps
 to `when` and `who`. When it cannot be pressed there, the reason is written
 under it, since a phone shows no tooltip.
 
-Whatever the action, the automations listening on the button run after it,
-on the record as the action left it. A `link` button with no link to open runs
-them alone, as a button did before it had actions.
+Whatever the action, the app's `buttonHandler(tableId, columnId)` on `<SvBase>`
+runs after it, on the record as the action left it. A `link` button with no
+link to open runs the handler alone.
 
 Outside `<SvBase>`, in a plain grid, a button opens its link or copies its
 text; the actions that need a base's records are not offered.
@@ -102195,13 +101288,18 @@ does on text, and Space or Enter on a checkbox cell ticks it.
 Records keep an option's name. Rename an option in the field editor and every
 record that holds it takes the new name, on a board its cards stay in the lane,
 and what names the option follows: a view's filter and condition colors, form
-logic, dashboard tiles, automations and the field's default. Remove an option and
+logic, dashboard tiles and the field's default. Remove an option and
 the editor says how many records hold it, next to Save; saving clears it from
 them, and their cards go to the Uncategorized lane. Ctrl+Z puts it all back. On a
 table in a database a rename is a write to each record that holds it, a block at
 a time, and the tab bar says how far it has got. The option's `id` is how a save
 tells a rename from a remove and an add; the editor gives one to any option
 that has none.
+
+An app that keeps its own data about an option (a rule that names it, a
+mapping) follows a rename, a merge or a removal with `setOptionChangeHandler(fn)`,
+and adds its own lines to the warning when someone deletes a field with
+`setFieldUses(fn)`.
 
 A select cell opens a panel over itself: the chosen options as pills (each
 with a remove button), a search box and the options. Typing filters them; a
@@ -102475,15 +101573,6 @@ base loads from it and writes every change back, a link to one record as a
 foreign key and a link to many through a junction table. See
 [Keep a base in a database](./base/data.md).
 
-## Automations
-
-A table's `automations` do things on their own when a record is created,
-changes, starts matching a condition, is sent with a form or has its button
-pressed, or at a scheduled time: update the record, create a record in any
-table and link it back, show a notice, color the record while it matches, or
-run an action your app adds. "Automations" in the view bar edits them and
-lists every run. See [Automations](./base/automations.md).
-
 ## Add a row
 
 `rowAdder` draws "+ Add row" under the last row. A click appends a row, scrolls
@@ -102735,7 +101824,7 @@ registerFieldType({
 # `<sv-base>`: SvGrid Base as a custom element
 
 [SvGrid Base](../base/start.md), tables with typed fields, linked records,
-views, forms and automations, as one custom element for a page or a host with
+views and forms, as one custom element for a page or a host with
 no Svelte in its build: React, Vue, Angular, or a plain `<script>` tag. It is
 part of `@svgrid/enterprise` (Suite edition): without a key it runs and shows
 the pack's watermark and notice, as every entry does.
@@ -102838,7 +101927,7 @@ app: two elements that set different lists share the last one set.
 
 | Event | `detail` |
 | --- | --- |
-| `tableschange` | the whole `tables` list, after an edit, a record added or deleted, a field, a view, an automation or a table changed |
+| `tableschange` | the whole `tables` list, after an edit, a record added or deleted, a field, a view or a table changed |
 | `viewschange` | the views of the one table (without `tables`; with it, a view change is a `tableschange`) |
 | `remotechange` | changes made in the database by someone else, for tables with a realtime `source` |
 | `ready` | `{ api }`, when the shown table's grid mounts. It fires again when another tab is opened. |
@@ -102847,6 +101936,21 @@ app: two elements that set different lists share the last one set.
 | `recordsdelete` | `{ table, ids, rows }`, after records of the shown table were deleted (they are in the trash) |
 | `trashchange` | the whole trash, to store, after something was deleted, restored or emptied |
 | `mention` | `{ comment, mentioned, rowId, tableId, record }`, when a comment mentions people: send the notifications |
+
+Functions cannot be attributes. To react in code to what happens in the base,
+pass them in `options`, under the names `<SvBase>` gives them:
+`onRecordsCreated({ table, records })`, `onRecordsUpdated({ table, changes })`,
+`onFormSubmitted({ table, record, view })`, `buttonHandler(tableId, columnId)`
+(what a button field runs after its own action), `rowFormats(tableId)`
+(conditional row colors) and `viewBarActions(tableId)` (your own buttons in the
+view bar). SvGrid has no automation builder: your app decides what these do.
+
+```js
+base.options = {
+  onRecordsCreated: ({ table, records }) => sendToMyServer(table, records),
+  buttonHandler: (tableId, columnId) => (row) => runMyAction(tableId, columnId, row),
+}
+```
 
 `ready` parks the api on the element (`base.api`) and `tableschange` parks the
 list (`base.tables`), so code that runs later reads them without having caught
@@ -102902,7 +102006,7 @@ grid's api.
 
 `<sv-base>` renders in the light DOM, like `<sv-grid>` and `<sv-sheet>`, so the
 `--sg-*` theme tokens set on the page or on the element reach it, and its dialogs, menus and toasts portal to `document.body`. The element
-draws the toaster that automation notices and save errors show in; with several
+draws the toaster that notices and save errors show in; with several
 `<sv-base>` elements on a page, only the first one draws it.
 
 ## What it does not carry
@@ -111424,18 +110528,17 @@ Migration guide: moving from Airtable to SvGrid: https://svgrid.com/docs/help/mi
 
 Airtable organizes data into bases of linked tables with typed fields, and shows them through grid, form, calendar, gallery, Kanban, list, timeline and Gantt views. On top of a base it offers Interface Designer for app-like pages, automations with record, schedule, form and webhook triggers, Omni and other AI features, comments, revision history and native mobile apps. It is a cloud service only: Airtable says it does not plan to offer a self-hosted version.
 
-SvGrid Base is that kind of table database shipped as a Svelte 5 component in @svgrid/enterprise. You add <SvBase> to a page, give it tables or let it read your database, and your users work with typed fields, saved views, filters, groups, row colors, linked records, automations and records with comments, inside your app and under your login. The records stay in the database you already run.
+SvGrid Base is that kind of table database shipped as a Svelte 5 component in @svgrid/enterprise. You add <SvBase> to a page, give it tables or let it read your database, and your users work with typed fields, saved views, filters, groups, row colors, linked records and records with comments, inside your app and under your login. The records stay in the database you already run.
 
 ## Looking for an Airtable alternative for Svelte?
 
-Most searches for an Airtable alternative come from developers who like what Airtable does but cannot use it where they need it: inside their own product, for their own customers, on data that has to stay in their database. Airtable is cloud-only and its embed is a read-only iframe. SvGrid Base gives you the parts people know from it (typed fields, linked records, grid, Kanban, calendar, gallery and form views, automations, an expanded record with comments) as one Svelte component, <SvBase>, that you host in your app and point at Postgres, MySQL, SQLite, Supabase or your REST API.
+Most searches for an Airtable alternative come from developers who like what Airtable does but cannot use it where they need it: inside their own product, for their own customers, on data that has to stay in their database. Airtable is cloud-only and its embed is a read-only iframe. SvGrid Base gives you the parts people know from it (typed fields, linked records, grid, Kanban, calendar, gallery and form views, an expanded record with comments) as one Svelte component, <SvBase>, that you host in your app and point at Postgres, MySQL, SQLite, Supabase or your REST API.
 
 ## What they have in common
 
 - Bases of several tables, linked to each other, with lookup, rollup and count fields.
 - Typed fields: single and multiple select, user, date, attachment, rating, barcode, button, formula, autonumber, created and last-modified.
 - Grid, form, calendar, gallery and Kanban views, each with its own filters, sorts, groups and hidden fields.
-- Automations triggered by a new record, a change, a matching condition, a form, a button or a schedule.
 - An expanded record with every field and its comments.
 - Row colors driven by a field or by conditions.
 
@@ -111444,14 +110547,13 @@ Most searches for an Airtable alternative come from developers who like what Air
 - Runs where you need it: inside your own Svelte app, on your servers, with your login; Airtable is cloud-only and its embed is a read-only iframe.
 - Your data stays in your database: Postgres, MySQL, SQLite, Supabase or your API, read and written through your own endpoint, with no data residency question.
 - No Airtable branding to remove: the base takes your app's look from --sg-* tokens.
-- Automations run in the browser or on your server with no monthly run quota, and their secrets never leave your server.
 - No record cap set by a plan: the database decides, and the page loads up to a limit you choose.
 - Priced per developer, not per seat: the people who use the app do not each need a licence.
 
 ## Where Airtable is stronger
 
 - A finished service: sign up and work, with nothing to host and no developer needed.
-- Interface Designer, Omni AI and AI credits on every plan, and a large set of automation integrations (Slack, Google Workspace, Microsoft Teams, Salesforce, Jira and more).
+- Built-in automations, Interface Designer, Omni AI and AI credits on every plan, and a large set of automation integrations (Slack, Google Workspace, Microsoft Teams, Salesforce, Jira and more).
 - Native iOS and Android apps, and a list and inbox view.
 - Field and table editing permissions, sharing, and record revision history kept for up to three years on Enterprise Scale.
 - Import from CSV, Excel, Google Sheets and Smartsheet, and a public REST API with webhooks.
@@ -111470,8 +110572,7 @@ Yes: shipped in the package. Partial: needs extra work or a companion package. P
 | Grid, form, gallery, Kanban and calendar views | Yes | Yes - every plan |
 | Linked records, lookup, rollup, count and formula fields | Yes | Yes |
 | Barcode, button and autonumber fields | Yes | Yes |
-| Automations | Yes - in the browser or on your server, no run quota | Partial - runs metered per month by plan |
-| Call your own webhook from an automation | Yes - POST the record to any URL, secrets read on the server | Partial - through a run-a-script action, not on Free |
+| Automations | No - none built in; your app brings its own and SvBase tells it when records change | Partial - runs metered per month by plan |
 | Record comments | Yes - stored wherever your app stores them | Yes - every plan |
 | Record revision history | Partial - this session's changes in the record; a server audit hook logs every write | Yes - kept from two weeks to three years by plan |
 | Field and table editing permissions | Partial - your server's authorize hook or the database's row level security; no permissions screen | Paid tier - Team plan and up |
@@ -111488,7 +110589,6 @@ Yes: shipped in the package. Partial: needs extra work or a companion package. P
 - The table database has to live inside your own Svelte or SvelteKit app, for your users or your customers, under your login and your look.
 - The data must stay in your database or on your servers.
 - You do not want a per-seat bill that grows with every person who uses the app.
-- You need automations whose secrets and side effects stay on your server.
 
 ## When to choose Airtable
 
@@ -111499,7 +110599,7 @@ Yes: shipped in the package. Partial: needs extra work or a companion package. P
 
 ## Migration effort
 
-Estimated effort: half a day for a typical base, plus rebuilding automations.
+Estimated effort: half a day for a typical base, plus rebuilding automations in your app.
 
 What you give up:
 
@@ -111530,11 +110630,11 @@ Not from Airtable: its technical requirements page says it is a cloud SaaS produ
 
 ### Which Airtable features does SvGrid Base have?
 
-Several linked tables per base; single and multiple select, user, date, attachment, rating, barcode, button, formula, autonumber, lookup, rollup and count fields; grid, Kanban, calendar, gallery, chart and form views with their own filters, sorts and groups; row colors; automations with record, form, button and schedule triggers and update, create, email and webhook actions; and an expanded record with comments.
+Several linked tables per base; single and multiple select, user, date, attachment, rating, barcode, button, formula, autonumber, lookup, rollup and count fields; grid, Kanban, calendar, gallery, chart and form views with their own filters, sorts and groups; row colors; callbacks (onRecordsCreated, onRecordsUpdated, onFormSubmitted) for your app's own automations; and an expanded record with comments.
 
 ### How do I move a base from Airtable to SvGrid Base?
 
-Download each view as CSV, load the files into your own database tables, add foreign keys for the links, and point createBaseEndpoint at the database: the base opens with a tab per table, typed fields and links. Views and automations are rebuilt in a few lines of configuration. The migration guide has the steps.
+Download each view as CSV, load the files into your own database tables, add foreign keys for the links, and point createBaseEndpoint at the database: the base opens with a tab per table, typed fields and links. Views are rebuilt in a few lines of configuration, and automations in your app's own code. The migration guide has the steps.
 
 ### How is SvGrid Base priced compared with Airtable?
 
@@ -111546,7 +110646,7 @@ It is not a hosted service and needs a developer to add it to an app. There are 
 
 ### Is SvGrid a good Airtable alternative for Svelte?
 
-Most searches for an Airtable alternative come from developers who like what Airtable does but cannot use it where they need it: inside their own product, for their own customers, on data that has to stay in their database. Airtable is cloud-only and its embed is a read-only iframe. SvGrid Base gives you the parts people know from it (typed fields, linked records, grid, Kanban, calendar, gallery and form views, automations, an expanded record with comments) as one Svelte component, <SvBase>, that you host in your app and point at Postgres, MySQL, SQLite, Supabase or your REST API.
+Most searches for an Airtable alternative come from developers who like what Airtable does but cannot use it where they need it: inside their own product, for their own customers, on data that has to stay in their database. Airtable is cloud-only and its embed is a read-only iframe. SvGrid Base gives you the parts people know from it (typed fields, linked records, grid, Kanban, calendar, gallery and form views, an expanded record with comments) as one Svelte component, <SvBase>, that you host in your app and point at Postgres, MySQL, SQLite, Supabase or your REST API.
 
 ## Related comparisons and docs
 
@@ -111555,7 +110655,6 @@ Most searches for an Airtable alternative come from developers who like what Air
 - [Build a project tracker](https://svgrid.com/docs/help/base/start/)
 - [Ready-to-use bases](https://svgrid.com/docs/help/base/templates/)
 - [From a database to an app](https://svgrid.com/docs/help/base/quick-start/)
-- [Automations](https://svgrid.com/docs/help/base/automations/)
 - [Field types](https://svgrid.com/docs/help/fields/)
 
 ## Sources and last verified
@@ -111607,7 +110706,7 @@ Migration guide: moving from Baserow to SvGrid: https://svgrid.com/docs/help/mig
 
 Baserow gives a team tables of typed fields with grid, form and gallery views for free, and Kanban, calendar, timeline and survey views on paid plans. It has linked records with lookups, rollups and counts, formulas, an automation builder with email, HTTP and AI actions, an application builder for portals and internal tools, a REST API and real-time collaboration. The core is MIT; premium and enterprise features need a subscription, self-hosted or on cloud.
 
-SvGrid Base is a table database you ship as part of your own Svelte 5 app. It comes in @svgrid/enterprise: your users get typed fields, saved views, filters, groups, row colors, linked records, automations and an expanded record with comments, and you keep the data in the database you already run. Nothing runs beside your app; the base is a component in it.
+SvGrid Base is a table database you ship as part of your own Svelte 5 app. It comes in @svgrid/enterprise: your users get typed fields, saved views, filters, groups, row colors, linked records and an expanded record with comments, and you keep the data in the database you already run. Nothing runs beside your app; the base is a component in it.
 
 ## Looking for a Baserow alternative for Svelte?
 
@@ -111618,7 +110717,6 @@ People searching for a Baserow alternative usually want the Baserow experience s
 - Typed fields with grid, form and gallery views, and saved filters, sorts and groups per view.
 - Linked records between tables, with lookup, rollup and count fields and formulas.
 - Autonumber, created and last-modified fields, and collaborator fields.
-- Automations triggered by record changes, a schedule or a webhook, with email and HTTP actions.
 - Data kept in PostgreSQL.
 - Real-time updates when other people change records.
 
@@ -111628,14 +110726,13 @@ People searching for a Baserow alternative usually want the Baserow experience s
 - Kanban, calendar, chart, row colors and record comments are all in the one Suite licence; Baserow puts Kanban, calendar, comments and row coloring on paid plans.
 - Works on your own tables: it reads your schema, columns and foreign keys and writes back to them, where Baserow keeps data in its own database and syncs other sources in.
 - No vendor branding to remove: the base takes your app's look from --sg-* tokens.
-- Automations run in the browser or on your server with no credits to count, and their secrets stay on your server.
 - Priced per developer, not per user: the people who use the app do not need seats.
 
 ## Where Baserow is stronger
 
 - Open source with an MIT core, and free to self-host with unlimited rows and storage.
 - A finished product with sign-in, workspaces, roles and sharing; no developer needed to start.
-- An application builder for portals and internal tools on top of the data, with custom domains.
+- An automation builder, and an application builder for portals and internal tools on top of the data, with custom domains.
 - Long row change history, audit logs on Advanced, and a REST API and MCP server.
 - File import (CSV, Excel, JSON, XML, and Airtable bases) and AI fields and an AI assistant.
 - No record limit per table when self-hosted; SvGrid Base keeps each table's records in the page, up to a configurable limit.
@@ -111654,7 +110751,7 @@ Yes: shipped in the package. Partial: needs extra work or a companion package. P
 | Kanban and calendar views | Yes | Paid tier - Premium and up |
 | Linked records, lookup, rollup, count and formula fields | Yes | Yes |
 | Autonumber, created and last-modified fields | Yes | Yes |
-| Automations | Yes - in the browser or on your server, no credits | Yes - credits per month on cloud, unlimited self-hosted |
+| Automations | No - none built in; your app brings its own and SvBase tells it when records change | Yes - credits per month on cloud, unlimited self-hosted |
 | Record comments | Yes - stored wherever your app stores them | Paid tier - paid plans |
 | Row colors | Yes - by a field or by conditions, per view | Paid tier - Premium and up |
 | Row change history | Partial - this session's changes in the record; a server audit hook logs every write | Yes - kept by plan on cloud |
@@ -111681,7 +110778,7 @@ Yes: shipped in the package. Partial: needs extra work or a companion package. P
 
 ## Migration effort
 
-Estimated effort: 1-3 hours per database, plus rebuilding automations.
+Estimated effort: 1-3 hours per database, plus rebuilding automations in your app.
 
 What you give up:
 
@@ -111724,7 +110821,7 @@ Baserow's paid plans are per user per month; the prices it listed on the day we 
 
 ### What does SvGrid Base not do that Baserow does?
 
-There are no workspaces, roles or sharing screen, no application builder, no file import dialog or AI fields in the base itself, no long row history kept for you, and every table's records are held in the page up to a limit you set. It also needs a developer to add it to an app.
+There are no workspaces, roles or sharing screen, no automation builder, no application builder, no file import dialog or AI fields in the base itself, no long row history kept for you, and every table's records are held in the page up to a limit you set. It also needs a developer to add it to an app.
 
 ### Is SvGrid a good Baserow alternative for Svelte?
 
@@ -111737,7 +110834,6 @@ People searching for a Baserow alternative usually want the Baserow experience s
 - [Build a project tracker](https://svgrid.com/docs/help/base/start/)
 - [Ready-to-use bases](https://svgrid.com/docs/help/base/templates/)
 - [Keep a base in a database](https://svgrid.com/docs/help/base/data/)
-- [Automations](https://svgrid.com/docs/help/base/automations/)
 - [Field types](https://svgrid.com/docs/help/fields/)
 
 ## Sources and last verified
@@ -112858,7 +111954,7 @@ Migration guide: moving from NocoDB to SvGrid: https://svgrid.com/docs/help/migr
 
 NocoDB turns database tables into a collaborative app: grid, form, gallery, Kanban, calendar and map views, linked records with lookups and rollups, record comments, webhooks and workflows. It runs on NocoDB Cloud, priced per seat, or self-hosted with Docker, where the Community edition has no record or storage limits. It can store data in its own database or connect to an existing PostgreSQL or MySQL database. Since January 2026 the source is under the Sustainable Use License rather than AGPL.
 
-SvGrid Base is the same kind of tool shipped as a Svelte 5 component in @svgrid/enterprise. You install it, give it your tables (or point it at your database), and your users get typed fields, saved views, filters, groups, linked records, automations and an expanded record with comments, all inside your app. There is no separate server to run and no second login: the base talks to your database through the endpoint you already have.
+SvGrid Base is the same kind of tool shipped as a Svelte 5 component in @svgrid/enterprise. You install it, give it your tables (or point it at your database), and your users get typed fields, saved views, filters, groups, linked records and an expanded record with comments, all inside your app. There is no separate server to run and no second login: the base talks to your database through the endpoint you already have.
 
 ## Looking for a NocoDB alternative for Svelte?
 
@@ -112869,7 +111965,6 @@ People searching for a NocoDB alternative usually hit one of three walls: the ap
 - A grid of typed fields with saved views: grid, form, gallery, Kanban and calendar.
 - Linked records between tables, with lookup and rollup fields and formulas.
 - Can work on top of an existing PostgreSQL or MySQL database instead of a private store.
-- Automations that react to record changes, send email and call webhooks.
 - Record comments in an expanded record view.
 - Filters, sorts, groups and hidden fields saved per view.
 
@@ -112878,7 +111973,6 @@ People searching for a NocoDB alternative usually hit one of three walls: the ap
 - It is a component, not an app: <SvBase> renders inside your own Svelte pages, under your login and your design tokens, with no iframe and no second product for users to sign into.
 - Built to ship to customers: an Enterprise Suite licence covers unlimited apps and end users, so putting the base inside a product your customers use needs no separate agreement.
 - Chart views and autonumber are part of the base itself, with no plan above them.
-- Automations run in the browser or on your server with no monthly run quota, and their secrets stay on your server.
 - Reads and writes Postgres, MySQL, SQLite, Supabase or any REST API through the data source your app already uses, with one parameterized endpoint and an authorize hook you write.
 - Priced per developer, not per editor: the people who use the app do not need seats.
 
@@ -112905,8 +111999,8 @@ Yes: shipped in the package. Partial: needs extra work or a companion package. P
 | Chart view | Yes - bar, line, pie and donut, per view | Paid tier - dashboards on Business and above |
 | Linked records, lookup, rollup and formula fields | Yes | Yes |
 | Autonumber field | Yes | Paid tier - Business plan and above, PostgreSQL only |
-| Automations | Yes - in the browser or on your server, no run quota | Partial - 2 workflows per base in Community; cloud runs metered by plan |
-| Email and webhook actions | Yes - email sent by your server; secrets stay server-side | Yes |
+| Automations | No - none built in; your app brings its own and SvBase tells it when records change | Partial - 2 workflows per base in Community; cloud runs metered by plan |
+| Email and webhook actions | No - none built in; your app calls its own services | Yes |
 | Record comments | Yes - stored wherever your app stores them | Yes - every plan; mentions on paid plans |
 | Record change history | Partial - this session's changes in the record; a server audit hook logs every write | Yes - kept by plan on cloud, unlimited self-hosted |
 | Who can see and edit what | Partial - your server's authorize hook or the database's row level security; no roles screen | Yes - five roles free; table and field permissions paid |
@@ -112939,7 +112033,7 @@ What you give up:
 
 - The roles screen and sharing links; who may do what moves into your server's authorize hook or your database's row level security.
 - Long record revision history; the base shows a session's changes and your audit hook keeps the rest.
-- Workflow integration nodes; SvGrid Base automations call webhooks, send email and run actions you register in code.
+- Workflows and their integration nodes; SvGrid Base has no automation builder, so your app's own code does that work.
 - A no-code setup path: someone has to add <SvBase> to a Svelte app.
 
 Migration guide: moving from NocoDB to SvGrid: https://svgrid.com/docs/help/migrating-from-nocodb/
@@ -112950,7 +112044,7 @@ Project tracker: open it in the gallery for the source and the full-size version
 
 ## The bottom line
 
-NocoDB is a strong self-hosted table database for a team that wants a finished app and will sign into it. When the table database is part of your own product, SvGrid Base fits better: it renders inside your Svelte app with your login and branding, works on the database you already run, ships charts, autonumber and server-side automations without plan gates, and its licence already covers putting it in front of your customers.
+NocoDB is a strong self-hosted table database for a team that wants a finished app and will sign into it. When the table database is part of your own product, SvGrid Base fits better: it renders inside your Svelte app with your login and branding, works on the database you already run, ships charts and autonumber without plan gates, and its licence already covers putting it in front of your customers.
 
 ## Frequently asked questions
 
@@ -112972,7 +112066,7 @@ NocoDB charges per seat on cloud and on its paid self-hosted plans; the prices i
 
 ### What does SvGrid Base not do that NocoDB does?
 
-There is no roles and sharing screen (access rules live in your server or database), no presence indicator, no long revision history kept for you, no map view and no file import dialog in the base itself, and every table's records are held in the page up to a limit you set. It also needs a developer to add it to an app.
+There is no roles and sharing screen (access rules live in your server or database), no workflow builder, no presence indicator, no long revision history kept for you, no map view and no file import dialog in the base itself, and every table's records are held in the page up to a limit you set. It also needs a developer to add it to an app.
 
 ### Is SvGrid a good NocoDB alternative for Svelte?
 
@@ -112985,7 +112079,6 @@ People searching for a NocoDB alternative usually hit one of three walls: the ap
 - [Build a project tracker](https://svgrid.com/docs/help/base/start/)
 - [From a database to an app](https://svgrid.com/docs/help/base/quick-start/)
 - [Keep a base in a database](https://svgrid.com/docs/help/base/data/)
-- [Automations](https://svgrid.com/docs/help/base/automations/)
 - [Field types](https://svgrid.com/docs/help/fields/)
 
 ## Sources and last verified
@@ -133610,11 +132703,9 @@ chose:
 | ---- | ------- | --------------- |
 | Reads and writes | Your `createBaseEndpoint` route, your database or your Supabase project | The records |
 | Preview of an attachment | The attachment's URL, which can be on another host | The request itself: that host sees the reader's IP address |
-| A webhook action | The URL in the automation | Record fields. Sent from the browser or from your server, as the automation says |
-| An email action | Your `sendEmail` function | What the automation writes |
 | An AI field | The `AIProvider` you register | The fields its prompt names |
 
-A processor behind a webhook or an AI provider is yours to list in your own
+A processor behind an AI provider is yours to list in your own
 records of processing. See [security](../help/security.md#svgrid-base).
 
 **Logs.** The server handlers log failures. They log the driver's code and names,
@@ -133712,9 +132803,8 @@ freedoms". `@svgrid/grid` doesn't process data; your app does. The risk
 profile of using it vs hand-writing a `<table>` is **identical** - both
 display the data your app already has.
 
-SvGrid Base is more than a view: it writes to your database and can send
-records out through automations. Assess it as a part of your app, with its
-webhooks and AI fields as flows of their own.
+SvGrid Base is more than a view: it writes to your database. Assess it as a
+part of your app, with its AI fields as a flow of their own.
 
 ## See also
 
@@ -133840,11 +132930,6 @@ tamper-evident.
 Base holds records in your database and runs inside your app, so PHI in it falls
 under your own safeguards. What to decide before PHI goes in:
 
-- **Webhooks.** A webhook action sends record fields to its URL, and an automation
-  can run in the browser or on your server. Any receiver of PHI needs a BAA with
-  you. Review the automations of a table as you would an integration.
-- **Email.** An email action goes through your `sendEmail`. Email is rarely a place
-  for PHI, and an automation can name any field.
 - **AI fields.** They send the fields their prompt names to your `AIProvider`. Section 3
   applies to them as it does to the helpers.
 - **Attachments.** A preview fetches the attachment's URL from the reader's browser.
@@ -133919,10 +133004,8 @@ financial statements) go to sales@jqwidgets.com.
 
 | Question | Answer |
 | --- | --- |
-| Does the library send data anywhere? | **Not to us.** No telemetry, analytics or update checks. Its network calls go to systems you configure or a person chose: a server data source calls your endpoint, the AI helpers call the `AIProvider` you register, SvGrid Base `fetch`es an attachment's URL for a PDF preview, and a server automation calls the webhook URL its author wrote. Full list: [SvGrid Base](../help/security.md#what-it-connects-to). |
-| Does any of it run on our server? | `@svgrid/grid` does not. In `@svgrid/enterprise`, `createKitHandlers`, `createSqlDataSource`, `createBaseEndpoint` and `createAutomationServer` do, inside your app, with your credentials. See [server handlers](../help/security.md#server-handlers). |
-| Can an automation reach our internal network? | Not by default. A server webhook refuses private, local and metadata addresses, connects to the addresses it checked (on Node) and follows no redirect. `allowInternalWebhooks` opens this, and a `fetch` of your own gets the check but not the pin. See [webhooks and email](../help/security.md#webhooks-and-email). |
-| Does it send email? | Only through the `sendEmail` function you give the server runner. |
+| Does the library send data anywhere? | **Not to us.** No telemetry, analytics or update checks. Its network calls go to systems you configure or a person chose: a server data source calls your endpoint, the AI helpers call the `AIProvider` you register, and SvGrid Base `fetch`es an attachment's URL for a PDF preview. Full list: [SvGrid Base](../help/security.md#what-it-connects-to). |
+| Does any of it run on our server? | `@svgrid/grid` does not. In `@svgrid/enterprise`, `createKitHandlers`, `createSqlDataSource` and `createBaseEndpoint` do, inside your app, with your credentials. See [server handlers](../help/security.md#server-handlers). |
 | Where do attachments go? | Wherever your `upload` function puts them. The library stores and scans nothing. A preview frames a file only when its bytes were read and are a PDF. See [attachments](../help/security.md#attachments). |
 | Does deleting a record erase it? | Not on a table with `softDelete`: the row stays until it is purged. See [GDPR](./gdpr.md#erasure-in-svgrid-base). |
 | Does the license check phone home? | **No.** The Enterprise key is validated offline, in the browser. Without a valid key the features still run and show a watermark. |
@@ -133994,7 +133077,7 @@ responsibility ends and yours begins.
 >
 > `@svgrid/enterprise` is commercial and ships minified. SvGrid Base in it
 > runs on your server as well as in the page: it reads and writes your
-> database, and its automations can call webhooks. We still operate nothing
+> database. We still operate nothing
 > in your data path, but those parts of your app are in your scope. See
 > [SvGrid Base](#svgrid-base).
 
@@ -134029,7 +133112,7 @@ your app that it takes part in:
 | **CC6.1 Logical access** | `createBaseEndpoint` will not start without `authorize` or `public`, and `scope` keeps a tenant to its rows, its links and its junction tables. See [server handlers](../help/security.md#server-handlers). | Who your `authorize` lets in, and listing your tenant tables |
 | **CC6.6 Encryption in transit** | A webhook URL can be `https:`, and the server runner refuses internal addresses | TLS on your route, your database connection and every webhook URL |
 | **CC7.2 Monitoring** | The `audit` hook, and handler logs without the values a driver quoted | Keeping them. Reads are not audited |
-| **CC9.2 Vendor management** | Nothing is sent to us | Each system an automation or an AI field reaches is a vendor of yours |
+| **CC9.2 Vendor management** | Nothing is sent to us | Each system an AI field reaches is a vendor of yours |
 
 ## Inputs we provide to your auditor
 
@@ -134152,7 +133235,7 @@ image without alt text fails 1.1.1 whatever the grid does. Those rows read
 | Keyboard and focus in Chromium | Tab leaves the grid at both ends; focus is visible when the keyboard brings it in; the forced-colors indicator | `tests/e2e/grid-a11y.spec.ts` |
 | Base by keyboard, touch and live region, in Chromium | Record, field and table menus, Tab in the rows, focus clear of pins, announcements, the calendar move, forms, panels, find, right to left, a long press, and axe over the six views of the CRM sample | `tests/e2e/base-a11y.spec.ts` |
 | axe over Base, by hand | `wcag2a` to `wcag22aa` and `best-practice`, in Chromium with the Ember theme. On 2026-11-07: every view of all 11 sample bases in light, and of Sales CRM, Product roadmap and Hiring tracker in dark, plus a dashboard, dashboard edit and the record view. The views report the pairs stated under 1.4.3, and these, since fixed: an empty board lane's `aria-required-children`, the same rule on a list grouped on a server, a link chip's `nested-interactive` in a list, and `target-size` on Add table at a phone's width and a mail link in a record. After those fixes `nested-interactive`, `target-size`, `aria-required-children` and `button-name` pass over the list views of demos 719 and 723, a grouped list and the first two views of four bases at 360 px, and a record; the 55-view runs were not repeated after them. The record view and the dashboard in dark add Delete record, and the automations panel adds two more, all under 1.4.3. On 2026-11-06: three bases, the view bar's panels and the field editor | Not repeated on every commit |
-| Focus, treegrid and Gantt in three browsers | What happens when a focused control goes (comments, forms, the form builder, dashboards, filters, automations, attachments, import, the inbox, the field editor, boards, calendars, cards, column menus, Undo), commits from select cells, group rows by keyboard, a column menu's End, and the Gantt view by keyboard, under right to left and forced colors, plus `heading-order` and `color-contrast` on comments, automations and a dashboard | `tests/e2e/base-focus.spec.ts`, `tests/e2e/base-gantt-a11y.spec.ts`; Chromium on every commit, Firefox and WebKit by hand on 2026-11-06, and the walks added on 2026-11-07 by hand in Chrome, Edge, Firefox and WebKit |
+| Focus, treegrid and Gantt in three browsers | What happens when a focused control goes (comments, forms, the form builder, dashboards, filters, attachments, import, the inbox, the field editor, boards, calendars, cards, column menus, Undo), commits from select cells, group rows by keyboard, a column menu's End, and the Gantt view by keyboard, under right to left and forced colors, plus `heading-order` and `color-contrast` on comments and a dashboard | `tests/e2e/base-focus.spec.ts`, `tests/e2e/base-gantt-a11y.spec.ts`; Chromium on every commit, Firefox and WebKit by hand on 2026-11-06, and the walks added on 2026-11-07 by hand in Chrome, Edge, Firefox and WebKit |
 | Keyboard parity, by hand | 19 checks of menus, Tab, pins, announcements, right to left, find and the calendar move, on 2026-11-06 | Firefox and WebKit through Playwright, headless |
 | WCAG contrast computation | Body, secondary, header, zebra, hover, selection and on-accent text at 4.5:1, and the accent at 3:1, for **all 20 built-in themes in light and dark**. One named exemption: Ember's text on its accent, pinned at its measured ratios (see 1.4.3) | `packages/grid/src/themes/contrast.test.ts` |
 | ARIA contract and announcement tests | Role and `aria-*` builders; the live-region messages on a mounted grid | `a11y.test.ts`, `a11y.contract.test.ts`, `a11y.announce.test.ts`, `a11y/*.test.ts` |
@@ -134180,8 +133263,8 @@ image without alt text fails 1.1.1 whatever the grid does. Those rows read
   messages; its dates are the browser's locale. Pseudo-translation over import,
   attachments, comments, dashboard edit and the Gantt on 2026-11-07 left these and
   two accessible names, a rating's and a gallery's, which are fixed.
-- Base keyboard walks now cover the grid, calendar, form, panels, automations
-  builder, dashboard edit mode, attachments, import, the Gantt view, cards and
+- Base keyboard walks now cover the grid, calendar, form, panels,
+  dashboard edit mode, attachments, import, the Gantt view, cards and
   `<sv-base>`. They were walked in a browser, by a person's keys through Playwright,
   not by a user of assistive technology. Text spacing (1.4.12) has no automated test.
 - Walked on 2026-11-07: phone flows (record, value edit, board, calendar, chart,

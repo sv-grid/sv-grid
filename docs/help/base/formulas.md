@@ -3,7 +3,7 @@
 A formula field works out its value from the other fields of the same
 record: a stock value from quantity and unit cost, a status from a reorder
 level, a date 90 days after the last count. Nobody types into it, and views,
-footers, charts and automations read it like any other field.
+footers and charts read it like any other field.
 
 <div data-docs-demo="515-base-inventory" data-height="680"></div>
 
@@ -347,27 +347,6 @@ otherwise the field gets the text operators (contains,
 does not contain, is, is not, is empty, is not empty). A condition written
 in code names its kind itself:
 `{ column: 'value', kind: 'number', op: 'gte', value: 1000 }`.
-
-Automations see computed values as well. A condition on a formula fires
-when the formula's result starts to match, and `{Field name}` in a message
-is the formatted value. A token matches a header or a `field` key the way a
-formula does, ignoring case and outer spaces, so `{reorder note}` works too:
-
-```ts
-import type { BaseAutomation } from '@svgrid/enterprise/base'
-
-const lowStock: BaseAutomation = {
-  id: 'low-stock',
-  name: 'Low stock',
-  enabled: true,
-  trigger: { type: 'recordMatches' },
-  condition: { kind: 'fieldFilter', conjunction: 'and', conditions: [{ column: 'status', kind: 'text', op: 'is', value: 'Low' }] },
-  actions: [{ type: 'notify', message: '{Item}: {Reorder note}', severity: 'warning' }],
-}
-```
-
-The [OKR template](./templates.md#okrs) does this with a number: its
-"Target reached" automation runs when Progress, a formula, reaches 1.
 
 ## 8. Write a formula in the field editor
 
@@ -781,8 +760,6 @@ and reads the stored record (empty) instead of hanging.
   tables, which formulas read.
 - [Views](./views.md): filters, sorts, groups and charts over computed
   fields.
-- [Automations](./automations.md): conditions and messages that use formula
-  results.
 - [Your own field type](./custom-field-type.md): a computed type of your own
   when a formula is not enough.
 - [Field types](../fields.md#declare-columns-by-type): every type and its

@@ -54,11 +54,9 @@ chose:
 | ---- | ------- | --------------- |
 | Reads and writes | Your `createBaseEndpoint` route, your database or your Supabase project | The records |
 | Preview of an attachment | The attachment's URL, which can be on another host | The request itself: that host sees the reader's IP address |
-| A webhook action | The URL in the automation | Record fields. Sent from the browser or from your server, as the automation says |
-| An email action | Your `sendEmail` function | What the automation writes |
 | An AI field | The `AIProvider` you register | The fields its prompt names |
 
-A processor behind a webhook or an AI provider is yours to list in your own
+A processor behind an AI provider is yours to list in your own
 records of processing. See [security](../help/security.md#svgrid-base).
 
 **Logs.** The server handlers log failures. They log the driver's code and names,
@@ -156,9 +154,8 @@ freedoms". `@svgrid/grid` doesn't process data; your app does. The risk
 profile of using it vs hand-writing a `<table>` is **identical** - both
 display the data your app already has.
 
-SvGrid Base is more than a view: it writes to your database and can send
-records out through automations. Assess it as a part of your app, with its
-webhooks and AI fields as flows of their own.
+SvGrid Base is more than a view: it writes to your database. Assess it as a
+part of your app, with its AI fields as a flow of their own.
 
 ## See also
 

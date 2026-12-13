@@ -1,11 +1,11 @@
 {
   "name": "sv-grid documentation",
   "site": "https://svgrid.com",
-  "generatedAt": "2026-12-13T14:20:41.591Z",
+  "generatedAt": "2026-12-13T15:28:57.752Z",
   "counts": {
-    "pages": 483,
-    "enterprise": 112,
-    "withDemo": 349
+    "pages": 482,
+    "enterprise": 111,
+    "withDemo": 348
   },
   "pillars": [
     {
@@ -499,7 +499,6 @@
         "help/base/permissions.md",
         "help/base/languages.md",
         "help/base/custom-field-type.md",
-        "help/base/automations.md",
         "help/base/data.md",
         "help/base/supabase.md",
         "help/base/postgres.md",
@@ -530,12 +529,6 @@
             "help/base/permissions.md",
             "help/base/languages.md",
             "help/base/custom-field-type.md"
-          ]
-        },
-        {
-          "label": "Automate",
-          "pages": [
-            "help/base/automations.md"
           ]
         },
         {
@@ -1095,8 +1088,8 @@
       "section": "compliance",
       "pillar": "enterprise",
       "tier": "community",
-      "words": 1272,
-      "lastUpdated": "2026-11-10",
+      "words": 1221,
+      "lastUpdated": "2026-12-13",
       "demoIds": []
     },
     {
@@ -1107,8 +1100,8 @@
       "section": "compliance",
       "pillar": "enterprise",
       "tier": "community",
-      "words": 935,
-      "lastUpdated": "2026-11-10",
+      "words": 869,
+      "lastUpdated": "2026-12-13",
       "demoIds": []
     },
     {
@@ -1119,8 +1112,8 @@
       "section": "compliance",
       "pillar": "enterprise",
       "tier": "community",
-      "words": 1232,
-      "lastUpdated": "2026-11-10",
+      "words": 1150,
+      "lastUpdated": "2026-12-13",
       "demoIds": []
     },
     {
@@ -1131,8 +1124,8 @@
       "section": "compliance",
       "pillar": "enterprise",
       "tier": "community",
-      "words": 1010,
-      "lastUpdated": "2026-11-10",
+      "words": 1001,
+      "lastUpdated": "2026-12-13",
       "demoIds": []
     },
     {
@@ -1143,8 +1136,8 @@
       "section": "compliance",
       "pillar": "enterprise",
       "tier": "community",
-      "words": 6632,
-      "lastUpdated": "2026-11-10",
+      "words": 6628,
+      "lastUpdated": "2026-12-13",
       "demoIds": []
     },
     {
@@ -2093,8 +2086,8 @@
       "section": "help/alerts",
       "pillar": "enterprise",
       "tier": "enterprise",
-      "words": 1921,
-      "lastUpdated": "2026-10-14",
+      "words": 1906,
+      "lastUpdated": "2026-12-13",
       "demoIds": [
         "399-alert-rules-engine",
         "400-alert-styling-rules",
@@ -2161,29 +2154,14 @@
       "pillar": "base",
       "tier": "enterprise",
       "group": "AI agents",
-      "words": 2520,
-      "lastUpdated": "2026-11-03",
+      "words": 2491,
+      "lastUpdated": "2026-12-13",
       "demoIds": [
         "700-base-ai-triage",
         "716-base-ai-field"
       ],
       "tutorialIds": [
         "mk-ai-agent-base"
-      ]
-    },
-    {
-      "path": "help/base/automations.md",
-      "url": "/docs/help/base/automations/",
-      "title": "Automations",
-      "summary": "An automation does something on its own when something happens to a record: a task set to Done ticks its Done box, a new request goes to Todo, a blocked task tells its owner, a button starts the work. Each table of a base has its own, under \"Automations\" in the view bar.",
-      "section": "help/base",
-      "pillar": "base",
-      "tier": "enterprise",
-      "group": "Automate",
-      "words": 5878,
-      "lastUpdated": "2026-12-08",
-      "demoIds": [
-        "504-project-tracker"
       ]
     },
     {
@@ -2195,8 +2173,8 @@
       "pillar": "base",
       "tier": "enterprise",
       "group": "Build it out",
-      "words": 8922,
-      "lastUpdated": "2026-12-03",
+      "words": 8845,
+      "lastUpdated": "2026-12-13",
       "demoIds": [
         "514-base-hiring-tracker",
         "712-base-mentions",
@@ -2213,8 +2191,8 @@
       "pillar": "base",
       "tier": "enterprise",
       "group": "Build it out",
-      "words": 5545,
-      "lastUpdated": "2026-11-12",
+      "words": 5543,
+      "lastUpdated": "2026-12-13",
       "demoIds": []
     },
     {
@@ -2226,7 +2204,7 @@
       "pillar": "base",
       "tier": "enterprise",
       "group": "Connect your data",
-      "words": 11677,
+      "words": 11643,
       "lastUpdated": "2026-12-13",
       "demoIds": [
         "516-base-postgres",
@@ -2243,8 +2221,8 @@
       "pillar": "base",
       "tier": "enterprise",
       "group": "Build it out",
-      "words": 6061,
-      "lastUpdated": "2026-11-25",
+      "words": 5889,
+      "lastUpdated": "2026-12-13",
       "demoIds": [
         "514-base-hiring-tracker",
         "711-base-form-logic"
@@ -2254,13 +2232,13 @@
       "path": "help/base/formulas.md",
       "url": "/docs/help/base/formulas/",
       "title": "Computed fields with formulas",
-      "summary": "A formula field works out its value from the other fields of the same record: a stock value from quantity and unit cost, a status from a reorder level, a date 90 days after the last count. Nobody types into it, and views, footers, charts and automations read it like any other field.",
+      "summary": "A formula field works out its value from the other fields of the same record: a stock value from quantity and unit cost, a status from a reorder level, a date 90 days after the last count. Nobody types into it, and views, footers and charts read it like any other field.",
       "section": "help/base",
       "pillar": "base",
       "tier": "enterprise",
       "group": "Build it out",
-      "words": 5992,
-      "lastUpdated": "2026-11-27",
+      "words": 5854,
+      "lastUpdated": "2026-12-13",
       "demoIds": [
         "515-base-inventory",
         "708-base-formula-compat"
@@ -2275,8 +2253,8 @@
       "pillar": "base",
       "tier": "enterprise",
       "group": "Build it out",
-      "words": 597,
-      "lastUpdated": "2026-11-26",
+      "words": 594,
+      "lastUpdated": "2026-12-13",
       "demoIds": []
     },
     {
@@ -2288,8 +2266,8 @@
       "pillar": "base",
       "tier": "enterprise",
       "group": "Build it out",
-      "words": 5617,
-      "lastUpdated": "2026-12-10",
+      "words": 5601,
+      "lastUpdated": "2026-12-13",
       "demoIds": [
         "512-base-sales-crm",
         "522-base-okrs"
@@ -2304,8 +2282,8 @@
       "pillar": "base",
       "tier": "enterprise",
       "group": "Build it out",
-      "words": 1425,
-      "lastUpdated": "2026-12-11",
+      "words": 1422,
+      "lastUpdated": "2026-12-13",
       "demoIds": []
     },
     {
@@ -2332,8 +2310,8 @@
       "pillar": "base",
       "tier": "enterprise",
       "group": "Start here",
-      "words": 3701,
-      "lastUpdated": "2026-12-01",
+      "words": 3697,
+      "lastUpdated": "2026-12-13",
       "demoIds": [
         "519-base-from-database"
       ],
@@ -2365,8 +2343,8 @@
       "pillar": "base",
       "tier": "enterprise",
       "group": "AI agents",
-      "words": 1103,
-      "lastUpdated": "2026-11-10",
+      "words": 1060,
+      "lastUpdated": "2026-12-13",
       "demoIds": []
     },
     {
@@ -2378,8 +2356,8 @@
       "pillar": "base",
       "tier": "enterprise",
       "group": "Connect your data",
-      "words": 2014,
-      "lastUpdated": "2026-11-23",
+      "words": 2021,
+      "lastUpdated": "2026-12-13",
       "demoIds": []
     },
     {
@@ -2391,8 +2369,8 @@
       "pillar": "base",
       "tier": "enterprise",
       "group": "Start here",
-      "words": 1064,
-      "lastUpdated": "2026-12-01",
+      "words": 1046,
+      "lastUpdated": "2026-12-13",
       "demoIds": [
         "504-project-tracker"
       ]
@@ -2421,8 +2399,8 @@
       "pillar": "base",
       "tier": "enterprise",
       "group": "Start here",
-      "words": 1653,
-      "lastUpdated": "2026-11-10",
+      "words": 1487,
+      "lastUpdated": "2026-12-13",
       "demoIds": [
         "511-base-content-calendar",
         "512-base-sales-crm",
@@ -2445,8 +2423,8 @@
       "pillar": "base",
       "tier": "enterprise",
       "group": "Build it out",
-      "words": 4529,
-      "lastUpdated": "2026-12-07",
+      "words": 4531,
+      "lastUpdated": "2026-12-13",
       "demoIds": [
         "705-base-undo-redo",
         "706-base-trash",
@@ -2462,8 +2440,8 @@
       "pillar": "base",
       "tier": "enterprise",
       "group": "Build it out",
-      "words": 11732,
-      "lastUpdated": "2026-12-12",
+      "words": 11724,
+      "lastUpdated": "2026-12-13",
       "demoIds": [
         "513-base-product-roadmap",
         "721-base-dashboard",
@@ -3545,8 +3523,8 @@
       "pillar": "base",
       "tier": "enterprise",
       "group": "Reference",
-      "words": 8055,
-      "lastUpdated": "2026-12-10",
+      "words": 7991,
+      "lastUpdated": "2026-12-13",
       "demoIds": [
         "504-project-tracker",
         "722-base-rich-text",
@@ -4185,8 +4163,8 @@
       "section": "help",
       "pillar": "grid",
       "tier": "community",
-      "words": 3405,
-      "lastUpdated": "2026-11-27",
+      "words": 3397,
+      "lastUpdated": "2026-12-13",
       "demoIds": [
         "707-base-airtable-import",
         "708-base-formula-compat"
@@ -4200,8 +4178,8 @@
       "section": "help",
       "pillar": "grid",
       "tier": "community",
-      "words": 1126,
-      "lastUpdated": "2026-11-10",
+      "words": 1114,
+      "lastUpdated": "2026-12-13",
       "demoIds": []
     },
     {
@@ -4302,8 +4280,8 @@
       "section": "help",
       "pillar": "grid",
       "tier": "community",
-      "words": 1053,
-      "lastUpdated": "2026-11-10",
+      "words": 1032,
+      "lastUpdated": "2026-12-13",
       "demoIds": []
     },
     {
@@ -4995,8 +4973,8 @@
       "section": "help",
       "pillar": "grid",
       "tier": "community",
-      "words": 3004,
-      "lastUpdated": "2026-11-10",
+      "words": 2706,
+      "lastUpdated": "2026-12-13",
       "demoIds": [
         "16-csp-compliant"
       ]
@@ -7768,14 +7746,14 @@
       "path": "help/web-components/sv-base.md",
       "url": "/docs/help/web-components/sv-base/",
       "title": "<sv-base>: SvGrid Base as a custom element",
-      "summary": "SvGrid Base, tables with typed fields, linked records, views, forms and automations, as one custom element for a page or a host with no Svelte in its build: React, Vue, Angular, or a plain <script> tag. It is part of @svgrid/enterprise (Suite edition): without a key it runs and shows the pack's watermark and notice, as every entry does.",
+      "summary": "SvGrid Base, tables with typed fields, linked records, views and forms, as one custom element for a page or a host with no Svelte in its build: React, Vue, Angular, or a plain <script> tag. It is part of @svgrid/enterprise (Suite edition): without a key it runs and shows the pack's watermark and notice, as every entry does.",
       "seoTitle": "Table Database Web Component Built in Svelte: sv-base | SvGrid",
       "section": "help/web-components",
       "pillar": "base",
       "tier": "enterprise",
       "group": "Start here",
-      "words": 1312,
-      "lastUpdated": "2026-11-10",
+      "words": 1403,
+      "lastUpdated": "2026-12-13",
       "demoIds": []
     },
     {
@@ -8482,7 +8460,7 @@
       "title": "SvGrid vs Airtable",
       "competitor": "Airtable",
       "seoTitle": "Airtable Alternative for Svelte Apps - SvGrid Base vs Airtable",
-      "summary": "Host an Airtable-style table database inside your own Svelte app: SvGrid Base vs Airtable on embedding, your own database, views, automations and pricing.",
+      "summary": "Host an Airtable-style table database inside your own Svelte app: SvGrid Base vs Airtable on embedding, your own database, views and pricing.",
       "keywords": [
         "svgrid vs airtable",
         "airtable alternative",
@@ -8693,7 +8671,7 @@
       "title": "SvGrid vs NocoDB",
       "competitor": "NocoDB",
       "seoTitle": "NocoDB Alternative for Svelte Apps - SvGrid Base vs NocoDB",
-      "summary": "A table database inside your own Svelte app instead of a NocoDB iframe: SvGrid Base vs NocoDB on licence, embedding, views, automations and your Postgres.",
+      "summary": "A table database inside your own Svelte app instead of a NocoDB iframe: SvGrid Base vs NocoDB on licence, embedding, views and your Postgres.",
       "keywords": [
         "svgrid vs nocodb",
         "nocodb alternative",

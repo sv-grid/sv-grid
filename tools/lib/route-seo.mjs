@@ -126,7 +126,7 @@ export const ROUTE_SEO = {
   base: {
     title: 'SvGrid Base - A Table Database for Svelte Apps',
     description:
-      'Open a ready-made base in the browser: project tracker, sales CRM, content calendar, roadmap, inventory and more. Typed fields, linked tables, Kanban, calendar and gallery views, forms and automations, all one Svelte 5 component.',
+      'Open a ready-made base in the browser: project tracker, sales CRM, content calendar, roadmap, inventory and more. Typed fields, linked tables, Kanban, calendar and gallery views and forms, all one Svelte 5 component.',
     keywords: ['svelte table database', 'svgrid base', 'svelte database ui', 'svelte crm template', 'svelte project tracker', 'svelte kanban database'],
     path: '/base',
   },

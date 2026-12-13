@@ -11,14 +11,10 @@
    * card to move it on), what is critical now, bugs by area as a chart, and
    * the "Report a bug" form.
    *
-   * Automations ("4 automations" in the view bar):
-   *  - a critical bug that is not fixed turns its row red and raises a notice;
-   *  - setting Status to Fixed stamps "Fixed on" with today;
-   *  - a bug sent with the form starts as New and announces itself;
-   *  - "Start" in the Fix column moves a bug to In progress.
+   * Buttons: "Start" in the Fix column moves a bug to In progress.
    */
   import { SvToaster } from '@svgrid/grid'
-  import { SvBase, enableBase, type BaseAutomation, type BaseTable } from '@svgrid/enterprise/base'
+  import { SvBase, enableBase, type BaseTable } from '@svgrid/enterprise/base'
   import { usePeople } from '../shared/base-people'
 
   enableBase()
@@ -88,45 +84,6 @@
   const releases = RELEASES.map((r) => ({ ...r, bugs: bugs.filter((b) => b.release[0] === r.id).map((b) => String(b.id)) }))
 
   const notFixed = { column: 'status', kind: 'select', op: 'isNoneOf', value: ['Fixed', "Won't fix"] } as const
-  const automations: BaseAutomation[] = [
-    {
-      id: 'critical',
-      name: 'Critical bug',
-      enabled: true,
-      trigger: { type: 'recordMatches' },
-      condition: { kind: 'fieldFilter', conjunction: 'and', conditions: [{ column: 'severity', kind: 'select', op: 'is', value: 'Critical' }, notFixed] },
-      actions: [
-        { type: 'highlight', background: '#fee2e2', color: '#991b1b' },
-        { type: 'notify', message: 'Critical: {Bug} ({Assignee})', severity: 'error' },
-      ],
-    },
-    {
-      id: 'fixed',
-      name: 'Stamp the fix date',
-      enabled: true,
-      trigger: { type: 'recordUpdated', fields: ['status'] },
-      condition: { kind: 'fieldFilter', conjunction: 'and', conditions: [{ column: 'status', kind: 'select', op: 'is', value: 'Fixed' }] },
-      actions: [{ type: 'updateRecord', values: { fixedOn: 'today' } }],
-    },
-    {
-      id: 'reported',
-      name: 'New report',
-      enabled: true,
-      trigger: { type: 'formSubmitted', view: 'report' },
-      actions: [
-        { type: 'updateRecord', values: { status: 'New', reported: 'today' } },
-        { type: 'notify', message: 'New bug: {Bug}', severity: 'warning' },
-      ],
-    },
-    {
-      id: 'start',
-      name: 'Start fixing',
-      enabled: true,
-      trigger: { type: 'button', field: 'fix' },
-      actions: [{ type: 'updateRecord', values: { status: 'In progress' } }],
-    },
-  ]
-
   let tables = $state.raw<BaseTable[]>([
     {
       id: 'bugs-bugs',
@@ -137,7 +94,7 @@
         { field: 'bug', header: 'Bug', width: 280, fieldType: 'text' },
         { field: 'severity', header: 'Severity', width: 120, fieldType: 'singleSelect', fieldProps: { options: SEVERITY } },
         { field: 'status', header: 'Status', width: 130, fieldType: 'singleSelect', fieldProps: { options: STATUS } },
-        { field: 'fix', header: 'Fix', width: 96, fieldType: 'button', fieldProps: { label: 'Start', color: '#2d7ff9' } },
+        { field: 'fix', header: 'Fix', width: 96, fieldType: 'button', fieldProps: { label: 'Start', color: '#2d7ff9', action: 'update', values: { status: 'In progress' } } },
         { field: 'areas', header: 'Areas', width: 170, fieldType: 'multiSelect', fieldProps: { options: AREAS } },
         { field: 'assignee', header: 'Assignee', width: 160, fieldType: 'user' },
         { field: 'reporter', header: 'Reported by', width: 160, fieldType: 'user' },
@@ -158,7 +115,6 @@
         { id: 'areas', name: 'Bugs by area', type: 'chart', chart: { kind: 'barH', x: 'areas' } },
         { id: 'report', name: 'Report a bug', type: 'form', formFields: ['bug', 'severity', 'areas', 'reporter', 'steps'], formTitle: 'Report a bug', formDescription: 'What went wrong, and how to see it happen.' },
       ],
-      automations,
       props: { rowAdder: { label: 'Add bug', defaults: () => ({ id: nextId++, status: 'New', areas: [], reported: day(0) }) } },
     },
     {

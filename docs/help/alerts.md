@@ -267,9 +267,6 @@ expression editor for the predicates its `accepts` takes.
 cover, such as a field named with spaces (`{Due date}`). The overlay's
 `onRulesChange` hands over the list after each edit in the manager.
 
-For a base, its own [Automations](./base/automations.md) do what alerts do
-and can also change records.
-
 ## More examples
 
 ### Styling rules

@@ -224,8 +224,8 @@ deleted on one side drop out of the links on the other. A record added with
 "+ Add row", a form or a group's "+" is linked on both sides as soon as it
 exists.
 
-Automations hear these changes too: linking a deal from Accounts counts as a
-change to the deal's Account field. See [Automations](./automations.md#when).
+`onRecordsUpdated` hears these changes too: linking a deal from Accounts
+counts as a change to the deal's Account field.
 
 ### Pick only from a view
 
@@ -241,7 +241,7 @@ field's `pickFrom`, a view id:
 A table read from a server searches with the view's filter
 (`filterModel.expression`); a source that cannot apply it answers as before
 and the picker keeps that page to the view itself. A link written another
-way (a paste, the API, an automation) is not held to the view, as in
+way (a paste, the API) is not held to the view, as in
 Airtable. `baseFromAirtable` brings Airtable's "Limit record selection to a
 view" over as `pickFrom`; Airtable's API does not say a view's filter, so
 set it again on the imported view.
@@ -670,7 +670,7 @@ of your own.
   the other side from the table where the change was made. It does not fix
   the data on load because that would be a write nobody made:
   `onTablesChange` would fire, a table with a `source` would save to the
-  database, and automations would run on records the app just loaded. It
+  database, and `onRecordsUpdated` would run for records the app just loaded. It
   also cannot tell which side is right. Fix the data at its source, or sync
   it yourself before you pass it in.
 - **A missing field back means no syncing.** `inverse` must name a link field
@@ -697,7 +697,5 @@ of your own.
 - [Forms](./forms.md): a form view whose link fields open the same picker.
 - [Keep a base in a database](./data.md): links as foreign keys and junction
   tables.
-- [Automations](./automations.md): create a record in another table and
-  link it back.
 - [Field types](../fields.md#tables-and-links): the reference for tables and
   links.

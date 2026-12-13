@@ -833,7 +833,7 @@ none. The time is an ISO string; the person is the current user's id. With
 nobody signed in, the time still moves and the person stays as it was. A
 commit that leaves the value as it was (an editor opened and closed with
 Enter) is not an edit: nothing is stamped and `onCellValueChange` does not
-fire. An automation's `updateRecord` moves the time but not the person.
+fire.
 
 The stamp is written into the row before `onCellValueChange` fires, so the
 event's `row` already holds it. If you save cell by cell, the event names
@@ -902,8 +902,7 @@ words celebrations use) while the record still has open work, the base asks
 
 "Keep it open" puts the value back; "Close anyway" keeps it. It asks only
 for a single change made with the keyboard or the mouse in the last few
-seconds, so automations, pastes, imports and your own code never stop on
-it. It is off until you turn it on with `setClosingCheck(true)` (from
+seconds, so pastes, imports and your own code never stop on it. It is off until you turn it on with `setClosingCheck(true)` (from
 `@svgrid/enterprise/base`); then a field opts out with
 `fieldProps: { closingCheck: false }`.
 `openReasons(ctrl, row, statusColumnId, statusDef)` gives the same list for
@@ -1002,7 +1001,7 @@ share link your app serves, pass `readOnly`:
 What it closes:
 
 - cells and the record view: no typing, pasting, fill handle, Delete or
-  checkbox clicks, and buttons do not run automations;
+  checkbox clicks, and buttons do nothing;
 - the record menu keeps Expand record and Copy; the field menu keeps Filter,
   Group, Hide and Color rows by this field;
 - no "+ Add row", no "+" column, no "+" on a group, and the selection bar
@@ -1011,7 +1010,6 @@ What it closes:
   timeline's events do not drag, and a day picked adds no record;
 - the tab bar has no table menu, no renaming, no Add table, no import, no
   trash, no undo, and no Download as SQL; it shows a "View only" badge;
-- no Automations button, and scheduled automations do not run in the page;
 - comments are read, and the box to write one is gone;
 - form views are not shared.
 
@@ -1064,9 +1062,7 @@ holds the time, the current user's id, the column, the new value and the one
 before it, and the record view writes it as "Ana Ruiz changed Status" over the
 old value and the new one as the cell shows them, or "(cleared)". Undo and redo
 are noted too, as "You undid a change to Status" and "You redid a change to
-Status", so the log ends on what the record holds. A field an automation's `updateRecord` sets is
-noted under the automation's name: "Automation: Done ticks the box changed
-Done".
+Status", so the log ends on what the record holds.
 
 A change someone else made in the database, read in through a table's
 `realtime` source, is noted too, under the name in the record's
@@ -1104,9 +1100,8 @@ setRecordHistory({
 ```
 
 A change is `{ at, by, columnId, value, from? }` (`at` in milliseconds,
-`by` a user id from `setFieldUsers`), plus `automation` for a change an
-automation made, `via` for a proposal someone accepted ("CRM agent (accepted
-by Ana)"), and `through` for a change a person made through an app as
+`by` a user id from `setFieldUsers`), plus `via` for a proposal someone
+accepted ("CRM agent (accepted by Ana)"), and `through` for a change a person made through an app as
 themselves, an AI chat client say ("Ana via Claude"). The record view
 shows what `list` gave with this session's changes it does not have yet;
 give back the `at` that `add` received, and a change shows once. A change
@@ -1167,9 +1162,8 @@ card's right-click menu has Expand record and Comment, and with `editable`
   keeps the page's id until the table loads again; re-key its comments when
   the insert returns.
 - **`'@me'` is whoever runs the filter.** Before `setCurrentUser` it
-  matches no one; the grid filters again once a user is set. In an
-  automation's condition it is the person whose edit set it off, and on the
-  server runner, where nobody is signed in, it matches no one.
+  matches no one; the grid filters again once a user is set. On a server,
+  where nobody is signed in, it matches no one.
 - **A URL's type is its extension.** Under `accept: 'image/*'` a URL with no
   extension is refused, and a URL's size is checked only when it is known.
   The browser checks are for the user; check types and sizes on the server
@@ -1192,4 +1186,3 @@ card's right-click menu has Expand record and Comment, and with `editable`
 - [Forms](./forms.md): let people outside the team add records.
 - [Your own field type](./custom-field-type.md): a cell of your own, with the
   grid's `ctrl` to open records from it.
-- [Automations](./automations.md): tell the assignee when a task is blocked.

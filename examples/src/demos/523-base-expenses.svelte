@@ -11,12 +11,7 @@
    * category as a pie, receipts as a gallery, and the "Submit an expense"
    * form.
    *
-   * Automations ("4 automations" in the view bar of Expenses):
-   *  - an expense over $1,000 goes to Needs approval and says so;
-   *  - "Approve" in the Review column approves it and records who and when;
-   *  - a rejected expense turns red;
-   *  - one sent with the form starts as Submitted.
-   * Budgets has one more: a category over its budget raises a notice.
+   * Buttons: "Approve" in the Review column approves an expense and records who and when.
    */
   import { SvToaster } from '@svgrid/grid'
   import { SvBase, enableBase, type Attachment, type BaseTable } from '@svgrid/enterprise/base'
@@ -80,8 +75,6 @@
   }))
   const withLinks = budgets.map((b) => ({ ...b, expenses: expenses.filter((e) => e.budget[0] === b.id).map((e) => String(e.id)) }))
 
-  const statusIs = (value: string) => ({ kind: 'fieldFilter' as const, conjunction: 'and' as const, conditions: [{ column: 'status', kind: 'select' as const, op: 'is' as const, value }] })
-
   let tables = $state.raw<BaseTable[]>([
     {
       id: 'exp-expenses',
@@ -93,7 +86,7 @@
         { field: 'amount', header: 'Amount', width: 120, fieldType: 'number', fieldProps: { format: 'currency', symbol: '$', precision: 2, summary: 'sum' } },
         { field: 'budget', header: 'Category', width: 140, fieldType: 'link', fieldProps: { table: 'exp-budgets', multiple: false, inverse: 'expenses' } },
         { field: 'status', header: 'Status', width: 150, fieldType: 'singleSelect', fieldProps: { options: STATUS } },
-        { field: 'review', header: 'Review', width: 110, fieldType: 'button', fieldProps: { label: 'Approve', color: '#20c933' } },
+        { field: 'review', header: 'Review', width: 110, fieldType: 'button', fieldProps: { label: 'Approve', color: '#20c933', action: 'update', values: { status: 'Approved', approver: 'Dev Shah', approvedOn: 'today' } } },
         { field: 'date', header: 'Date', width: 150, fieldType: 'date', fieldProps: { dateFormat: 'friendly' } },
         { field: 'spentBy', header: 'Spent by', width: 160, fieldType: 'user' },
         { field: 'receipt', header: 'Receipt', width: 100, fieldType: 'attachment', fieldProps: { accept: 'image/*,application/pdf', maxFiles: 3 } },
@@ -106,41 +99,6 @@
         { id: 'spend', name: 'Spend by category', type: 'chart', chart: { kind: 'pie', x: 'budget', y: 'amount' } },
         { id: 'receipts', name: 'Receipts', type: 'gallery', coverField: 'receipt' },
         { id: 'submit', name: 'Submit an expense', type: 'form', formFields: ['what', 'amount', 'budget', 'date', 'spentBy', 'receipt'], formTitle: 'Submit an expense', formDescription: 'Over $1,000 goes to a manager for approval.' },
-      ],
-      automations: [
-        {
-          id: 'big',
-          name: 'Big expenses need approval',
-          enabled: true,
-          trigger: { type: 'recordMatches' },
-          condition: { kind: 'fieldFilter', conjunction: 'and', conditions: [{ column: 'amount', kind: 'number', op: 'gt', value: 1000 }, { column: 'status', kind: 'select', op: 'isAnyOf', value: ['Draft', 'Submitted'] }] },
-          actions: [
-            { type: 'updateRecord', values: { status: 'Needs approval' } },
-            { type: 'notify', message: '{Expense} ({Amount}) needs approval', severity: 'warning' },
-          ],
-        },
-        {
-          id: 'approve',
-          name: 'Approve',
-          enabled: true,
-          trigger: { type: 'button', field: 'review' },
-          actions: [{ type: 'updateRecord', values: { status: 'Approved', approver: 'Dev Shah', approvedOn: 'today' } }, { type: 'notify', message: 'Approved: {Expense}', severity: 'success' }],
-        },
-        {
-          id: 'rejected',
-          name: 'Rejected stands out',
-          enabled: true,
-          trigger: { type: 'recordMatches' },
-          condition: statusIs('Rejected'),
-          actions: [{ type: 'highlight', fields: ['status', 'amount'], background: '#fee2e2', color: '#991b1b' }],
-        },
-        {
-          id: 'submitted',
-          name: 'Submitted with the form',
-          enabled: true,
-          trigger: { type: 'formSubmitted', view: 'submit' },
-          actions: [{ type: 'updateRecord', values: { status: 'Submitted' } }],
-        },
       ],
       props: { rowAdder: { label: 'Add expense', defaults: () => ({ id: nextId++, status: 'Draft', date: day(0), receipt: [] }) } },
     },
@@ -157,19 +115,6 @@
         { field: 'left', header: 'Left', width: 130, fieldType: 'formula', fieldProps: { formula: '{Monthly budget} - {Spent}', result: 'currency', precision: 0 } },
       ],
       views: [{ id: 'all', name: 'All categories', type: 'grid' }],
-      automations: [
-        {
-          id: 'over',
-          name: 'Over budget',
-          enabled: true,
-          trigger: { type: 'recordMatches' },
-          condition: { kind: 'fieldFilter', conjunction: 'and', conditions: [{ column: 'left', kind: 'number', op: 'lt', value: 0 }] },
-          actions: [
-            { type: 'highlight', fields: ['left'], background: '#fee2e2', color: '#991b1b' },
-            { type: 'notify', message: '{Category} is over budget: {Left}', severity: 'error' },
-          ],
-        },
-      ],
       props: { rowAdder: { label: 'Add category' } },
     },
   ])

@@ -11,12 +11,6 @@
    *
    * Views: the events calendar, the planning board by status, the guest
    * list grouped by event, tickets by type as a donut, and the RSVP form.
-   *
-   * Automations ("3 automations" in the view bar of Events and Attendees):
-   *  - an event that turns Confirmed gets its checklist: three items
-   *    created in the Checklist table and linked back to it;
-   *  - an event with no seats left turns red and raises a notice;
-   *  - someone who RSVPs with the form is told they are in.
    */
   import { SvToaster } from '@svgrid/grid'
   import { SvBase, enableBase, type BaseTable } from '@svgrid/enterprise/base'
@@ -85,8 +79,6 @@
     checklist: checklist.filter((c) => c.event[0] === e.id).map((c) => c.id),
   }))
 
-  const statusIs = (value: string) => ({ kind: 'fieldFilter' as const, conjunction: 'and' as const, conditions: [{ column: 'status', kind: 'select' as const, op: 'is' as const, value }] })
-
   let tables = $state.raw<BaseTable[]>([
     {
       id: 'events-events',
@@ -111,32 +103,6 @@
         { id: 'board', name: 'Planning board', type: 'kanban', stackBy: 'status' },
         { id: 'all', name: 'All events', type: 'grid', color: { mode: 'field', field: 'status' }, state: { sorting: [{ id: 'date', desc: false }] } },
       ],
-      automations: [
-        {
-          id: 'confirmed',
-          name: 'Confirmed event gets its checklist',
-          enabled: true,
-          trigger: { type: 'recordMatches' },
-          condition: statusIs('Confirmed'),
-          actions: [
-            { type: 'createRecord', table: 'events-checklist', values: { item: 'Sign the venue contract', team: 'Venue', due: 'today+3' }, linkField: 'event' },
-            { type: 'createRecord', table: 'events-checklist', values: { item: 'Book catering', team: 'Catering', due: 'today+7' }, linkField: 'event' },
-            { type: 'createRecord', table: 'events-checklist', values: { item: 'Announce {Event}', team: 'Marketing', due: 'today+2' }, linkField: 'event' },
-            { type: 'notify', message: '{Event} is confirmed: its checklist is ready', severity: 'success' },
-          ],
-        },
-        {
-          id: 'full',
-          name: 'Sold out',
-          enabled: true,
-          trigger: { type: 'recordMatches' },
-          condition: { kind: 'fieldFilter', conjunction: 'and', conditions: [{ column: 'left', kind: 'number', op: 'lte', value: 0 }] },
-          actions: [
-            { type: 'highlight', fields: ['left', 'registered'], background: '#fee2e2', color: '#991b1b' },
-            { type: 'notify', message: '{Event} is full ({Registered} of {Capacity})', severity: 'warning' },
-          ],
-        },
-      ],
       props: { rowAdder: { label: 'Add event', defaults: () => ({ status: 'Idea', attendees: [], checklist: [] }) } },
     },
     {
@@ -156,15 +122,6 @@
         { id: 'guests', name: 'Guest list', type: 'grid', state: { grouping: ['event'] } },
         { id: 'tickets', name: 'Tickets by type', type: 'chart', chart: { kind: 'donut', x: 'ticket' } },
         { id: 'rsvp', name: 'RSVP', type: 'form', formFields: ['name', 'email', 'company', 'event', 'ticket'], formTitle: 'Save your seat', formDescription: 'Pick the event and the ticket. We send the details by email.' },
-      ],
-      automations: [
-        {
-          id: 'rsvp',
-          name: 'Welcome a guest',
-          enabled: true,
-          trigger: { type: 'formSubmitted', view: 'rsvp' },
-          actions: [{ type: 'notify', message: '{Name} is in for {Event}', severity: 'success' }],
-        },
       ],
       props: { rowAdder: { label: 'Add attendee', defaults: () => ({ id: `a${nextAttendee++}`, ticket: 'General', checkedIn: false }) } },
     },

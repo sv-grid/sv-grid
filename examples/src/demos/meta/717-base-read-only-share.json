@@ -9,7 +9,7 @@
   "faq": [
     {
       "question": "What does readOnly turn off?",
-      "answer": "Editing cells and records, dragging cards and calendar events, adding and deleting records, fields and tables, the field editor, import, the trash, undo and redo, automations and writing comments. Form views are not shared, and the selection bar loses Edit fields and Delete."
+      "answer": "Editing cells and records, dragging cards and calendar events, adding and deleting records, fields and tables, the field editor, import, the trash, undo and redo and writing comments. Form views are not shared, and the selection bar loses Edit fields and Delete."
     },
     {
       "question": "Do a viewer's sorts and filters get saved?",

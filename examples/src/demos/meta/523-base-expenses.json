@@ -1,5 +1,5 @@
 {
-  "description": "Expense approvals built with SvGrid Base for Svelte 5: Expenses and Budgets as linked tables with receipts, approval statuses and what is left of each budget. An approvals board, spend by category, receipts and a submit form, with automations that route big expenses and an Approve button.",
+  "description": "Expense approvals built with SvGrid Base for Svelte 5: Expenses and Budgets as linked tables with receipts, approval statuses and what is left of each budget. An approvals board, spend by category, receipts and a submit form, and an Approve button.",
   "keywords": [
     "svelte expense tracker",
     "expense approval app",

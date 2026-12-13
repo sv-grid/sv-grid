@@ -12,12 +12,7 @@
    * calendar, the directory grouped by department, and the "Add a new hire"
    * form.
    *
-   * Automations ("3 automations" in the view bar of People):
-   *  - a new hire, from "+ Add row" or the form, gets a checklist: three
-   *    items created in the Checklist table and linked back to them;
-   *  - someone starting within a week who is not active yet has their start
-   *    date colored;
-   *  - "Activate" in the Ready column marks them Active.
+   * Buttons: "Activate" in the Ready column marks a person Active.
    */
   import { SvToaster } from '@svgrid/grid'
   import { SvBase, enableBase, type Attachment, type BaseTable } from '@svgrid/enterprise/base'
@@ -92,7 +87,7 @@
         { field: 'name', header: 'Name', width: 190, fieldType: 'text' },
         { field: 'photo', header: 'Photo', width: 90, fieldType: 'attachment', fieldProps: { accept: 'image/*', maxFiles: 1 } },
         { field: 'status', header: 'Status', width: 140, fieldType: 'singleSelect', fieldProps: { options: STATUS } },
-        { field: 'ready', header: 'Ready', width: 104, fieldType: 'button', fieldProps: { label: 'Activate', color: '#20c933' } },
+        { field: 'ready', header: 'Ready', width: 104, fieldType: 'button', fieldProps: { label: 'Activate', color: '#20c933', action: 'update', values: { status: 'Active' } } },
         { field: 'role', header: 'Role', width: 180, fieldType: 'text' },
         { field: 'department', header: 'Department', width: 150, fieldType: 'link', fieldProps: { table: 'onb-departments', multiple: false, inverse: 'people' } },
         { field: 'start', header: 'Start date', width: 160, fieldType: 'date', fieldProps: { dateFormat: 'friendly' } },
@@ -107,43 +102,6 @@
         { id: 'starts', name: 'Start dates', type: 'calendar', dateField: 'start', color: { mode: 'field', field: 'status' } },
         { id: 'by-team', name: 'By department', type: 'grid', state: { grouping: ['department'] } },
         { id: 'hire', name: 'Add a new hire', type: 'form', formFields: ['name', 'role', 'department', 'start', 'manager', 'email', 'photo'], formTitle: 'Add a new hire', formDescription: 'Their checklist is made for IT, HR and their manager as soon as you submit.' },
-      ],
-      automations: [
-        {
-          id: 'checklist',
-          name: 'New hire gets a checklist',
-          enabled: true,
-          trigger: { type: 'recordCreated' },
-          actions: [
-            { type: 'updateRecord', values: { status: 'Offer signed' } },
-            { type: 'createRecord', table: 'onb-checklist', values: { item: 'Laptop and accounts for {Name}', owner: 'IT', due: 'today+5' }, linkField: 'person' },
-            { type: 'createRecord', table: 'onb-checklist', values: { item: 'Contract and payroll for {Name}', owner: 'HR', due: 'today+3' }, linkField: 'person' },
-            { type: 'createRecord', table: 'onb-checklist', values: { item: 'First-week plan for {Name}', owner: 'Manager', due: 'today+7' }, linkField: 'person' },
-            { type: 'notify', message: 'Checklist ready for {Name}', severity: 'success' },
-          ],
-        },
-        {
-          id: 'soon',
-          name: 'Starting this week',
-          enabled: true,
-          trigger: { type: 'recordMatches' },
-          condition: {
-            kind: 'fieldFilter',
-            conjunction: 'and',
-            conditions: [
-              { column: 'start', kind: 'date', op: 'isWithin', value: { span: 'nextWeek' } },
-              { column: 'status', kind: 'select', op: 'isNot', value: 'Active' },
-            ],
-          },
-          actions: [{ type: 'highlight', fields: ['start'], background: '#fef3c7', color: '#92400e' }],
-        },
-        {
-          id: 'activate',
-          name: 'Activate',
-          enabled: true,
-          trigger: { type: 'button', field: 'ready' },
-          actions: [{ type: 'updateRecord', values: { status: 'Active' } }, { type: 'notify', message: 'Welcome aboard, {Name}', severity: 'success' }],
-        },
       ],
       props: { rowAdder: { label: 'Add person', defaults: () => ({ id: `h${nextId++}`, photo: [], checklist: [] }) } },
     },

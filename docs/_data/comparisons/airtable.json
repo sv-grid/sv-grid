@@ -19,19 +19,18 @@
   "published": "2026-10-14",
   "verified": "2026-10-14",
   "seoTitle": "Airtable Alternative for Svelte Apps - SvGrid Base vs Airtable",
-  "seoDescription": "Host an Airtable-style table database inside your own Svelte app: SvGrid Base vs Airtable on embedding, your own database, views, automations and pricing.",
+  "seoDescription": "Host an Airtable-style table database inside your own Svelte app: SvGrid Base vs Airtable on embedding, your own database, views and pricing.",
   "tagline": "Airtable is a hosted table-database app: bases of linked tables with views, interfaces, automations and AI, sold per seat as a cloud service.",
   "oneLineVerdict": "Airtable is the pick when a team wants the finished service and is happy to work in it. SvGrid Base is the pick when the same experience has to live inside your own Svelte app, on your servers and your database, with no per-seat bill and no Airtable branding.",
-  "alternativeIntro": "Most searches for an Airtable alternative come from developers who like what Airtable does but cannot use it where they need it: inside their own product, for their own customers, on data that has to stay in their database. Airtable is cloud-only and its embed is a read-only iframe. SvGrid Base gives you the parts people know from it (typed fields, linked records, grid, Kanban, calendar, gallery and form views, automations, an expanded record with comments) as one Svelte component, <SvBase>, that you host in your app and point at Postgres, MySQL, SQLite, Supabase or your REST API.",
+  "alternativeIntro": "Most searches for an Airtable alternative come from developers who like what Airtable does but cannot use it where they need it: inside their own product, for their own customers, on data that has to stay in their database. Airtable is cloud-only and its embed is a read-only iframe. SvGrid Base gives you the parts people know from it (typed fields, linked records, grid, Kanban, calendar, gallery and form views, an expanded record with comments) as one Svelte component, <SvBase>, that you host in your app and point at Postgres, MySQL, SQLite, Supabase or your REST API.",
   "intro": [
     "Airtable organizes data into bases of linked tables with typed fields, and shows them through grid, form, calendar, gallery, Kanban, list, timeline and Gantt views. On top of a base it offers Interface Designer for app-like pages, automations with record, schedule, form and webhook triggers, Omni and other AI features, comments, revision history and native mobile apps. It is a cloud service only: Airtable says it does not plan to offer a self-hosted version.",
-    "SvGrid Base is that kind of table database shipped as a Svelte 5 component in @svgrid/enterprise. You add <SvBase> to a page, give it tables or let it read your database, and your users work with typed fields, saved views, filters, groups, row colors, linked records, automations and records with comments, inside your app and under your login. The records stay in the database you already run."
+    "SvGrid Base is that kind of table database shipped as a Svelte 5 component in @svgrid/enterprise. You add <SvBase> to a page, give it tables or let it read your database, and your users work with typed fields, saved views, filters, groups, row colors, linked records and records with comments, inside your app and under your login. The records stay in the database you already run."
   ],
   "similarities": [
     "Bases of several tables, linked to each other, with lookup, rollup and count fields.",
     "Typed fields: single and multiple select, user, date, attachment, rating, barcode, button, formula, autonumber, created and last-modified.",
     "Grid, form, calendar, gallery and Kanban views, each with its own filters, sorts, groups and hidden fields.",
-    "Automations triggered by a new record, a change, a matching condition, a form, a button or a schedule.",
     "An expanded record with every field and its comments.",
     "Row colors driven by a field or by conditions."
   ],
@@ -39,13 +38,12 @@
     "Runs where you need it: inside your own Svelte app, on your servers, with your login; Airtable is cloud-only and its embed is a read-only iframe.",
     "Your data stays in your database: Postgres, MySQL, SQLite, Supabase or your API, read and written through your own endpoint, with no data residency question.",
     "No Airtable branding to remove: the base takes your app's look from --sg-* tokens.",
-    "Automations run in the browser or on your server with no monthly run quota, and their secrets never leave your server.",
     "No record cap set by a plan: the database decides, and the page loads up to a limit you choose.",
     "Priced per developer, not per seat: the people who use the app do not each need a licence."
   ],
   "competitorAdvantages": [
     "A finished service: sign up and work, with nothing to host and no developer needed.",
-    "Interface Designer, Omni AI and AI credits on every plan, and a large set of automation integrations (Slack, Google Workspace, Microsoft Teams, Salesforce, Jira and more).",
+    "Built-in automations, Interface Designer, Omni AI and AI credits on every plan, and a large set of automation integrations (Slack, Google Workspace, Microsoft Teams, Salesforce, Jira and more).",
     "Native iOS and Android apps, and a list and inbox view.",
     "Field and table editing permissions, sharing, and record revision history kept for up to three years on Enterprise Scale.",
     "Import from CSV, Excel, Google Sheets and Smartsheet, and a public REST API with webhooks.",
@@ -59,8 +57,7 @@
     { "feature": "Grid, form, gallery, Kanban and calendar views", "svgrid": { "status": "yes" }, "competitor": { "status": "yes", "note": "every plan", "source": "at-views" } },
     { "feature": "Linked records, lookup, rollup, count and formula fields", "svgrid": { "status": "yes" }, "competitor": { "status": "yes", "source": "at-fields" } },
     { "feature": "Barcode, button and autonumber fields", "svgrid": { "status": "yes" }, "competitor": { "status": "yes", "source": "at-fields" } },
-    { "feature": "Automations", "svgrid": { "status": "yes", "note": "in the browser or on your server, no run quota" }, "competitor": { "status": "partial", "note": "runs metered per month by plan", "source": "at-automations" } },
-    { "feature": "Call your own webhook from an automation", "svgrid": { "status": "yes", "note": "POST the record to any URL, secrets read on the server" }, "competitor": { "status": "partial", "note": "through a run-a-script action, not on Free", "source": "at-automations" } },
+    { "feature": "Automations", "svgrid": { "status": "no", "note": "none built in; your app brings its own and SvBase tells it when records change" }, "competitor": { "status": "partial", "note": "runs metered per month by plan", "source": "at-automations" } },
     { "feature": "Record comments", "svgrid": { "status": "yes", "note": "stored wherever your app stores them" }, "competitor": { "status": "yes", "note": "every plan", "source": "at-comments" } },
     { "feature": "Record revision history", "svgrid": { "status": "partial", "note": "this session's changes in the record; a server audit hook logs every write" }, "competitor": { "status": "yes", "note": "kept from two weeks to three years by plan", "source": "at-history" } },
     { "feature": "Field and table editing permissions", "svgrid": { "status": "partial", "note": "your server's authorize hook or the database's row level security; no permissions screen" }, "competitor": { "status": "paid", "note": "Team plan and up", "source": "at-permissions" } },
@@ -75,8 +72,7 @@
   "whenToChooseSvGrid": [
     "The table database has to live inside your own Svelte or SvelteKit app, for your users or your customers, under your login and your look.",
     "The data must stay in your database or on your servers.",
-    "You do not want a per-seat bill that grows with every person who uses the app.",
-    "You need automations whose secrets and side effects stay on your server."
+    "You do not want a per-seat bill that grows with every person who uses the app."
   ],
   "whenToChooseCompetitor": [
     "You want a finished service a team can use today, with no developer and nothing to host.",
@@ -86,7 +82,7 @@
   ],
   "migration": {
     "slug": "migrating-from-airtable",
-    "effort": "half a day for a typical base, plus rebuilding automations",
+    "effort": "half a day for a typical base, plus rebuilding automations in your app",
     "youLose": [
       "The hosted service: someone has to add <SvBase> to a Svelte app and run the database it reads.",
       "Interfaces, Omni and the AI credits; the screens around the base are your own Svelte pages.",
@@ -111,7 +107,6 @@
     "help/base/start",
     "help/base/templates",
     "help/base/quick-start",
-    "help/base/automations",
     "help/fields"
   ],
   "related": [
@@ -130,11 +125,11 @@
     },
     {
       "question": "Which Airtable features does SvGrid Base have?",
-      "answer": "Several linked tables per base; single and multiple select, user, date, attachment, rating, barcode, button, formula, autonumber, lookup, rollup and count fields; grid, Kanban, calendar, gallery, chart and form views with their own filters, sorts and groups; row colors; automations with record, form, button and schedule triggers and update, create, email and webhook actions; and an expanded record with comments."
+      "answer": "Several linked tables per base; single and multiple select, user, date, attachment, rating, barcode, button, formula, autonumber, lookup, rollup and count fields; grid, Kanban, calendar, gallery, chart and form views with their own filters, sorts and groups; row colors; callbacks (onRecordsCreated, onRecordsUpdated, onFormSubmitted) for your app's own automations; and an expanded record with comments."
     },
     {
       "question": "How do I move a base from Airtable to SvGrid Base?",
-      "answer": "Download each view as CSV, load the files into your own database tables, add foreign keys for the links, and point createBaseEndpoint at the database: the base opens with a tab per table, typed fields and links. Views and automations are rebuilt in a few lines of configuration. The migration guide has the steps."
+      "answer": "Download each view as CSV, load the files into your own database tables, add foreign keys for the links, and point createBaseEndpoint at the database: the base opens with a tab per table, typed fields and links. Views are rebuilt in a few lines of configuration, and automations in your app's own code. The migration guide has the steps."
     },
     {
       "question": "How is SvGrid Base priced compared with Airtable?",

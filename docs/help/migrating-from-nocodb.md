@@ -30,7 +30,7 @@ inside your own app, on your own database, and writes every change back.
 | A base | A `<SvBase tables>` with one tab per table |
 | A table | A table in your database, opened as a `BaseTable` |
 | A view | A `FieldView`: `grid`, `kanban`, `calendar`, `gallery`, `chart` or `form` |
-| A workflow or webhook | An automation in the view bar, or `createAutomationServer` on your server |
+| A workflow or webhook | Your app's own code, called from `onRecordsCreated`, `onRecordsUpdated` or `onFormSubmitted` |
 | Roles | Your app's login, and `authorize` on the endpoint |
 | Record comments | `setRecordComments`, stored where your app stores them |
 
@@ -101,7 +101,7 @@ you name.
 <SvToaster />
 ```
 
-## 3. Views, automations and access
+## 3. Views and access
 
 Recreate the views you used:
 
@@ -115,11 +115,9 @@ const views: FieldView[] = [
 ]
 ```
 
-Workflows become automations: a record created or changed, a condition, a
-form, a button or a schedule sets them off, and they update or create
-records, call webhooks and send email. Integration nodes (Slack, Gmail and
-so on) become webhook calls or actions you register with
-`registerAutomationAction`. See [Automations](./base/automations.md).
+SvGrid has no automation builder. `<SvBase>` calls `onRecordsCreated`,
+`onRecordsUpdated` and `onFormSubmitted`, and your app does the rest.
+Integration nodes (Slack, Gmail and so on) become calls in your own code.
 
 NocoDB's roles move into the endpoint's `authorize`, or into row level
 security on Supabase.

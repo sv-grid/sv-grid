@@ -433,7 +433,7 @@ export const COMPARE_GROUPS = Object.freeze([
   { id: 'headless', title: 'Headless engines', blurb: 'Bring-your-own-markup libraries with a Svelte adapter. SvGrid has the same kind of core underneath its component.' },
   { id: 'commercial', title: 'Commercial grids from other ecosystems', blurb: 'Vendor grids built for React, Angular, Vue or plain JavaScript and used in Svelte through a wrapper.' },
   { id: 'oss', title: 'Open-source grids from other ecosystems', blurb: 'Free grids built for another framework or for plain JavaScript.' },
-  { id: 'table-database', title: 'Table-database apps', blurb: 'Hosted and self-hosted apps for tables of records with views, forms and automations. SvGrid Base is the same kind of tool as a component: it runs inside your own app, on your database.' },
+  { id: 'table-database', title: 'Table-database apps', blurb: 'Hosted and self-hosted apps for tables of records with views and forms. SvGrid Base is the same kind of tool as a component: it runs inside your own app, on your database.' },
 ])
 
 /**

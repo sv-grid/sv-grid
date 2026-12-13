@@ -7,7 +7,7 @@ as a Svelte 5 component. The records move into your own database, `<SvBase>`
 renders the views inside your app, and every edit goes back to your tables.
 
 > Estimated effort: **half a day** for a typical base, plus the time to
-> rebuild its automations.
+> rebuild its automations in your app.
 
 <!-- facts:start airtable -->
 > **Facts, checked 9 Nov 2026.** `@svgrid/grid` 3.0.32, MIT, last published 3 Nov 2026, 44,600 npm downloads in the 30 days to 8 Nov 2026. Airtable pricing, as its site states it: Airtable Free has no cost. airtable.com/pricing lists Team at $20 per seat per month billed annually ($24 monthly) and Business at $45 per seat per month billed annually ($54 monthly); Enterprise Scale pricing is custom. Read-only collaborators are not charged on Team or Business (https://airtable.com/pricing, read 14 Oct 2026). SvGrid: SvGrid Base ships in Enterprise Suite of @svgrid/enterprise, $999 per developer per year, unlimited apps and end users; the grid it runs on is MIT. Side by side, with sources: [SvGrid vs Airtable](https://svgrid.com/compare/airtable/).
@@ -21,7 +21,7 @@ renders the views inside your app, and every edit goes back to your tables.
 | A table | A table in your database, opened as a `BaseTable` |
 | A linked record field | A foreign key (link to one) or a junction table (link to many) |
 | A view | A `FieldView`: `grid`, `kanban`, `calendar`, `gallery`, `chart` or `form` |
-| An automation | An automation in the view bar, or `createAutomationServer` on your server |
+| An automation | Your app's own code. SvBase has none; it calls `onRecordsCreated`, `onRecordsUpdated` and `onFormSubmitted` for you to hook into |
 | Collaborators and permissions | Your app's login, and `authorize` on the endpoint |
 | Comments | `setRecordComments`, stored where your app stores them |
 | An interface | Your own Svelte page around the base |
@@ -407,19 +407,17 @@ What you change in the app (field types, views, colors) comes back through
 `onTablesChange`; store it and start from it next time. The records stay in
 your database either way.
 
-## 5. Rebuild the automations
+## 5. Rebuild the automations in your app
 
-Open **Automations** in the view bar. The triggers you know are there: a
-record is created, a record changes, a record matches a condition, a form
-is sent, a button is pressed, a scheduled time. The actions update the
-record, create a record in any table, show a notice, color the record,
-call a webhook or send an email. An Airtable script that calls an API
-becomes a webhook action, or an action you register in code with
-`registerAutomationAction`.
+SvGrid has no automation builder. Your app brings its own, and SvBase tells
+it what happened: `onRecordsCreated({ table, records })`,
+`onRecordsUpdated({ table, changes })` and `onFormSubmitted({ table, record,
+view })`. An Airtable script that calls an API becomes a function in your
+code that one of these calls, or a job on your server.
 
-Automations that must run whoever made the change, or that hold secrets,
-run on your server with `createAutomationServer`; see
-[Automations on the server](./base/automations.md#on-the-server).
+A button field still works: it does its own action, then calls
+`buttonHandler(tableId, columnId)` for whatever else your app should do.
+Conditional row colors come from `rowFormats(tableId)`.
 
 ## 6. Users, permissions and comments
 

@@ -16,7 +16,7 @@ responsibility ends and yours begins.
 >
 > `@svgrid/enterprise` is commercial and ships minified. SvGrid Base in it
 > runs on your server as well as in the page: it reads and writes your
-> database, and its automations can call webhooks. We still operate nothing
+> database. We still operate nothing
 > in your data path, but those parts of your app are in your scope. See
 > [SvGrid Base](#svgrid-base).
 
@@ -51,7 +51,7 @@ your app that it takes part in:
 | **CC6.1 Logical access** | `createBaseEndpoint` will not start without `authorize` or `public`, and `scope` keeps a tenant to its rows, its links and its junction tables. See [server handlers](../help/security.md#server-handlers). | Who your `authorize` lets in, and listing your tenant tables |
 | **CC6.6 Encryption in transit** | A webhook URL can be `https:`, and the server runner refuses internal addresses | TLS on your route, your database connection and every webhook URL |
 | **CC7.2 Monitoring** | The `audit` hook, and handler logs without the values a driver quoted | Keeping them. Reads are not audited |
-| **CC9.2 Vendor management** | Nothing is sent to us | Each system an automation or an AI field reaches is a vendor of yours |
+| **CC9.2 Vendor management** | Nothing is sent to us | Each system an AI field reaches is a vendor of yours |
 
 ## Inputs we provide to your auditor
 

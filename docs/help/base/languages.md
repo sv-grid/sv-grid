@@ -51,7 +51,7 @@ and dashboard views, with `viewbar.calendar.*` for a calendar's own buttons;
 `grid` for what the grid draws itself: its column menu, filter panel, find bar
 and the names a screen reader reads; `record` for the record view, forms, comments and the
 cell editors; `fields` for the field editor, the field types and the field
-menu; `extras` for automations; `palette` for color and icon names.
+menu; `palette` for color and icon names.
 
 ## Placeholders and counts
 
