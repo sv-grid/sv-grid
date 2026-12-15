@@ -332,7 +332,9 @@ too: give the key column a text type.
 When the database makes the key (a `serial` column, a `uuid` with a default),
 set `serverIds: true`. The record is inserted without the page's id, and the
 writer keeps the page id for the grid and translates to the database id for
-every later write and every link that points at the record.
+every later write and every link that points at the record. Your history and
+comment stores (`setRecordHistory`, `setRecordComments`) get the database id
+too, once the insert has answered.
 
 ## What a write answers
 

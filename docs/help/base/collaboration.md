@@ -1158,9 +1158,10 @@ card's right-click menu has Expand record and Comment, and with `editable`
   keeps its own comments and activity, even when two bases on one page use
   the same table ids. Your comment store gets the table id and nothing about
   the base: if two bases share one store and their table ids, key the store
-  by something of your own as well. With `serverIds: true` a new record
-  keeps the page's id until the table loads again; re-key its comments when
-  the insert returns.
+  by something of your own as well. With `serverIds: true` your history,
+  comment, presence and saved-reply stores get a new record by the id the
+  database gave it, once the insert answers; until then the record view asks
+  them nothing for it, and its Comment button waits.
 - **`'@me'` is whoever runs the filter.** Before `setCurrentUser` it
   matches no one; the grid filters again once a user is set. On a server,
   where nobody is signed in, it matches no one.
