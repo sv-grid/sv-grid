@@ -94912,6 +94912,14 @@ email, tell the team or call your own service:
 />
 ```
 
+On a table with a `source`, a form view in a base waits for the database
+before it thanks: the button stays busy until the record's insert has
+answered, and `onFormSubmitted` is called only then. A record sent while the
+table is still being read is kept and written once the read has come (a
+read that fails writes it by the source at once), so nothing sent while a
+slow page opens is lost. When the insert is refused, the form says it could
+not save, keeps what was typed and sends it again on the next Submit.
+
 A form on its own needs one `<SvToaster />` from `@svgrid/grid` for a notice;
 inside a base it shows without one. The callback needs `<SvBase tables>`: with
 `data` and `columns` a form still adds records, but `onFormSubmitted` is not
