@@ -96918,6 +96918,8 @@ it, for a panel of your own. `setRecordHistory(null)` goes back to memory.
 altogether: the comments alone, with no Changes tab, also for edits made in
 the open record. For someone the changes are not for, a client portal's
 client say; `setRecordChangesShown(true)` brings them back.
+`setRecordRestore(false)` keeps the changes but takes **Restore** away from
+under them: someone who may read them, but not undo the team's changes.
 
 ## The record menu
 
