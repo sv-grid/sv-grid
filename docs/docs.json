@@ -1,7 +1,7 @@
 {
   "name": "sv-grid documentation",
   "site": "https://svgrid.com",
-  "generatedAt": "2026-12-16T08:42:23.958Z",
+  "generatedAt": "2026-12-17T09:45:59.562Z",
   "counts": {
     "pages": 482,
     "enterprise": 111,
@@ -2173,8 +2173,8 @@
       "pillar": "base",
       "tier": "enterprise",
       "group": "Build it out",
-      "words": 8863,
-      "lastUpdated": "2026-12-15",
+      "words": 8904,
+      "lastUpdated": "2026-12-17",
       "demoIds": [
         "514-base-hiring-tracker",
         "712-base-mentions",
