@@ -1120,6 +1120,11 @@ file list is left out, since a history keeps their names, not their ids.
 `historyOf(ctrl, rowId)` gives a record's history as the record view shows
 it, for a panel of your own. `setRecordHistory(null)` goes back to memory.
 
+`setRecordChangesShown(false)` keeps a record's changes out of its Activity
+altogether: the comments alone, with no Changes tab, also for edits made in
+the open record. For someone the changes are not for, a client portal's
+client say; `setRecordChangesShown(true)` brings them back.
+
 ## The record menu
 
 Right-click a record in a base's grid:
