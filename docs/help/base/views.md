@@ -984,7 +984,7 @@ grid has called `onApiReady`; the box does this for you.
 |---|---|---|
 | `'grid'` | `state`, `rowHeight`, `color` | Hide fields, Filter, Group, Sort, Color, Row height |
 | `'kanban'` | `stackBy`: a single select, or a user field with one person | Hide fields, Filter, Sort |
-| `'calendar'` | `dateField`, `endField` (optional), `color`, `laneField` (optional), `backlog` (optional), `dayStart` and `dayEnd` (optional) | Hide fields, Filter, Sort, Color, Customize calendar |
+| `'calendar'` | `dateField`, `endField` (optional), `color`, `laneField` (optional), `backlog` (optional), `dayStart` and `dayEnd` (optional), `marks` (optional, the app's) | Hide fields, Filter, Sort, Color, Customize calendar |
 | `'timeline'` | `dateField`, `endField`, `laneField` (a single select, person or link field), `zoom` (`day`, `week`, `month`, `year`), `dayStart` and `dayEnd` (optional), `color` | Hide fields, Filter, Sort, Color, Customize timeline |
 | `'gantt'` | `dateField`, `endField`, `progressField`, `dependencyField`, `zoom`, `color` | Hide fields, Filter, Sort, Color, Customize Gantt |
 | `'tree'` | `parentField`: a link field to the same table | Hide fields, Filter, Sort, Color, Row height |
@@ -1407,6 +1407,45 @@ When the app changes records through a request of its own (a button, a
 panel like the one `open` shows) and hands the page the new record through
 the table's `realtime`, it marks the change `mine: true`. The page puts it in
 like any change and never shows it as changed by someone else.
+
+## Marks on the days of a calendar
+
+Some days matter without being records: the next period and the fertile days
+in a cycle tracker, the day a machine is due for its service, a pet's next
+vaccination. The app works them out. `setCalendarMarks` hands a calendar view
+those marks for the days on screen. The view tints each day in the mark's
+color, draws its icon, and shows its word where a run of days starts. Expected
+days are striped. A legend above the calendar says what each color means, and
+a click on a kind hides it.
+
+```ts
+import { setCalendarMarks, refreshCalendarMarks } from '@svgrid/enterprise/base'
+
+setCalendarMarks({
+  // The marks of the days in [from, to]. view.marks is the view's own setting, kept with it.
+  marks: (tableId, view, from, to) => api.marks(tableId, view.id, from, to),
+  // [{ day: '2027-01-08', label: 'Period', color: '#e64980', icon: 'M12 2C9 7...', expected: true },
+  //  { day: '2026-12-19', note: 'Day 12 of your cycle' }]
+})
+```
+
+- Only a view with `marks` is asked, unless the provider's `has(tableId, view)`
+  says otherwise. SvGrid keeps `marks` with the view and never reads it: it is
+  the app's setting, such as which field a forecast starts from.
+- A view asks for the dates on screen. It asks again when those dates change,
+  a moment after the table's records change, and on `refreshCalendarMarks()`.
+  It keeps only the latest answer, and a failed answer draws nothing.
+- Month tints the day and shows the icon and the word at the bottom of the
+  cell. The first mark with a word and a color tints it. The phone's month
+  tints the day button. Week and Day show the word on the day's heading. The
+  agenda lists a marked day even with no events on it.
+- `note` is a sentence about one day ("Day 12 of your cycle"). It shows in
+  the cell and is not in the legend.
+- `icon` is an SVG path in a 24 by 24 box. Anything else is not drawn.
+- A screen reader says the marks after the day, and "expected" after an
+  expected one.
+
+`setCalendarMarks(null)` takes them away.
 
 ## Pitfalls
 
