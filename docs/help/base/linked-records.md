@@ -287,10 +287,24 @@ stores the link (a table read from a server). A team's record then lists the
 team's tasks to change and add to, while every task stays one record of the
 Training Tasks table.
 
-In code it is the field's `inRecord: 'table'` and `inRecordView`, a view id:
+"Add buttons" in the same settings replaces that one button with up to three
+of your own, each with a name and the values a record made with it starts
+with, written as the field shows them (an option's name, `today+7`). A
+documents table linked to clients can have "Request a document" (Status
+Requested) and "Provide a document" (Status Provided). Tick "Open the new
+record" on a button to open the record it makes at once, to attach a file.
+
+"Link existing" opens the link picker, to link records the table already has,
+such as learning materials shared by many teams. The × at the end of a row
+takes that record out of the list: the link goes, and the record stays in its
+own table. Neither shows where this record cannot be changed.
+
+In code it is the field's `inRecord: 'table'`, `inRecordView`, a view id, and
+`inRecordAdds`, the buttons:
 
 ```ts
-{ id: 'tasks', field: 'tasks', header: 'Training Tasks', fieldType: 'link', fieldProps: { table: 'tasks', inverse: 'team', inRecord: 'table', inRecordView: 'by-due' } }
+{ id: 'tasks', field: 'tasks', header: 'Training Tasks', fieldType: 'link', fieldProps: { table: 'tasks', inverse: 'team', inRecord: 'table', inRecordView: 'by-due',
+  inRecordAdds: [{ label: 'New task', values: { due: 'today+7' } }, { label: 'Homework', values: { kind: 'Homework' }, open: true }] } }
 ```
 
 The linked table changes a record in place only with `write(rowId, field,
