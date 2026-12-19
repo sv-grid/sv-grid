@@ -3,6 +3,7 @@ import { matchesRecurrence, expandRecurrence, describeRecurrence, type Recurrenc
 
 // Fixed reference dates (local time). 2026-07-01 is a Wednesday.
 const D = (s: string) => new Date(`${s}T00:00:00`)
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 describe('matchesRecurrence - weekly', () => {
   const weekdays: RecurrenceRule = { freq: 'weekly', weekdays: [1, 2, 3, 4, 5] } // Mon..Fri
@@ -48,6 +49,20 @@ describe('matchesRecurrence - monthly / yearly / daily', () => {
     expect(matchesRecurrence(D('2026-12-25'), r)).toBe(true)
     expect(matchesRecurrence(D('2027-12-25'), r)).toBe(true)
     expect(matchesRecurrence(D('2026-12-24'), r)).toBe(false)
+  })
+
+  it('yearly with only an anchor lands once a year, on the anchor date', () => {
+    const r: RecurrenceRule = { freq: 'yearly', from: D('2026-03-15') }
+    expect(expandRecurrence(r, D('2026-01-01'), D('2028-12-31')).map(iso)).toEqual([
+      '2026-03-15',
+      '2027-03-15',
+      '2028-03-15',
+    ])
+    // A day or a positional weekday without a month also keeps the anchor's month.
+    const day = { freq: 'yearly', day: 20, from: D('2026-03-15') } as RecurrenceRule
+    expect(expandRecurrence(day, D('2026-01-01'), D('2027-12-31')).map(iso)).toEqual(['2026-03-20', '2027-03-20'])
+    const nth = { freq: 'yearly', weekdays: [1], weekOfMonth: 2, from: D('2026-03-01') } as RecurrenceRule
+    expect(expandRecurrence(nth, D('2026-01-01'), D('2026-12-31')).map(iso)).toEqual(['2026-03-09'])
   })
 
   it('daily every N days from an anchor', () => {
