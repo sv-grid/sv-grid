@@ -31,9 +31,10 @@
  *   node tools/generate-blog-post.mjs --force         # write a new post even when the publish
  *                                                     # queue already runs past the cap below
  *
- * Cadence (2026-10-06): one post a week, held to a deeper bar than the old
- * twice-weekly drip (DEPTH_CONTRACT below). A new post is dated 7 days after the
- * last scheduled one, and nothing is written while the queue already runs more
+ * Cadence (2026-12-20): two posts a week, Monday and Thursday, held to the deep
+ * bar set on 2026-10-06 (DEPTH_CONTRACT below). A new post is dated on the next
+ * publish weekday after the last scheduled one, and nothing is written while
+ * the queue already runs more
  * than QUEUE_CAP_DAYS ahead, so a post goes live within about eight weeks of
  * being written instead of a year later. Posts parked in
  * website/src/content/blog-drafts/ are never published but still count as
@@ -83,11 +84,12 @@ const DEMOS_DIR = join(ROOT, 'examples', 'src', 'demos')
 
 const DRY_RUN = process.argv.includes('--dry-run')
 const FORCE = process.argv.includes('--force')
-// One post a week. The publish drip used to run at two a week with a queue a
-// year deep, so a post was stale before it went live.
-const CADENCE_DAYS = 7
+// Two posts a week, dated Monday and Thursday (UTC weekday numbers). The cap
+// keeps the queue short: the old drip ran a year deep, so a post was stale
+// before it went live.
+const PUBLISH_WEEKDAYS = [1, 4]
 const QUEUE_CAP_DAYS = 56
-// A weekly post carries the long-form bar, so it gets the stronger model.
+// Every post carries the long-form bar, so it gets the stronger model.
 const MODEL = process.env.BLOG_MODEL || 'claude-opus-5-5'
 const API_KEY = process.env.ANTHROPIC_API_KEY
 // Required when ANTHROPIC_API_KEY is an identity-linked key; ignored otherwise.
@@ -114,6 +116,14 @@ function addDays(iso, n) {
   const d = new Date(iso + 'T00:00:00Z')
   d.setUTCDate(d.getUTCDate() + n)
   return d.toISOString().slice(0, 10)
+}
+/** The first publish weekday strictly after `iso`. */
+function nextPublishDate(iso) {
+  for (let n = 1; n <= 7; n++) {
+    const next = addDays(iso, n)
+    if (PUBLISH_WEEKDAYS.includes(new Date(next + 'T00:00:00Z').getUTCDay())) return next
+  }
+  throw new Error('PUBLISH_WEEKDAYS is empty')
 }
 
 /** Pick a plausible "updated" date for a regenerated post. Spreads the
@@ -919,7 +929,7 @@ async function generateNew({ topic = null } = {}) {
   const titles = written.map((p) => p.meta.title).filter(Boolean)
   const slugs = new Set(written.map((p) => p.slug))
   const maxDate = posts.reduce((m, p) => (p.meta.date && p.meta.date > m ? p.meta.date : m), todayISO())
-  // One post a week, on the weekday the queue already uses. The queue is capped
+  // Next Monday or Thursday after the last queued post. The queue is capped
   // so a post written today goes live within ~8 weeks; a full queue is a quiet
   // no-op (the scheduled run stays green and commits nothing).
   const horizon = addDays(todayISO(), QUEUE_CAP_DAYS)
@@ -927,7 +937,7 @@ async function generateNew({ topic = null } = {}) {
     process.stdout.write(`Publish queue already runs to ${maxDate}, past the ${QUEUE_CAP_DAYS}-day cap (${horizon}); nothing generated. Pass --force to write anyway.\n`)
     return
   }
-  const date = addDays(maxDate, CADENCE_DAYS)
+  const date = nextPublishDate(maxDate)
   if (topic && slugs.has(topic.slug)) throw new Error(`Topic "${topic.slug}" already has a post; it is consumed.`)
 
   const grounding = buildGrounding(topic ? { tags: topic.tags, title: topic.workingTitle, demos: topic.demos ?? [] } : {})
