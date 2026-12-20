@@ -1434,7 +1434,12 @@ setCalendarMarks({
   the app's setting, such as which field a forecast starts from.
 - A view asks for the dates on screen. It asks again when those dates change,
   a moment after the table's records change, and on `refreshCalendarMarks()`.
-  It keeps only the latest answer, and a failed answer draws nothing.
+  The table's records coming in just after the first asking (none, then the
+  table's) is not a change: the app worked the marks from them already.
+- Each answer shows as soon as it comes, and the marks on screen stay while a
+  later asking is on its way. An older answer that comes after a newer one is
+  dropped, and so is one for dates no longer on screen. A failed answer draws
+  nothing.
 - Month draws a ribbon along each run of days with the same word and names,
   with the icon and the word once, and tints the days faintly. A shorter mark
   inside a longer run is a badge on its ribbon. The phone's month
