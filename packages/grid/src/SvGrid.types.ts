@@ -837,9 +837,20 @@ export type BoardConfig<TFeatures extends TableFeatures = TableFeatures, TData e
    * Blocking from the card: the card menu's `askBlock` opens a line on the card
    * asking what it waits for; this gets the answer (may be empty).
    */
-  onBlock?: (row: TData, reason: string) => void;
+  onBlock?: (row: TData, reason: string, who?: string) => void;
   /** A "Blocked" chip with the facet chips: it shows only the blocked cards. */
   flagFacet?: boolean;
+  /**
+   * "Block..." also asks who or what it waits on: a list to pick from
+   * (`choices`) or a line to type. Its answer is the third argument of `onBlock`.
+   */
+  blockWho?: { label: string; choices?: ReadonlyArray<{ value: string; label: string }> };
+  /**
+   * The lane a card is in, worked out by the app, in place of its `groupBy`
+   * value: a column split in two ("Doing" and "Doing: ready"), say. The ids it
+   * gives are the `lanes`' ids.
+   */
+  laneOf?: (row: TData) => string;
   /**
    * Whether cards move between lanes and within them (drag, keyboard). `false`
    * locks every card in place, for a reader who may not change the lane field.

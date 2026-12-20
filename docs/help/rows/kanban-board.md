@@ -576,6 +576,8 @@ of a card's fields (see demo 349).
 | `flagReasonOf` | `(row) => string \| null` | What a blocked card waits for, shown in red under its title. |
 | `onBlock` | `(row, reason) => void` | The card menu's `askBlock()` asks on the card what it waits for, then calls this. |
 | `flagFacet` | `boolean` | A "Blocked" chip with the facet chips: only the blocked cards. |
+| `blockWho` | `{ label, choices? }` | "Block..." also asks who or what the card waits on; the answer is `onBlock`'s third argument. |
+| `laneOf` | `(row) => string` | The lane a card is in, worked out by the app (a column split in two by a checkbox), in place of its `groupBy` value. |
 | `ageDotsField` / `ageDots` | `string` / `number[]` | When a card came into its column: one, two or three dots after `ageDots` days (default 3, 7, 14). |
 | `ageField` | `string` | A date -> a relative age badge (`3d`). |
 | `childrenField` | `string` | Child rows -> an expandable count of nested mini-cards. |
