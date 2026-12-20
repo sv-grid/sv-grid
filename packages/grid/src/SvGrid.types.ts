@@ -225,6 +225,8 @@ export type BoardMenuContext<TData extends RowData = RowData> = {
   moveTo: (laneId: string) => void;
   /** Open this card's editor (inline, or your `onCardEdit`). */
   edit: () => void;
+  /** Ask on the card what it waits for, then call `onBlock` (only with `onBlock`). */
+  askBlock?: () => void;
 };
 
 /** Board-native helpers passed to `board.laneMenu` for building lane context items. */
@@ -414,6 +416,10 @@ export type BoardLane = {
   wipLimit?: number;
   /** Draw the lane only while a card is in it (an "Uncategorized" lane, say). */
   hideWhenEmpty?: boolean;
+  /** A short line under the title: what the column means ("Done means signed by the client"). */
+  note?: string;
+  /** A bolt on the header, with this as its tooltip: something runs when a card arrives (a rule). */
+  mark?: string;
 };
 
 /** A checklist item inside a card. See {@link BoardConfig.subtasks}. */
@@ -761,6 +767,12 @@ export type BoardConfig<TFeatures extends TableFeatures = TableFeatures, TData e
    */
   coverField?: keyof TData & string;
   /**
+   * A card's colour worked out by the app (a colour rule, say): the same strip
+   * as `coverField` across the top of the default card. Wins over `coverField`.
+   * Return any CSS colour, or nothing for no strip.
+   */
+  cardColor?: (row: TData) => string | null | undefined;
+  /**
    * Field whose value is a picture on top of the default card, edge to edge:
    * an image URL, or a list of files (`{ url, type }`, the first image is
    * used). A card without one has no picture (with `virtualized`, an empty
@@ -816,6 +828,19 @@ export type BoardConfig<TFeatures extends TableFeatures = TableFeatures, TData e
   /** Whether a blocked (`flagField`) card is locked from moving. Defaults to `true`. */
   flagBlocksMoves?: boolean;
   /**
+   * The reason a blocked card shows on it, under its title ("Waiting for the
+   * signed contract"), from the app (a text field, say). Without it a text
+   * `flagField` value is the reason, as before.
+   */
+  flagReasonOf?: (row: TData) => string | null | undefined;
+  /**
+   * Blocking from the card: the card menu's `askBlock` opens a line on the card
+   * asking what it waits for; this gets the answer (may be empty).
+   */
+  onBlock?: (row: TData, reason: string) => void;
+  /** A "Blocked" chip with the facet chips: it shows only the blocked cards. */
+  flagFacet?: boolean;
+  /**
    * Whether cards move between lanes and within them (drag, keyboard). `false`
    * locks every card in place, for a reader who may not change the lane field.
    * Defaults to `true`.
@@ -833,6 +858,14 @@ export type BoardConfig<TFeatures extends TableFeatures = TableFeatures, TData e
    */
   ageFade?: boolean;
   /**
+   * Field holding when a card came into its column (Date | ISO string): one,
+   * two or three dots on the card once it has been there `ageDots` days or more
+   * (default 3, 7 and 14), so the cards that sit too long stand out.
+   */
+  ageDotsField?: keyof TData & string;
+  /** The days in a column for one, two and three dots. Default `[3, 7, 14]`. */
+  ageDots?: ReadonlyArray<number>;
+  /**
    * Fields to expose as a **facet filter bar** above the board - a chip per
    * distinct value; selecting chips filters the visible cards.
    */
@@ -843,6 +876,19 @@ export type BoardConfig<TFeatures extends TableFeatures = TableFeatures, TData e
    * `onSelectionChange`.
    */
   selectable?: boolean;
+  /**
+   * How `selectable` picks cards. `'click'` (default): a click selects.
+   * `'modifier'`: a click opens the card as without `selectable`, Ctrl/Cmd-click
+   * adds or takes off one card, Shift-click adds the cards between the last one
+   * picked and this one in its lane. A bar above the board then says how many
+   * are picked, moves them to a lane, runs `selectionActions`, and clears.
+   */
+  selectWith?: "click" | "modifier";
+  /**
+   * Buttons on the bar of picked cards (`selectWith: 'modifier'`), after "Move to".
+   * One with `confirm` asks first: its first click shows that text, a second click runs it.
+   */
+  selectionActions?: (rows: TData[]) => ReadonlyArray<{ label: string; onSelect: () => void; danger?: boolean; confirm?: string }>;
   /** Fired when the selection changes, with the selected rows. */
   onSelectionChange?: (rows: TData[]) => void;
   /**
@@ -851,6 +897,12 @@ export type BoardConfig<TFeatures extends TableFeatures = TableFeatures, TData e
    * stories). Each child renders its title and, if present, its `groupBy` value.
    */
   childrenField?: keyof TData & string;
+  /**
+   * A card's child rows worked out by the app (rows of the same board that name
+   * this one as their parent, say), in place of `childrenField`. A child's line
+   * opens it through `onCardClick`.
+   */
+  childrenOf?: (row: TData) => TData[];
   /**
    * Optional per-lane summary shown in the lane header (e.g. a story-point or
    * dollar total). Receives the lane's cards (the current swimlane's, when

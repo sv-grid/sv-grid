@@ -188,6 +188,8 @@ The Enterprise options, on `GanttProConfig`:
 | `resourceField` / `resources` | Who is on each task, and the ordered resource list. | [Resource load](./resources.md) |
 | `resourceHistogram` | The load strip: `true`, or `{ capacityField, height }`. | [The load strip](./resources.md#the-load-strip) |
 | `collapseWeekends` / `collapsedGapPx` | Fold non-working days out of the axis, and the marker's width. | [Folding weekends out](./axis-and-working-time.md#folding-weekends-out-of-the-axis) |
+| `parentOf` | A task's parent key from its row, for a field holding something else (a list of linked ids). | [Work breakdown](./work-breakdown.md) |
+| `constraintOf` | A task's constraint worked out by the app (`{ kind, date }`), in place of the two constraint fields. | [Constraints](./critical-path.md#constraints) |
 
 ```svelte {runnable}
 <SvGrid {data} {columns} getRowId={(r) => r.id}

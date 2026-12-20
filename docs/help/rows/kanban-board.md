@@ -568,11 +568,18 @@ of a card's fields (see demo 349).
 | `laneMenu` | `(laneId, ctx) => MenuItem[]` | Lane-header right-click menu; `ctx` = `{ cards, collapsed, toggleCollapse, addCard }`. |
 | `facets` | `string[]` | Fields shown as a facet filter-chip bar above the board. |
 | `selectable` | `boolean` | Card multi-select; dragging a selected card moves the whole selection. |
+| `selectWith` | `'click' \| 'modifier'` | `'modifier'`: a click still opens the card; Ctrl/Cmd-click picks one, Shift-click a run in its lane, and a bar above the board moves the picked cards to a lane. |
+| `selectionActions` | `(rows) => { label, onSelect, danger?, confirm? }[]` | More buttons on that bar; one with `confirm` asks with a second click. |
 | `onSelectionChange` | `(rows) => void` | Fires with the selected rows. |
 | `flagField` | `string` | Truthy -> "Blocked" badge + red corner (string = reason); locks the card from moving. |
 | `flagBlocksMoves` | `boolean` | Whether a blocked card is locked from moving. Defaults to `true`. |
+| `flagReasonOf` | `(row) => string \| null` | What a blocked card waits for, shown in red under its title. |
+| `onBlock` | `(row, reason) => void` | The card menu's `askBlock()` asks on the card what it waits for, then calls this. |
+| `flagFacet` | `boolean` | A "Blocked" chip with the facet chips: only the blocked cards. |
+| `ageDotsField` / `ageDots` | `string` / `number[]` | When a card came into its column: one, two or three dots after `ageDots` days (default 3, 7, 14). |
 | `ageField` | `string` | A date -> a relative age badge (`3d`). |
 | `childrenField` | `string` | Child rows -> an expandable count of nested mini-cards. |
+| `childrenOf` | `(row) => TData[]` | The child rows worked out by the app, in place of `childrenField`; a child's line opens it. |
 | `onCardCommit` | `(e) => void` | Fires when the built-in editor saves: `{ row, changes, values }`. |
 | `laneSummary` | `(rows, laneId) => string` | Per-lane header roll-up (points / $ total / count). |
 | `swimlaneSummary` | `(rows, swimId) => string` | Per-swimlane band roll-up. |
@@ -584,6 +591,7 @@ of a card's fields (see demo 349).
 | `onCommentDelete` | `(row, commentId) => void` | Let users delete comments. |
 | `attachmentsField` | `string` | Array or number -> attachment-count badge. |
 | `coverField` | `string` | A CSS colour -> a strip across the card top. |
+| `cardColor` | `(row) => string \| null` | The same strip from the app (a colour rule); wins over `coverField`. |
 | `enforceWip` | `boolean` | Reject moves that would push a lane past its `wipLimit`. |
 | `collapsibleLanes` | `boolean` | Let users collapse a lane to a strip via its header chevron. |
 | `reorderableLanes` | `boolean` | Let users drag lane headers to reorder columns (persisted). |
