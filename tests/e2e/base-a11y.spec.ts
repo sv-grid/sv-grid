@@ -24,6 +24,15 @@ async function open(page: Page, url = CRM) {
   await page.locator('.sv-grid-body tr').first().waitFor()
 }
 
+/** Nothing is pinned until someone pins: the pin divider one column to the right pins the primary field. */
+async function pinFirst(page: Page) {
+  await page.locator('.sv-pin-split-hit').first().focus()
+  await page.keyboard.press('ArrowRight')
+  await page.locator('td[data-pinned="left"]').first().waitFor()
+  // Its focus ring is not the line under test.
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+}
+
 const grid = (page: Page) => page.locator('.sv-fbase-grid table.sv-grid-table').first()
 const focused = (page: Page) => page.evaluate(() => {
   const a = document.activeElement
@@ -184,6 +193,7 @@ test.describe('SvGrid Base by keyboard, touch and screen reader', () => {
 
   test('the active cell stops clear of the pinned column', async ({ page }) => {
     await open(page)
+    await pinFirst(page)
     await grid(page).focus()
     for (let i = 0; i < 10; i += 1) await page.keyboard.press('ArrowRight')
     for (let i = 0; i < 9; i += 1) await page.keyboard.press('ArrowLeft')
@@ -196,6 +206,7 @@ test.describe('SvGrid Base by keyboard, touch and screen reader', () => {
 
   test('a header control reached by Tab stops clear of the pinned column', async ({ page }) => {
     await open(page)
+    await pinFirst(page)
     await page.getByRole('button', { name: 'Deal column menu' }).focus()
     await page.locator('.sv-grid-container').first().evaluate((el) => (el.scrollLeft = 300))
     // Past the pinned column's own controls, to the first control in a column that scrolls.
@@ -236,6 +247,8 @@ test.describe('SvGrid Base by keyboard, touch and screen reader', () => {
   })
 
   test('a calendar event moves only when picked up, and each step is said', async ({ page }) => {
+    // The demo's deals close in October and November 2026 and the calendar opens on today's month: the clock is pinned there.
+    await page.clock.setFixedTime(new Date('2026-10-15T12:00:00'))
     await open(page)
     await openView(page, 'Closing calendar')
     const event = page.locator('[data-ev-key]').first()
@@ -300,8 +313,28 @@ test.describe('SvGrid Base by keyboard, touch and screen reader', () => {
     await expect(grid(page)).toHaveAttribute('aria-activedescendant', /_cell_0_0$/)
   })
 
+  test('with nothing pinned, the pin line and its grip stop above the footer, and "+ Add row" takes the click', async ({ page }) => {
+    await open(page)
+    await expect(page.locator('td[data-pinned="left"]')).toHaveCount(0)
+    const adder = page.locator('.sv-fbase-grid .sv-field-row-adder-button').first()
+    await adder.scrollIntoViewIfNeeded()
+    await page.evaluate(() => document.querySelectorAll('[data-svgrid-enterprise-upgrade]').forEach((n) => n.remove()))
+    const at = await page.evaluate(() => {
+      const foot = document.querySelector('.sv-fbase-grid .sv-grid-foot')!.getBoundingClientRect()
+      const line = document.querySelector('.sv-pin-split-line')!.getBoundingClientRect()
+      const grip = document.querySelector('.sv-pin-split-hit')!.getBoundingClientRect()
+      return { foot: foot.top, line: line.bottom, grip: grip.bottom }
+    })
+    expect(at.line).toBeLessThanOrEqual(at.foot + 1)
+    expect(at.grip).toBeLessThanOrEqual(at.foot + 1)
+    const add = (await adder.boundingBox())!
+    const hit = await page.evaluate(([x, y]) => !!document.elementFromPoint(x!, y!)?.closest('.sv-field-row-adder'), [add.x + 4, add.y + add.height / 2])
+    expect(hit).toBe(true)
+  })
+
   test('the pin line follows the pinned column under right to left', async ({ page }) => {
     await open(page)
+    await pinFirst(page)
     await page.evaluate(() => { document.documentElement.dir = 'rtl' })
     await expect.poll(() => page.evaluate(() => {
       const line = document.querySelector('.sv-pin-split-line')!.getBoundingClientRect()

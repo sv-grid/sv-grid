@@ -75,9 +75,8 @@ Types:
 - `SvTour` with a step `image` given as markup instead of a URL.
 
 `@svgrid/enterprise` adds code that runs on your server and code that reaches your
-own systems: `createKitHandlers`, `createSqlDataSource`, `createBaseEndpoint` and
-`createAutomationServer` run in your server and talk to your database, and a server
-automation calls the webhook URLs its author wrote. In the page, SvGrid Base reads
+own systems: `createKitHandlers`, `createSqlDataSource` and `createBaseEndpoint`
+run in your server and talk to your database. In the page, SvGrid Base reads
 an attachment's URL for a PDF preview. None of it calls us. See
 [docs/compliance](https://svgrid.com/docs/help/security/) for the full posture.
 
@@ -90,8 +89,6 @@ In scope:
 - license-check bypass in `@svgrid/enterprise` (report privately, please)
 - reading or writing past `authorize`, `scope` or the schema through
   `createKitHandlers`, `createSqlDataSource` or `createBaseEndpoint`
-- reaching an internal address past the webhook guard of `createAutomationServer`,
-  or reading a secret through a record
 - script running from an attachment, a rich text field or an alert rule
 
 Out of scope:

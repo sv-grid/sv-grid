@@ -81,33 +81,10 @@ runs on your server, and it reaches systems you name. Nothing here calls us.
 | The page | Your endpoint (`createKitDataSource`, `baseFromEndpoint`), your REST API, or your Supabase project | Every read and write of a table on one. Supabase also reads `/rest/v1/` to learn the columns. |
 | The page | An attachment's URL | The browser loads an image with `<img>`, and the library itself `fetch`es a file a person opens in a PDF preview. |
 | Your server | Your database | Through the `execute` you pass, with your driver and your credentials. |
-| Your server | A webhook's URL | When a server automation runs. Its author wrote the URL. |
-| Your server | Your mail provider | Through the `sendEmail` you pass. The library sends no mail itself. |
 
 Under a strict CSP, `connect-src` and `img-src` need your attachment host and your
 endpoint, and `frame-src blob:` allows the PDF preview. Without those a PDF offers
 its Download link instead.
-
-### Webhooks and email
-
-A server automation runs in your server with its network position, and whoever can
-write an automation chooses the URL. So:
-
-- It refuses private, local, link-local and reserved addresses, the cloud metadata
-  service, names under `.internal`, `.local` and the like, and IPv6 forms that wrap
-  one (`::ffff:`, NAT64, 6to4). `allowInternalWebhooks: true` lifts this.
-- The name is checked and then the connection is made to those checked addresses,
-  on Node, so a name cannot resolve one way for the check and another for the call.
-  A `fetch` of your own passed to `createAutomationServer` gets the check but not
-  that pin, and neither does a runtime with no socket API of its own.
-- It does not follow a redirect.
-- A secret is named by the automation (`{secret:NAME}`), from the `secrets` you
-  list. What a record holds is data: `{secret:NAME}` typed into a field stays text.
-  Whoever can write an automation can send any secret you list, so list only those
-  it needs.
-
-The browser runner has no secrets and cannot send email, and a browser's own rules
-apply to its webhooks.
 
 ### Attachments
 
@@ -151,12 +128,8 @@ apply to its webhooks.
   whose key is named like a credential does not start until you name it in
   `exposeSecretKeys`. Until then no client reads it, and a foreign key holding that value
   stays out as well.
-- An automation's webhook and email are described by `GET` only to a person `authorize`
-  lets change the table, and an automation that runs on the server never sends its URL,
-  headers or addresses to a page. A webhook that runs in the browser has to be in the
-  page, so its URL is a person's to see: run it on the server if the URL is a secret.
-  On Supabase a table's comment, automations included, is in the API description any
-  holder of the anon key can read, so name a secret there with `{secret:NAME}`.
+- On Supabase a table's comment is in the API description any holder of the anon key
+  can read, so keep secrets out of it.
 - A delete on a soft-delete table keeps the row and its personal data until it is
   purged: see [GDPR](../compliance/gdpr.md#erasure-in-svgrid-base). The `audit` hook
   logs marks, restores and purges apart: see [audit log](../compliance/audit-log.md#soft-delete-restore-and-purge).
@@ -302,7 +275,7 @@ Yes. `@svgrid/grid` is a client-side library: it makes no network calls of its
 own, sends no telemetry, and runs CSP-clean (no `eval`, no `new Function`, no
 inline scripts). All data stays in the browser, so it does not change your app's
 data egress posture. SvGrid Base in `@svgrid/enterprise` has server code and reaches
-your own database, webhooks and attachment hosts, listed in
+your own database and attachment hosts, listed in
 [SvGrid Base](#svgrid-base).
 
 ### Does SvGrid send any telemetry or phone home?

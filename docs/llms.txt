@@ -44,9 +44,9 @@ Every feature is off until its prop is set, so an unconfigured grid stays small.
 
 ## Key facts
 
-- Package: `@svgrid/grid` 3.0.37, MIT licensed. Import from `@svgrid/grid` and `@svgrid/grid/themes/<name>.css`. It is an npm library, not a CLI that copies component source into the project.
+- Package: `@svgrid/grid` 3.0.44, MIT licensed. Import from `@svgrid/grid` and `@svgrid/grid/themes/<name>.css`. It is an npm library, not a CLI that copies component source into the project.
 - Peer dependency: `svelte` ^5. Works in SvelteKit, including server-side rendering.
-- Size (gzip, Svelte external, measured 2026-11-21 on 3.0.37): 97.9 KB for the full `<SvGrid>` entry plus 11.7 KB CSS; 3.2 KB for the headless entry. Features load on demand.
+- Size (gzip, Svelte external, measured 2026-12-19 on 3.0.44): 97.9 KB for the full `<SvGrid>` entry plus 11.7 KB CSS; 3.2 KB for the headless entry. Features load on demand.
 - Styling: `--sg-*` CSS custom properties, and 20 theme stylesheets, each with a light and a dark palette. No CSS framework is required; Tailwind and shadcn-svelte setups are documented.
 - Accessibility: the WAI-ARIA grid pattern with full keyboard navigation and screen-reader announcements.
 - AI helpers ship free in `@svgrid/grid` and work with any model: `setAIProvider`, `aiFilter`, `aiSmartFill`, `aiSummarize`, `aiClassify`, `aiFindAnomalies`.
@@ -598,7 +598,6 @@ Every feature is off until its prop is set, so an unconfigured grid stays small.
 - [Permissions: what each person may do](https://svgrid.com/docs/help/base/permissions/): Your app already knows its roles: who is an editor, who only comments, who sees the margin column. permissions hands that to the base, and the screen offers only what the signed-in person may do.
 - [A base in your language](https://svgrid.com/docs/help/base/languages/): Every word a base shows comes from one table of messages: the tab bar, the view bar and its panels, the record view and its activity, forms, the field editor and the field types, menus, notices,...
 - [Build your own field type](https://svgrid.com/docs/help/base/custom-field-type/): A field type decides what a column holds and how it behaves: what the cell shows, which editor opens, how pasted text is read, what the footer can sum.
-- [Automations](https://svgrid.com/docs/help/base/automations/): An automation does something on its own when something happens to a record: a task set to Done ticks its Done box, a new request goes to Todo, a blocked task tells its owner, a button starts the...
 - [Keep a base in a database](https://svgrid.com/docs/help/base/data/): A base can keep its records in your database instead of the page. Give a table a source and <SvBase> loads the records from it when it opens, then writes every change back: a cell edit, a pasted...
 - [Build a base on Supabase](https://svgrid.com/docs/help/base/supabase/): This tutorial puts a project tracker in a Svelte app with its records in Supabase: two tables, Projects and Tasks, a link between them stored as a foreign key, and edits from other people arriving...
 - [Build a base on Postgres](https://svgrid.com/docs/help/base/postgres/): This tutorial keeps a base in your own Postgres database, behind your own SvelteKit server.
@@ -610,7 +609,7 @@ Every feature is off until its prop is set, so an unconfigured grid stays small.
 
 ### Web components
 
-- [<sv-base>: SvGrid Base as a custom element](https://svgrid.com/docs/help/web-components/sv-base/): SvGrid Base, tables with typed fields, linked records, views, forms and automations, as one custom element for a page or a host with no Svelte in its build: React, Vue, Angular, or a plain...
+- [<sv-base>: SvGrid Base as a custom element](https://svgrid.com/docs/help/web-components/sv-base/): SvGrid Base, tables with typed fields, linked records, views and forms, as one custom element for a page or a host with no Svelte in its build: React, Vue, Angular, or a plain <script> tag.
 
 ## SvGrid Studio
 
@@ -670,7 +669,7 @@ Every feature is off until its prop is set, so an unconfigured grid stays small.
 ### SvGrid vs other data grids
 
 - [SvGrid vs AG Grid (community + enterprise)](https://svgrid.com/compare/ag-grid/): SvGrid vs AG Grid for Svelte 5: features AG Grid sells as Enterprise that SvGrid ships MIT, measured bundle sizes, benchmark timings and a migration guide.
-- [SvGrid vs Airtable](https://svgrid.com/compare/airtable/): Host an Airtable-style table database inside your own Svelte app: SvGrid Base vs Airtable on embedding, your own database, views, automations and pricing.
+- [SvGrid vs Airtable](https://svgrid.com/compare/airtable/): Host an Airtable-style table database inside your own Svelte app: SvGrid Base vs Airtable on embedding, your own database, views and pricing.
 - [SvGrid vs Baserow](https://svgrid.com/compare/baserow/): A table database inside your own Svelte app instead of a read-only Baserow iframe: SvGrid Base vs Baserow on embedding, views, your database and pricing.
 - [SvGrid vs DevExtreme DataGrid (DevExpress)](https://svgrid.com/compare/devextreme-datagrid/): DevExtreme is a deep, commercial multi-framework grid with strong vendor support. SvGrid is Svelte-5-native with an MIT core and a far lower-cost paid...
 - [SvGrid vs Glide Data Grid](https://svgrid.com/compare/glide-data-grid/): Glide wins on raw canvas FPS for hundreds of thousands of visible cells. SvGrid renders accessible, selectable DOM with virtualization and is...
@@ -679,7 +678,7 @@ Every feature is off until its prop is set, so an unconfigured grid stays small.
 - [SvGrid vs jqxGrid (jQWidgets)](https://svgrid.com/compare/jqxgrid/): Same team, same engineering DNA. Choose jqxGrid for jQuery / Angular / React / Vue or a multi-framework codebase; choose SvGrid for a Svelte-5-native...
 - [SvGrid vs Kendo UI Grid (Telerik)](https://svgrid.com/compare/kendo-ui-grid/): Kendo is a polished enterprise suite with full vendor support - and a commercial license to match.
 - [SvGrid vs MUI X DataGrid](https://svgrid.com/compare/mui-x-datagrid/): Moving a MUI X DataGrid to Svelte 5: what SvGrid ships MIT that MUI X sells as Pro or Premium, measured bundle sizes, dated pricing, and a migration guide.
-- [SvGrid vs NocoDB](https://svgrid.com/compare/nocodb/): A table database inside your own Svelte app instead of a NocoDB iframe: SvGrid Base vs NocoDB on licence, embedding, views, automations and your Postgres.
+- [SvGrid vs NocoDB](https://svgrid.com/compare/nocodb/): A table database inside your own Svelte app instead of a NocoDB iframe: SvGrid Base vs NocoDB on licence, embedding, views and your Postgres.
 - [SvGrid vs PrimeVue / PrimeNG / PrimeReact DataTable](https://svgrid.com/compare/primevue-datatable/): Prime DataTable is the natural pick inside the Prime suites for Vue, Angular and React, and since PrimeVue 5 it is a commercial product with a...
 - [SvGrid vs React Data Grid (adazzle)](https://svgrid.com/compare/react-data-grid/): react-data-grid is a strong, lightweight React grid with great editing. SvGrid is the Svelte-5-native equivalent, with a similar feature set and no...
 - [SvGrid vs Smart.Grid (Smart Web Components)](https://svgrid.com/compare/smart-grid/): Same team again. Smart.Grid is a great framework-agnostic web component that even works inside Svelte; SvGrid is the runes-native option, with Svelte...

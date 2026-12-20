@@ -17,7 +17,7 @@ page (PGlite). Change a status and the log shows the `UPDATE` it ran.
 ![SvGrid Base keeps every record in the page. The writer compares the tables with what the database holds and sends inserts, updates and deletes through baseSource to a data source, which talks to Postgres, Supabase or your API.](/docs-media/base-data-flow.svg)
 
 - **The page holds every record of a table.** Views, filters, groups,
-  summaries, colors and automations all work on those records, so they stay
+  summaries and colors all work on those records, so they stay
   instant. A table with more records than the page should hold (10,000 by
   default) is read from the database a part at a time instead, by itself: see
   [A table of millions](#a-table-of-millions).
@@ -232,7 +232,7 @@ neither column is a link.
 A table's `recordTemplates` are saved values a new record can start with,
 as Airtable's record templates. The arrow beside "+ Add row" lists them; a
 record added from one gets its values, worked out at that moment and written
-as an automation's "Update the record" writes them: an option's name, a
+as plain values: an option's name, a
 person's name, `today` or `today+7` for a date, a linked record's name.
 
 ```ts
@@ -251,6 +251,78 @@ change the table's design (`permissions.canEditSchema`); the changed table
 comes back through `onTablesChange`. Keep `recordTemplates` with the rest of
 the table's design on your server.
 
+## Records as pages
+
+A table's `page`, with a page editor the app gives (see
+[Writing a page](#writing-a-page)), makes its records open as pages, as
+Notion's do: a cover picture, an icon, the record's name large as the title,
+then the page's text across the width, on the record's Details tab. Each names a field of the table by its id: `body` a rich text field,
+`icon` a text field holding an emoji, `cover` an attachment field whose first
+picture is the banner.
+
+```ts
+{
+  id: 'wiki',
+  name: 'Wiki',
+  columns,
+  page: { body: 'text', icon: 'icon', cover: 'photo' },
+}
+```
+
+Details in a record's header is there for whoever may change the table's
+design, and makes a rich text field "Page" when the table has none;
+the changed table comes back through `onTablesChange`. A page's fields stay
+editable when the view hides them: the base writes them as an edit (undo,
+the record's activity, the table's source).
+
+`recordLink` on `SvBase` gives each record an address, for "Copy link" in
+the record's header; your app opens it with a linked table's
+`open(rowId, { dock: 'full' })`, which fills the window this once and keeps
+the person's own choice of where records open.
+
+```svelte
+<SvBase {tables} recordLink={(table, id) => `/app/${table}/${id}`} />
+```
+
+### Writing a page
+
+SvGrid has no page editor of its own: the app gives one with `setPageEditor`
+(or `SvBase`'s `pageEditor`), as [A page for each record](./views.md#your-own-page-editor)
+shows. Without one, a record window shows no Details tab, and the page's
+fields (its text, icon and files) are on Data like any other field; the
+table's `page` setting is kept as it is.
+
+The page's text is plain HTML in the rich text field, so exports, cells and
+anything else that reads the field still show every word. A page that is only
+read (locked, or before the app's editor has loaded) is shown through
+`richCellHtml`, the same safe HTML a cell shows.
+
+Pictures and files the app's editor uploads (its `upload` prop) are stored
+through the attachment uploader (`setAttachmentUploader`) into the page's
+`files` field, which the record window makes ("Page files") with the first
+one. `SvBase`'s `linkPreview` is handed to the editor as `preview`, for
+bookmarks; your server answers it (fetch the page there, never from the
+browser):
+
+```svelte
+<SvBase {tables} linkPreview={(url) => fetch(`/api/preview?url=${encodeURIComponent(url)}`).then((r) => r.json())} />
+```
+
+### Pages inside pages
+
+A page's `parent` field (a link to the same table) puts records inside other
+records: the record window shows a trail of the pages a page sits in over its
+title, and under its text the pages inside it and the pages linking to it,
+each opening in the same window. It hands the app's editor `records`
+(`PageRecords`: `find`, `get`, `open`, `makeSubpage`, `fromLink`, `blockHtml`)
+for links to the table's pages and new sub-pages, and makes "Parent page" with
+the first sub-page when the table has no `parent` yet. Links to pages are kept
+as `#svrec:<record id>`.
+
+```ts
+{ id: 'wiki', name: 'Wiki', columns, page: { body: 'text', icon: 'icon', cover: 'photo', files: 'files', parent: 'up' } }
+```
+
 ## Record ids
 
 A new record gets an id in the page at once, so it can be edited and linked
@@ -260,7 +332,9 @@ too: give the key column a text type.
 When the database makes the key (a `serial` column, a `uuid` with a default),
 set `serverIds: true`. The record is inserted without the page's id, and the
 writer keeps the page id for the grid and translates to the database id for
-every later write and every link that points at the record.
+every later write and every link that points at the record. Your history and
+comment stores (`setRecordHistory`, `setRecordComments`) get the database id
+too, once the insert has answered.
 
 ## What a write answers
 
@@ -508,7 +582,7 @@ Code with your database's MCP server. Give the agent a user id, add it to
 whichever column your `lastModifiedBy` field reads) on every row it writes.
 People then see exactly what it changed, review it in a view filtered on a
 "Needs review" field, correct what it got wrong, and approve the rest with a
-button field and an automation.
+button field.
 
 [Let an AI agent work in your base](./ai-agents.md) walks through it with
 Claude Code and Supabase, and [Review what an agent changed](./review-queue.md)
@@ -658,7 +732,7 @@ rename a table. [Build a base on your API](./rest-api.md) does this end to end.
 
 The other way round, `baseToSql(tables)` writes a base as Postgres SQL:
 tables, foreign keys, the tables behind links to many, and the records, with
-`svgrid:` comments for the field settings, views and automations that SQL
+`svgrid:` comments for the field settings and views that SQL
 has no type for. The tables it makes have text keys with a
 `gen_random_uuid()` default, so a record added later gets its key from the
 database. See [Take a base to a database](./quick-start.md#take-a-base-to-a-database).
@@ -669,7 +743,7 @@ A table has no size limit, and nothing here is a setting you have to get right.
 A table of the thousands of records a team keeps in a tracker, a CRM or an
 inventory is held in the page. One that grows past `holdInPage` is read from the
 database a part at a time, the next time it is read, and looks and works the
-same: every view, link, lookup, rollup, automation and search reads all of it.
+same: every view, link, lookup, rollup and search reads all of it.
 The page then holds none of its records, only what is on screen.
 
 ```ts
@@ -702,7 +776,6 @@ How each part of a base reads such a table:
 | Lookups, rollups and counts | Read the linked records by id. Over a link stored on the big table (a customer's orders), the server counts and adds up: one grouped request a screen, whatever the size. |
 | Search across tables | Each big table searches on the server, and says how many match. |
 | Find in a grid | The search box filters on the server: a find bar could only mark the rows loaded. |
-| Automations | Run on any record, read by id. A scheduled one runs on every matching record, block by block. |
 | Share links | Show the whole table, without the fields the share leaves out. |
 | Autonumber | The next number is the table's largest plus one. Two people can reach it together, so each record is checked once stored: of any two holding a number the later one takes the next, and a column with a UNIQUE constraint refuses the second and the write tries again. Numbers can skip. A number a person deleted in this page is not given out again while it stays open, so an undo finds its number free. After a reload, or on a teammate's page, the number of a deleted record can be given out again, since the next one follows the largest left. A restored record whose number was given out meanwhile takes the next one. |
 | Changing a field's type | Asks first, with the number of records. Then `convertField` does it in one statement (`createSqlDataSource` with `schemaChanges: true` has one on Postgres), or the base reads a block at a time and writes the records whose value changes, sixteen at a time. The other choice changes the field only. |

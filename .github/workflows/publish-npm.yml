@@ -242,11 +242,18 @@ jobs:
             git -C "$SUB" config user.name "github-actions[bot]"
             git -C "$SUB" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git -C "$SUB" add -- $SUB_FILES
-            git -C "$SUB" commit -m "release: ${{ steps.release.outputs.summary }}"
-            git -C "$SUB" push origin HEAD:main || {
-              git -C "$SUB" pull --rebase --autostash origin main
-              git -C "$SUB" push origin HEAD:main
-            }
+            # A version set by hand (3.2.0, 3.3.0) is already in the submodule's
+            # package.json and version.ts: the detect step rewrites them with the
+            # same text, so there is nothing to commit there. An unguarded commit
+            # failed this step after 3.2.0 was on npm (13 Dec 2026), and neither
+            # the parent's bump nor the tags were made.
+            if ! git -C "$SUB" diff --cached --quiet; then
+              git -C "$SUB" commit -m "release: ${{ steps.release.outputs.summary }}"
+              git -C "$SUB" push origin HEAD:main || {
+                git -C "$SUB" pull --rebase --autostash origin main
+                git -C "$SUB" push origin HEAD:main
+              }
+            fi
             git add -- "$SUB"
           fi
           # build-docs-index above also rewrote the copies svgrid.com serves,

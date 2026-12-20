@@ -8,12 +8,8 @@
   ],
   "faq": [
     {
-      "question": "How does the checklist get made?",
-      "answer": "An automation on Events: when a record starts matching Status is Confirmed, it creates three items in the Checklist table, each linked back to the event, and shows a notice."
-    },
-    {
       "question": "How are seats counted?",
-      "answer": "Registered is a count of the linked attendees and Seats left is a formula, Capacity minus Registered. Linking a guest from the Attendees table updates both, and the Sold out automation runs when no seats are left."
+      "answer": "Registered is a count of the linked attendees and Seats left is a formula, Capacity minus Registered. Linking a guest from the Attendees table updates both."
     },
     {
       "question": "Which license does it need?",

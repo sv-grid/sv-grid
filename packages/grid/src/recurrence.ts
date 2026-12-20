@@ -94,7 +94,10 @@ function matchesRule(date: Date, rule: RecurrenceRule): boolean {
     }
 
     case 'yearly': {
-      if (r.month != null && d.getMonth() !== r.month) return false
+      // The month it repeats in: an explicit one, else the anchor's month (the
+      // same fallback the weekly and monthly branches use for the anchor).
+      const month = r.month ?? (fromD ? fromD.getMonth() : null)
+      if (month != null && d.getMonth() !== month) return false
       if (!matchesMonthDay(d, r)) return false
       if (!fromD) return r.month != null || r.day != null || r.weekOfMonth != null
       return (d.getFullYear() - fromD.getFullYear()) % interval === 0

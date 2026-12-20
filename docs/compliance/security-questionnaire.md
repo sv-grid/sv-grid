@@ -21,10 +21,8 @@ financial statements) go to sales@jqwidgets.com.
 
 | Question | Answer |
 | --- | --- |
-| Does the library send data anywhere? | **Not to us.** No telemetry, analytics or update checks. Its network calls go to systems you configure or a person chose: a server data source calls your endpoint, the AI helpers call the `AIProvider` you register, SvGrid Base `fetch`es an attachment's URL for a PDF preview, and a server automation calls the webhook URL its author wrote. Full list: [SvGrid Base](../help/security.md#what-it-connects-to). |
-| Does any of it run on our server? | `@svgrid/grid` does not. In `@svgrid/enterprise`, `createKitHandlers`, `createSqlDataSource`, `createBaseEndpoint` and `createAutomationServer` do, inside your app, with your credentials. See [server handlers](../help/security.md#server-handlers). |
-| Can an automation reach our internal network? | Not by default. A server webhook refuses private, local and metadata addresses, connects to the addresses it checked (on Node) and follows no redirect. `allowInternalWebhooks` opens this, and a `fetch` of your own gets the check but not the pin. See [webhooks and email](../help/security.md#webhooks-and-email). |
-| Does it send email? | Only through the `sendEmail` function you give the server runner. |
+| Does the library send data anywhere? | **Not to us.** No telemetry, analytics or update checks. Its network calls go to systems you configure or a person chose: a server data source calls your endpoint, the AI helpers call the `AIProvider` you register, and SvGrid Base `fetch`es an attachment's URL for a PDF preview. Full list: [SvGrid Base](../help/security.md#what-it-connects-to). |
+| Does any of it run on our server? | `@svgrid/grid` does not. In `@svgrid/enterprise`, `createKitHandlers`, `createSqlDataSource` and `createBaseEndpoint` do, inside your app, with your credentials. See [server handlers](../help/security.md#server-handlers). |
 | Where do attachments go? | Wherever your `upload` function puts them. The library stores and scans nothing. A preview frames a file only when its bytes were read and are a PDF. See [attachments](../help/security.md#attachments). |
 | Does deleting a record erase it? | Not on a table with `softDelete`: the row stays until it is purged. See [GDPR](./gdpr.md#erasure-in-svgrid-base). |
 | Does the license check phone home? | **No.** The Enterprise key is validated offline, in the browser. Without a valid key the features still run and show a watermark. |

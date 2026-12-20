@@ -19,19 +19,18 @@
   "published": "2026-10-14",
   "verified": "2026-10-14",
   "seoTitle": "NocoDB Alternative for Svelte Apps - SvGrid Base vs NocoDB",
-  "seoDescription": "A table database inside your own Svelte app instead of a NocoDB iframe: SvGrid Base vs NocoDB on licence, embedding, views, automations and your Postgres.",
+  "seoDescription": "A table database inside your own Svelte app instead of a NocoDB iframe: SvGrid Base vs NocoDB on licence, embedding, views and your Postgres.",
   "tagline": "NocoDB is a table-database app with a spreadsheet interface, run on its cloud or self-hosted with Docker, that can sit on top of an existing PostgreSQL or MySQL database.",
   "oneLineVerdict": "NocoDB is the pick when you want a finished app your team signs into. SvGrid Base is the pick when the table database has to live inside your own Svelte app, under your login, your branding and your licence terms, on the database you already run.",
   "alternativeIntro": "People searching for a NocoDB alternative usually hit one of three walls: the app has to appear inside their own product rather than in a NocoDB tab or iframe, the January 2026 licence change rules out offering it to customers without a commercial agreement, or the dashboards and autonumber fields they need sit on the Business plan. SvGrid Base answers all three by being a component: <SvBase> renders the grid, Kanban, calendar, gallery, chart and form views inside your Svelte app and reads and writes your Postgres, MySQL, SQLite, Supabase or REST API through your own server.",
   "intro": [
     "NocoDB turns database tables into a collaborative app: grid, form, gallery, Kanban, calendar and map views, linked records with lookups and rollups, record comments, webhooks and workflows. It runs on NocoDB Cloud, priced per seat, or self-hosted with Docker, where the Community edition has no record or storage limits. It can store data in its own database or connect to an existing PostgreSQL or MySQL database. Since January 2026 the source is under the Sustainable Use License rather than AGPL.",
-    "SvGrid Base is the same kind of tool shipped as a Svelte 5 component in @svgrid/enterprise. You install it, give it your tables (or point it at your database), and your users get typed fields, saved views, filters, groups, linked records, automations and an expanded record with comments, all inside your app. There is no separate server to run and no second login: the base talks to your database through the endpoint you already have."
+    "SvGrid Base is the same kind of tool shipped as a Svelte 5 component in @svgrid/enterprise. You install it, give it your tables (or point it at your database), and your users get typed fields, saved views, filters, groups, linked records and an expanded record with comments, all inside your app. There is no separate server to run and no second login: the base talks to your database through the endpoint you already have."
   ],
   "similarities": [
     "A grid of typed fields with saved views: grid, form, gallery, Kanban and calendar.",
     "Linked records between tables, with lookup and rollup fields and formulas.",
     "Can work on top of an existing PostgreSQL or MySQL database instead of a private store.",
-    "Automations that react to record changes, send email and call webhooks.",
     "Record comments in an expanded record view.",
     "Filters, sorts, groups and hidden fields saved per view."
   ],
@@ -39,7 +38,6 @@
     "It is a component, not an app: <SvBase> renders inside your own Svelte pages, under your login and your design tokens, with no iframe and no second product for users to sign into.",
     "Built to ship to customers: an Enterprise Suite licence covers unlimited apps and end users, so putting the base inside a product your customers use needs no separate agreement.",
     "Chart views and autonumber are part of the base itself, with no plan above them.",
-    "Automations run in the browser or on your server with no monthly run quota, and their secrets stay on your server.",
     "Reads and writes Postgres, MySQL, SQLite, Supabase or any REST API through the data source your app already uses, with one parameterized endpoint and an authorize hook you write.",
     "Priced per developer, not per editor: the people who use the app do not need seats."
   ],
@@ -60,8 +58,8 @@
     { "feature": "Chart view", "svgrid": { "status": "yes", "note": "bar, line, pie and donut, per view" }, "competitor": { "status": "paid", "note": "dashboards on Business and above", "source": "noco-pricing" } },
     { "feature": "Linked records, lookup, rollup and formula fields", "svgrid": { "status": "yes" }, "competitor": { "status": "yes", "source": "noco-editions" } },
     { "feature": "Autonumber field", "svgrid": { "status": "yes" }, "competitor": { "status": "paid", "note": "Business plan and above, PostgreSQL only", "source": "noco-autonumber" } },
-    { "feature": "Automations", "svgrid": { "status": "yes", "note": "in the browser or on your server, no run quota" }, "competitor": { "status": "partial", "note": "2 workflows per base in Community; cloud runs metered by plan", "source": "noco-workflows" } },
-    { "feature": "Email and webhook actions", "svgrid": { "status": "yes", "note": "email sent by your server; secrets stay server-side" }, "competitor": { "status": "yes", "source": "noco-workflows" } },
+    { "feature": "Automations", "svgrid": { "status": "no", "note": "none built in; your app brings its own and SvBase tells it when records change" }, "competitor": { "status": "partial", "note": "2 workflows per base in Community; cloud runs metered by plan", "source": "noco-workflows" } },
+    { "feature": "Email and webhook actions", "svgrid": { "status": "no", "note": "none built in; your app calls its own services" }, "competitor": { "status": "yes", "source": "noco-workflows" } },
     { "feature": "Record comments", "svgrid": { "status": "yes", "note": "stored wherever your app stores them" }, "competitor": { "status": "yes", "note": "every plan; mentions on paid plans", "source": "noco-comments" } },
     { "feature": "Record change history", "svgrid": { "status": "partial", "note": "this session's changes in the record; a server audit hook logs every write" }, "competitor": { "status": "yes", "note": "kept by plan on cloud, unlimited self-hosted", "source": "noco-pricing" } },
     { "feature": "Who can see and edit what", "svgrid": { "status": "partial", "note": "your server's authorize hook or the database's row level security; no roles screen" }, "competitor": { "status": "yes", "note": "five roles free; table and field permissions paid", "source": "noco-roles" } },
@@ -90,7 +88,7 @@
     "youLose": [
       "The roles screen and sharing links; who may do what moves into your server's authorize hook or your database's row level security.",
       "Long record revision history; the base shows a session's changes and your audit hook keeps the rest.",
-      "Workflow integration nodes; SvGrid Base automations call webhooks, send email and run actions you register in code.",
+      "Workflows and their integration nodes; SvGrid Base has no automation builder, so your app's own code does that work.",
       "A no-code setup path: someone has to add <SvBase> to a Svelte app."
     ]
   },
@@ -111,14 +109,13 @@
     "help/base/start",
     "help/base/quick-start",
     "help/base/data",
-    "help/base/automations",
     "help/fields"
   ],
   "related": [
     "airtable",
     "baserow"
   ],
-  "bottomLine": "NocoDB is a strong self-hosted table database for a team that wants a finished app and will sign into it. When the table database is part of your own product, SvGrid Base fits better: it renders inside your Svelte app with your login and branding, works on the database you already run, ships charts, autonumber and server-side automations without plan gates, and its licence already covers putting it in front of your customers.",
+  "bottomLine": "NocoDB is a strong self-hosted table database for a team that wants a finished app and will sign into it. When the table database is part of your own product, SvGrid Base fits better: it renders inside your Svelte app with your login and branding, works on the database you already run, ships charts and autonumber without plan gates, and its licence already covers putting it in front of your customers.",
   "faq": [
     {
       "question": "Can I embed NocoDB inside my own app?",
@@ -138,7 +135,7 @@
     },
     {
       "question": "What does SvGrid Base not do that NocoDB does?",
-      "answer": "There is no roles and sharing screen (access rules live in your server or database), no presence indicator, no long revision history kept for you, no map view and no file import dialog in the base itself, and every table's records are held in the page up to a limit you set. It also needs a developer to add it to an app."
+      "answer": "There is no roles and sharing screen (access rules live in your server or database), no workflow builder, no presence indicator, no long revision history kept for you, no map view and no file import dialog in the base itself, and every table's records are held in the page up to a limit you set. It also needs a developer to add it to an app."
     }
   ],
   "sources": [

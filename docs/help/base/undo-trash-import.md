@@ -43,7 +43,7 @@ database has stored it waits for the insert, then takes the record out; a new re
 was never stored (left empty, or refused) just goes, with no Redo. Its activity starts
 once it is stored: a refused record has none.
 
-An undo or a redo puts values back. It runs no automation, and the row returns to its
+An undo or a redo puts values back. It calls none of your callbacks, and the row returns to its
 place in the view at once.
 
 An undo of a delete that fails (the network dropped, the database refused) leaves the
@@ -126,6 +126,10 @@ is told the record is gone.
   and "is not empty", one Empty group, sort, count and the link picker. The key stays in the
   column, so a query of your own still sees it. A link written to a marked record, from a
   picker opened before the delete, is stored, shows empty, and the person is told why.
+- A link kept as values on both sides, by a server that keeps the two in step (a REST API
+  of your own, say), works the same way. The page writes no unlink to the linked records
+  before the delete, and no link after the restore or Undo: the server takes the links off
+  with the record, keeps them in its trash, and puts them back with it.
 - Delete forever and Empty trash are final. Each asks first, the item stays in the trash
   until the database has confirmed, and if it refuses (another table still needs the record)
   the person is told and the record can still be restored. In one Empty trash the others go.
@@ -392,6 +396,25 @@ it are read as usual), rows longer or shorter than the header (extra cells get
 columns of their own), values a field type cannot hold, names that match no
 person or record, and records that repeat a name already in the table. A file
 that is not text is refused.
+
+### Update the records a file repeats
+
+Importing into the shown table asks what to do with **Records already in the
+table**. **Add every row as a new record** is the default. **Update the records
+that match, add the rest** matches each row to a record by the field picked
+under **Match by** (the primary field, an email, a SKU: any field the file maps
+to), ignoring case and spaces at the ends. A matching record gets the file's
+values; a row that matches nothing is added. Only the fields the file maps to
+are written, and a blank cell leaves its field as it is, so a file of SKU and
+Price changes only the prices. The dialog says how many records it will update
+and add before the import, and the import is one step that one Undo takes back.
+
+A table read from a server a page at a time (`source.server`) is not all in the
+page to match against, so it offers only adding.
+
+`mergeByKey(table, rows, field, filled?)`, exported from `@svgrid/enterprise/base`,
+does the matching for code: it returns the patches by record id
+and the rows to add.
 
 ## Download a view
 

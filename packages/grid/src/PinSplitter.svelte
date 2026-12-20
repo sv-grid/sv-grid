@@ -21,13 +21,13 @@
   const edges = $derived(pinEdges(ctrl.systemColumnsWidth ?? 0, cols.map((c) => ctrl.getColumnWidth(c.id) as number)))
   const edge = $derived(edges[count] ?? 0)
   const bottom = $derived(ctrl.hasHorizontalOverflow ? 16 : 0)
-  // Leading columns an extension locks (a table's primary field) stay pinned.
+  // Leading columns an extension locks stay pinned (not one locked only from the right edge).
   const minCount = $derived.by(() => {
     const locked = getGridExtension()?.lockColumn
     let n = 0
     if (locked) {
       for (const c of cols) {
-        if (!pinned.has(c.id) || !locked(ctrl, c.id)) break
+        if (!pinned.has(c.id) || locked(ctrl, c.id) !== true) break
         n += 1
       }
     }
@@ -150,6 +150,9 @@
   // where a band is, read from the rows on screen after a scroll or a change of rows.
   let line = $state<HTMLElement | null>(null)
   let mask = $state('')
+  // The footer (summaries, "+ Add row") keeps its buttons: the strip that takes the
+  // pointer stops where the footer starts, which the same measure reads.
+  let footGap = $state(0)
   $effect(() => {
     const box = ctrl.scrollContainer as HTMLElement | null
     const at = line
@@ -157,9 +160,13 @@
     let frame = 0
     const measure = () => {
       frame = 0
+      // The divider's own box: the line may be cut short above the footer, the divider is not.
+      const own = (at.parentElement ?? at).getBoundingClientRect()
+      const foot = box.querySelector('.sv-grid-foot')?.getBoundingClientRect()
+      footGap = foot && foot.height ? Math.max(0, own.bottom - foot.top) : 0
       const bands = box.querySelectorAll('.sv-grid-placeholder-failed')
       if (!bands.length) return void (mask = '')
-      const top = at.getBoundingClientRect().top
+      const top = own.top
       const head = top + (ctrl.headerHeight ?? 0)
       let stops = ''
       for (const b of bands) {
@@ -174,10 +181,13 @@
     const rows = new MutationObserver(soon)
     rows.observe(box, { childList: true, subtree: true, attributeFilter: ['class'] })
     box.addEventListener('scroll', soon, { passive: true })
+    const sized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(soon)
+    sized?.observe(box)
     soon()
     return () => {
       cancelAnimationFrame(frame)
       rows.disconnect()
+      sized?.disconnect()
       box.removeEventListener('scroll', soon)
     }
   })
@@ -199,10 +209,12 @@
       <div class="sv-pin-split-ghost" style:inset-inline-start={`${drag.x}px`} aria-hidden="true"></div>
       <div class="sv-pin-split-tip" aria-hidden="true">{label}</div>
     {/if}
-    <div class="sv-pin-split-line" bind:this={line} style:mask-image={mask || undefined} aria-hidden="true"></div>
+    <!-- With nothing pinned the line stands at the row numbers: it stops above the footer, not through "+ Add row". -->
+    <div class="sv-pin-split-line" bind:this={line} style:mask-image={mask || undefined} style:bottom={shownCount === 0 && footGap ? `${footGap}px` : undefined} aria-hidden="true"></div>
     <div
       class="sv-pin-split-hit"
       style:top={`${ctrl.headerHeight ?? 0}px`}
+      style:bottom={`${footGap}px`}
       style:pointer-events={through ? 'none' : undefined}
       role="separator"
       aria-orientation="vertical"

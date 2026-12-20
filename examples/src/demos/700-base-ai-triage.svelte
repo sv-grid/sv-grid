@@ -21,7 +21,7 @@
    * Then people review it. "Needs review" is a view filtered on Review. The
    * agent gets one wrong on purpose: "can't wait for Excel export" is a
    * feature request, not an urgent login problem. Set it right; your edit is
-   * written with `modified_by` = you. Approve runs an automation that sets
+   * written with `modified_by` = you. Approve is a button that sets
    * Review to Approved, and the record leaves the view.
    *
    * The agent here is a stand-in: keyword rules, so the demo runs without a
@@ -32,7 +32,7 @@
   import { onMount } from 'svelte'
   import { PGlite } from '@electric-sql/pglite'
   import { SvToaster } from '@svgrid/grid'
-  import { SvBase, baseSource, enableBase, setFieldUsers, type BaseAutomation, type BaseTable, type FieldUser } from '@svgrid/enterprise/base'
+  import { SvBase, baseSource, enableBase, setFieldUsers, type BaseTable, type FieldUser } from '@svgrid/enterprise/base'
   import { createSqlDataSource, type EntitySchema } from '@svgrid/enterprise'
   import { PEOPLE, usePeople } from '../shared/base-people'
 
@@ -125,19 +125,6 @@
     { value: 'Approved', color: '#16a34a' },
   ]
 
-  const AUTOMATIONS: BaseAutomation[] = [
-    {
-      id: 'approve',
-      name: 'Approve the triage',
-      enabled: true,
-      trigger: { type: 'button', field: 'approve' },
-      actions: [
-        { type: 'updateRecord', values: { review: 'Approved' } },
-        { type: 'notify', message: 'Approved: {Subject}', severity: 'success' },
-      ],
-    },
-  ]
-
   const needsReview = { kind: 'fieldFilter' as const, conjunction: 'and' as const, conditions: [{ column: 'review', kind: 'select' as const, op: 'is' as const, value: 'Needs review' }] }
 
   function build(): BaseTable[] {
@@ -152,7 +139,7 @@
           { field: 'category', header: 'Category', width: 140, fieldType: 'singleSelect', fieldProps: { options: CATEGORY } },
           { field: 'priority', header: 'Priority', width: 110, fieldType: 'singleSelect', fieldProps: { options: PRIORITY } },
           { field: 'review', header: 'Review', width: 130, fieldType: 'singleSelect', fieldProps: { options: REVIEW } },
-          { field: 'approve', header: 'Approve', width: 100, fieldType: 'button', fieldProps: { label: 'Approve', color: '#16a34a' } },
+          { field: 'approve', header: 'Approve', width: 100, fieldType: 'button', fieldProps: { label: 'Approve', color: '#16a34a', action: 'update', values: { review: 'Approved' } } },
           { field: 'reply', header: 'Draft reply', width: 300, fieldType: 'longText' },
           { field: 'modified_by', header: 'Last changed by', width: 160, fieldType: 'lastModifiedBy' },
           { field: 'customer', header: 'Customer', width: 200, fieldType: 'email' },
@@ -169,7 +156,6 @@
           createSqlDataSource({ schema, table: 'tickets', dialect: { placeholders: '$', ilike: true }, execute: (text, params) => run(text, params) }),
           { realtime },
         ),
-        automations: AUTOMATIONS,
         props: { rowAdder: false },
       },
     ]

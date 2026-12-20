@@ -26,6 +26,15 @@ async function open(page: Page, o: { grouped?: boolean; count?: number } = {}) {
   await page.locator(o.grouped ? 'button.sv-group-cell' : '.sv-grid-row', o.grouped ? {} : { hasText: 'Task 5' }).first().waitFor({ timeout: 60_000 })
   await page.evaluate(() => document.querySelectorAll('[data-svgrid-enterprise-upgrade]').forEach((n) => n.remove()))
 }
+
+/** Nothing is pinned until someone pins: the pin divider one column to the right pins the primary field. */
+async function pinFirst(page: Page) {
+  await page.locator('.sv-pin-split-hit').first().focus()
+  await page.keyboard.press('ArrowRight')
+  await page.locator('td[data-pinned="left"]').first().waitFor()
+  // Its focus ring is not the line under test.
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+}
 /** `change` run in the page on `window.__paged`. */
 const paged = (page: Page, change: string) => page.evaluate(`((p) => { ${change} })(window.__paged)`)
 async function middle(page: Page, selector: string) {
@@ -71,6 +80,7 @@ test.describe('SvGrid Base: a paged table and a teammate (real browser)', () => 
 
   test("a failed block's Retry under the pinned divider is the button's to the pointer", async ({ page }) => {
     await open(page)
+    await pinFirst(page)
     await paged(page, 'p.failFrom = 300')
     await page.evaluate(() => {
       const el = document.querySelector('.sv-grid-container')!
@@ -156,6 +166,7 @@ test.describe('SvGrid Base: a paged table and a teammate (real browser)', () => 
 
   test("the divider's line does not cross a failed block's band, and is drawn everywhere else", async ({ page }) => {
     await open(page)
+    await pinFirst(page)
     await paged(page, 'p.failFrom = 300')
     await page.evaluate(() => {
       const el = document.querySelector('.sv-grid-container')!

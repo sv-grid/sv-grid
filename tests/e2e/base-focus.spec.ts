@@ -1,7 +1,7 @@
 /**
  * E2E: where the keyboard goes when the control it was on goes away (keepFocus
  * and its neighbours), in SvGrid Base and the free grid:
- *  - comments, forms, the form builder, dashboards, filters, automations,
+ *  - comments, forms, the form builder, dashboards, filters,
  *    attachments and the inbox never drop focus to the body,
  *  - a cell editor that commits hands focus back to the grid,
  *  - a form takes the mouse, in its typed boxes and on its stars,
@@ -190,20 +190,6 @@ test.describe('Focus stays when its control goes', () => {
     await page.keyboard.press('Enter')
     await expect(remove).toHaveCount(0)
     await notOnBody(page)
-  })
-
-  test('Run now and removing a condition in an automation keep the keyboard in the dialog', async ({ page }) => {
-    await open(page)
-    await page.getByRole('button', { name: 'Automations' }).click()
-    const dialog = page.getByRole('dialog').first()
-    await dialog.waitFor()
-    const run = dialog.getByRole('button', { name: /Run now/ }).first()
-    if (await run.count()) {
-      await run.focus()
-      await page.keyboard.press('Enter')
-      await notOnBody(page)
-      await expect.poll(() => dialog.evaluate((d) => d.contains(document.activeElement))).toBe(true)
-    }
   })
 
   test('attachments: Remove by keyboard removes, the next tile takes focus', async ({ page }) => {
@@ -397,12 +383,13 @@ test.describe('A grouped grid is a treegrid', () => {
 })
 
 test.describe('The fill handle in a base', () => {
-  const columnOf = (page: Page, name: string) => page.evaluate((n) => [...document.querySelector('.sv-fbase-grid')!.querySelectorAll('.sv-grid-head th')].findIndex((t) => t.textContent?.trim().startsWith(n)), name)
-  const cell = (page: Page, row: number, col: number) => page.locator('.sv-fbase-grid .sv-grid-body tr').nth(row).locator('td').nth(col)
+  // By the field's id: a row and the header hold different spacer cells while columns scroll unpinned.
+  const columnOf = (page: Page, name: string) => page.evaluate((n) => [...document.querySelector('.sv-fbase-grid')!.querySelectorAll('.sv-grid-head th')].find((t) => t.textContent?.trim().startsWith(n))?.getAttribute('data-svgrid-header-col') ?? '', name)
+  const cell = (page: Page, row: number, col: string) => page.locator('.sv-fbase-grid .sv-grid-body tr').nth(row).locator(`td[data-col-id="${col}"]`)
   // A press on a handle just drawn belongs to the double-click on its cell: a person
   // takes longer than that to reach for it.
   const reach = (page: Page) => page.waitForTimeout(500)
-  async function drag(page: Page, toRow: number, col: number) {
+  async function drag(page: Page, toRow: number, col: string) {
     await reach(page)
     const handle = (await page.locator('.sv-grid-fill-handle').first().boundingBox())!
     const target = (await cell(page, toRow, col).boundingBox())!
@@ -426,6 +413,11 @@ test.describe('The fill handle in a base', () => {
 
   test('in the field a view sorts by, every filled record gets the value and one undo restores them', async ({ page }) => {
     await open(page)
+    // The deal names stay on screen while it scrolls: pin the primary field (nothing is pinned until someone pins).
+    await page.locator('.sv-pin-split-hit').first().focus()
+    await page.keyboard.press('ArrowRight')
+    await page.locator('td[data-pinned="left"]').first().waitFor()
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
     // All deals sorts by Value, highest first. Its handle is past the right edge until scrolled to.
     await page.evaluate(() => {
       let n = document.querySelector('.sv-fbase-grid .sv-grid-body') as HTMLElement | null
@@ -507,19 +499,6 @@ test.describe('axe on the surfaces the first passes missed', () => {
     await page.keyboard.press('Control+Enter')
     await page.locator('.sv-frv-item.is-comment').waitFor()
     expect((await faults(page)).filter((f) => f.includes('sv-frv'))).toEqual([])
-  })
-
-  test('the automations, with one selected', async ({ page }) => {
-    await open(page)
-    await page.getByRole('button', { name: 'Automations' }).click()
-    const dialog = page.getByRole('dialog').first()
-    await dialog.waitFor()
-    const pick = dialog.locator('.sv-bauto-pick').first()
-    if (await pick.count()) {
-      await pick.click()
-      await expect(pick).toHaveAttribute('aria-current', 'true')
-    }
-    expect((await faults(page)).filter((f) => f.includes('sv-bauto') || f.startsWith('heading-order'))).toEqual([])
   })
 
   test('a dashboard', async ({ page }) => {
@@ -639,13 +618,17 @@ test.describe('Focus never falls to the page', () => {
   })
 
   test('a calendar event deleted from its menu stays in the calendar', async ({ page }) => {
+    // The demo's deals close in October and November 2026 and the calendar opens on today's month: the clock is pinned there.
+    await page.clock.setFixedTime(new Date('2026-10-15T12:00:00'))
     await open(page)
     await openView(page, 'Closing calendar')
     await page.locator('.sv-sched-bar').first().focus()
     await page.keyboard.press('Shift+F10')
     await page.getByRole('menuitem', { name: 'Delete' }).click()
-    await page.getByRole('dialog').getByRole('button', { name: /^Delete/ }).click()
-    await page.getByRole('dialog').waitFor({ state: 'hidden' })
+    // The confirmation, not the evaluation notice (a dialog too).
+    const confirm = page.getByRole('dialog').filter({ has: page.getByRole('button', { name: /^Delete/ }) })
+    await confirm.getByRole('button', { name: /^Delete/ }).click()
+    await confirm.waitFor({ state: 'hidden' })
     await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('.sv-sched'))).toBe(true)
   })
 
@@ -930,9 +913,9 @@ test('a button of the view bar reached at 320 px is whole on screen', async ({ p
   await open(page, CRM, '.sv-btabs')
   await page.setViewportSize({ width: 320, height: 640 })
   await page.locator('.sv-gal-title').first().waitFor()
-  const button = page.locator('.sv-fvb').getByRole('button', { name: /automation/i }).first()
-  await page.locator('.sv-fvb').getByRole('button', { name: /Row height/ }).focus()
-  await page.keyboard.press('Tab')
+  // The last of the bar's buttons, past the right edge of a phone until it is reached.
+  const button = page.locator('.sv-fvb').getByRole('button').last()
+  await button.focus()
   await expect(button).toBeFocused()
   await expect.poll(() => button.evaluate((el) => el.getBoundingClientRect().right <= innerWidth)).toBe(true)
 })

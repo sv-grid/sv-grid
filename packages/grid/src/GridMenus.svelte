@@ -638,7 +638,8 @@
     {@const menuCol = allColumns.find((c) => c.id === menuColumnId)}
     {@const menuCanSort = menuCol?.getCanSort?.() ?? false}
     {@const menuSortLabels = menuCol ? getGridExtension()?.sortLabels?.(menuCol.columnDef) : null}
-    {@const menuLocked = !!getGridExtension()?.lockColumn?.(ctrl, menuColumnId)}
+    {@const menuLock = getGridExtension()?.lockColumn?.(ctrl, menuColumnId)}
+    {@const menuLocked = menuLock === true}
     {@const menuCanFilter = (menuCol?.columnDef.field != null || menuCol?.columnDef.customFilter != null) && (menuCol?.columnDef.filterable !== false)}
     {@const menuTab = ctrl.columnMenuTab}
     <div
@@ -734,7 +735,7 @@
           type="button"
           class="sv-grid-menu-item"
           role="menuitem"
-          aria-disabled={menuPinSide === "right" || menuLocked}
+          aria-disabled={menuPinSide === "right" || !!menuLock}
           onclick={() => pinColumnRight(menuColumnId)}
         >
           <span class="sv-grid-header-icon"

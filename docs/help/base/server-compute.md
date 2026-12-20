@@ -251,7 +251,8 @@ The module also exports the formula engine (`compileFormula`,
 
 ## Next
 
-- [Automations](./automations.md): the server runner, which acts on the same
-  records.
+- [SvBase](../web-components/sv-base.md): `onRecordsCreated`,
+  `onRecordsUpdated` and `onFormSubmitted`, where your app runs its own server
+  work on the same records.
 - [Permissions](./permissions.md): what each person may do in the base.
 - [Formulas](./formulas.md): every function a formula can use.

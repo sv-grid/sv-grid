@@ -1,8 +1,7 @@
 /**
  * E2E: SvGrid Base on a database.
  *  - demo 516 (Postgres in the page): a status change runs an UPDATE of that
- *    one column, an automation's change is written the same way, and a write
- *    the database refuses puts the cell back and says why in the tab bar;
+ *    one column, and a write the database refuses puts the cell back and says why in the tab bar;
  *  - demo 517 (Supabase, two windows): a change in one window shows in the
  *    other through realtime.
  */
@@ -31,12 +30,6 @@ test.describe('SvGrid Base on a database (real browser)', () => {
     await expect(page.locator('.pgbase-log li[data-who="base"]').first()).toContainText('UPDATE "tasks" SET "status" = $1 WHERE "id" = $2')
     await expect(page.locator('.pgbase-log li[data-who="base"]').first()).toContainText("'In progress', 't3'")
     await expect(page.locator('.sv-btabs-status')).toHaveText('All changes saved')
-
-    // An automation's change is written like an edit: Done ticks the box.
-    await setStatus(page, page, 'Launch email', 'Done')
-    await expect(page.locator('.pgbase-log li[data-who="base"]').first()).toContainText('UPDATE "tasks" SET "done" = $1 WHERE "id" = $2')
-    // The server automation for Done hears the write and emails the lead.
-    await expect(page.locator('.pgbase-sent')).toContainText('Launch email is done')
 
     await page.fill('#pgbase-sql', "alter table tasks add constraint not_blocked check (status <> 'Blocked') not valid")
     await page.locator('.pgbase-run button').click()

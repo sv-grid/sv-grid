@@ -142,7 +142,7 @@ const BASE_DATA = {
   supabase: 'Supabase - your project, live through Realtime',
 }
 // The SvGrid Base templates, exported by tools/base-template-sql.mjs into
-// templates/base/db/templates: tables, records, views and automations.
+// templates/base/db/templates: tables, records and views.
 const BASE_SAMPLES = {
   'project-tracker': 'Project tracker - tasks and milestones',
   'sales-crm': 'Sales CRM - deals, accounts and contacts',

@@ -139,6 +139,7 @@ A view is a name, a type and the settings it had when it was last left:
 |---|---|
 | `id`, `name`, `type` | `'grid'`, `'tree'`, `'kanban'`, `'calendar'`, `'timeline'`, `'gantt'`, `'gallery'`, `'chart'`, `'pivot'`, `'list'`, `'inbox'`, `'dashboard'` or `'form'` |
 | `state` | the grid's state: sorts, groups, the filter, hidden fields, order, widths, pinned columns |
+| `ownPins` | set when the view is kept: its pinned columns are the person's. A view without it that pins only the primary field (the grid did that by itself before 3.1.73) shows it unpinned |
 | `rowHeight`, `color` | the row height and how rows are colored |
 | `stackBy` | Kanban: the single select or user field the cards stack by |
 | `dateField`, `endField` | calendar and Gantt: the dates a record starts and ends on |
@@ -197,9 +198,11 @@ does: field defaults, the next autonumber, then what was typed, and
 ## The primary field
 
 `primaryField` names the field that is the record's name. It is always the
-first column and pinned, it cannot be hidden or deleted (the column menu does
-not offer it, the pin splitter stops at it), and it titles the expanded
-record, a gallery card and a calendar event.
+first column, it cannot be hidden or deleted (the column menu does not offer
+it), and it titles the expanded record, a gallery card and a calendar event.
+It is not pinned until someone pins: pinning any field pins the primary field
+too, before it, and unpinning the primary field unpins them all. It never
+pins to the right edge. A field dragged before it goes back after it.
 
 ```svelte
 <SvGrid {data} {columns} primaryField="task" />
@@ -245,7 +248,7 @@ A property the column sets itself wins over its type:
 | `barcode` | none; on a phone the cell has a scan button (the browser's BarcodeDetector, or an app's own scanner given with `setBarcodeScanner(() => Promise<string \| null>)`, which the view bar's Scan to find uses too) |
 | `checklist` | none; values are `{ id, text, done }[]` |
 | `color` | `default`; values are `'#rrggbb'` |
-| `button` | `label`, `color`, `url` (`{Field name}` filled from the row), or `onClick` set in code |
+| `button` | `label`, `color`, `action` (below), `url`, `values`, `doneLabel`, `template`, `recordAction`, `copy`, `when`, `ask`, `askText`, or `onClick` set in code |
 | `number` | `format` (`integer`, `decimal`, `currency`, `percent`), `precision` 0 to 8, `step` (the editor's spinner, default 1), `separators` (`local`, `comma-period`, `period-comma`, `space-comma`, `space-period`), `showThousands`, `abbreviation` (`none`, `thousand`, `million`, `billion`; not for percent), `allowNegative`, `default`; currency: `symbol`, `symbolPosition` (`before`, `after`); percent: `showBar`, `points` (values 0 to 100 instead of fractions) |
 | `duration` | `durationFormat` (`h:mm`, `h:mm:ss`, `h:mm:ss.S`, `h:mm:ss.SS`, `h:mm:ss.SSS`); values are seconds, typed as `1:30` or `1h 30m` |
 | `timeOfDay` | `timeFormat` (`12hour`, `24hour`), `showSeconds`, `default`; values are `'HH:MM'` (24 hour), `'HH:MM:SS'` with seconds |
@@ -277,6 +280,61 @@ negative where the field allows none, keeps the box open and says why under
 the cell. Pasting `$1,200.50` into the cell is read the same way. Columns
 with the older `currency` and `percent` field types keep working and open in
 the field editor as a number in that format.
+
+### Button
+
+A Button field draws a button in every record. What it does is its `action`:
+
+| `action` | What a press does | Its properties |
+| --- | --- | --- |
+| `link` (the default) | Opens a link. Web links open in a new tab, a link to this site (`/orders/7`) in the same tab, and `mailto:`, `tel:` and `sms:` in the app that takes them. Nothing else opens (no `javascript:` or `data:`) | `url`: text starting as a link does, with `{Field name}` filled in and URL-encoded (`https://maps.google.com/?q={Address}`), or else a formula, as Airtable's button takes one (`"mailto:" & {Email} & "?subject=" & ENCODE_URL_COMPONENT({Name})`, or `{Website}` for the link a field holds). A bare `example.com` is a web link |
+| `update` | Sets fields of the record, in one step that Ctrl+Z takes back | `values`: column id to value, written as a plain value for the field (an option's name, `today+7`, `{Task} done`); in a person field `me` is whoever presses. `doneLabel`: once the record holds the values the button shows a check and this label, and is not pressed again |
+| `template` | Fills the record's empty fields from one of the table's record templates; fields that have a value keep it | `template`: the template's id; `doneLabel` as above, once nothing is left to fill |
+| `recordAction` | Runs one of the app's record actions (`setRecordActions`): Print, Make a document | `recordAction`: its id |
+| `copy` | Copies text made from the record | `copy`: text with `{Field name}`, or a formula after `=` |
+| `duplicate`, `delete`, `open` | Duplicates the record, deletes it (after the usual question), or opens it | none |
+
+Every button also takes `when`, a condition (the view bar's filter, a
+`FieldFilter`): on records that do not match it is greyed out, and its tooltip
+says what it waits for, such as "Only when Status is any of Draft, Decide." `ask: true` asks before it runs (`askText` is the question, "Are you
+sure?" by default); a delete always asks. A person who may only read cannot
+press one that changes records (`update`, `template`, `duplicate`, `delete`),
+and a shared base runs none of them.
+
+`who` keeps the button to some people: user ids, and `field:<field>` for
+whoever a person field of the record names (`who: ['field:approver']`: only
+the request's approver presses Approve). A button that changes a field is
+also held to that field's "Who can edit": it is greyed out for someone who
+may not set the value on this record, with the field's lock as its tooltip.
+
+An open record (the record view, on a computer or a phone) shows the same
+button, pressed the same way: it asks first, shows its done label, and keeps
+to `when` and `who`. When it cannot be pressed there, the reason is written
+under it, since a phone shows no tooltip.
+
+Whatever the action, the app's `buttonHandler(tableId, columnId)` on `<SvBase>`
+runs after it, on the record as the action left it. A `link` button with no
+link to open runs the handler alone.
+
+Outside `<SvBase>`, in a plain grid, a button opens its link or copies its
+text; the actions that need a base's records are not offered.
+
+```ts
+const finish = {
+  field: 'finish',
+  header: 'Finish',
+  fieldType: 'button',
+  fieldProps: {
+    label: 'Mark done',
+    action: 'update',
+    values: { status: 'Done', closed: 'today', owner: 'me' },
+    doneLabel: 'Done',
+    when: { kind: 'fieldFilter', conjunction: 'and', conditions: [{ column: 'status', kind: 'select', op: 'isNot', value: 'Done' }] },
+    ask: true,
+    askText: 'Close this task?',
+  },
+}
+```
 
 Long text opens a panel over the cell with room for paragraphs: Enter
 starts a new line, Ctrl+Enter (Cmd+Enter), Tab or a click outside saves,
@@ -330,13 +388,18 @@ does on text, and Space or Enter on a checkbox cell ticks it.
 Records keep an option's name. Rename an option in the field editor and every
 record that holds it takes the new name, on a board its cards stay in the lane,
 and what names the option follows: a view's filter and condition colors, form
-logic, dashboard tiles, automations and the field's default. Remove an option and
+logic, dashboard tiles and the field's default. Remove an option and
 the editor says how many records hold it, next to Save; saving clears it from
 them, and their cards go to the Uncategorized lane. Ctrl+Z puts it all back. On a
 table in a database a rename is a write to each record that holds it, a block at
 a time, and the tab bar says how far it has got. The option's `id` is how a save
 tells a rename from a remove and an add; the editor gives one to any option
 that has none.
+
+An app that keeps its own data about an option (a rule that names it, a
+mapping) follows a rename, a merge or a removal with `setOptionChangeHandler(fn)`,
+and adds its own lines to the warning when someone deletes a field with
+`setFieldUses(fn)`.
 
 A select cell opens a panel over itself: the chosen options as pills (each
 with a remove button), a search box and the options. Typing filters them; a
@@ -610,15 +673,6 @@ base loads from it and writes every change back, a link to one record as a
 foreign key and a link to many through a junction table. See
 [Keep a base in a database](./base/data.md).
 
-## Automations
-
-A table's `automations` do things on their own when a record is created,
-changes, starts matching a condition, is sent with a form or has its button
-pressed, or at a scheduled time: update the record, create a record in any
-table and link it back, show a notice, color the record while it matches, or
-run an action your app adds. "Automations" in the view bar edits them and
-lists every run. See [Automations](./base/automations.md).
-
 ## Add a row
 
 `rowAdder` draws "+ Add row" under the last row. A click appends a row, scrolls
@@ -672,8 +726,8 @@ setRecordComments({
 
 The grid's [`pinSplitter`](./columns/column-pinning.md#drag-to-pin) works over
 field columns too: drag the divider at the edge of the pinned columns to pin
-more or fewer. With a `primaryField` it stops at the primary field, which
-stays pinned.
+more or fewer. With a `primaryField` the pinned columns start with it, and
+dragging the divider back to the start unpins them all.
 
 ```svelte
 <SvGrid {data} {columns} showRowNumbers pinSplitter primaryField="task" />

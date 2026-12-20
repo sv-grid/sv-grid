@@ -2155,7 +2155,7 @@
       "kind": "marketing",
       "player": true,
       "title": "Meet SvGrid Base: tables inside your Svelte app, on your own database",
-      "description": "Zazo presents SvGrid Base: field types, views, records, automations, and an app built from a Supabase project or any SQL database.",
+      "description": "Zazo presents SvGrid Base: field types, views, records, and an app built from a Supabase project or any SQL database.",
       "demo": null,
       "docsPage": "docs/help/base/quick-start.md",
       "anchor": "![From a database to an app",

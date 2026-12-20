@@ -110,6 +110,74 @@ What the link needs:
 `multiple: false` lets a deal pick one account. Leave it out and the field
 links many records; that is the type's default.
 
+### Colours, pins, groups, and the tables on the left
+
+The tabs are arranged as a browser's tabs. Everything below is offered to a
+person who may change the base's design (`canEditSchema`), never in a shared
+base.
+
+A table's `color` (any CSS colour) is a line of it along the top of its tab,
+as the open tab has; the tab itself stays plain. Tables without one keep the
+plain tabs.
+
+**The menu of any tab.** Right-click a tab (or press Shift+F10 on it, or click
+the open tab's arrow) for: Rename table, Duplicate table, Pin table or Unpin
+table, Move left and Move right, Add to a new group, Add to (each other
+group), Remove from group, and Delete table.
+
+**Order.** The order of the `tables` list is the order of the tabs. Drag a tab
+to its place; a line shows where it lands. Ctrl+Shift+Left and Right move the
+focused tab one place. Dragged inside a group the tab joins it; dropped on a
+group's outer edge a tab from outside stays outside, so a tab can sit between
+two groups; dropped on a group's label it joins that group, at its end.
+
+**Pins.** A pinned table (`pinned: true`) comes first, with a pin before its
+name, and stays in sight however far the other tabs scroll. Drag a tab next to
+a pinned one to pin it. A pinned table keeps its `section`: unpinned, it goes
+back to its group.
+
+**Groups.** A table's `section` puts its tab in a group with the others of that
+name. Along the top a group is a coloured label before its tabs, with a line of
+its colour under them; each group sits where its first table is. A click on the
+label folds its tabs away ("Clients +2"), remembered on the device; the open
+table stays in sight. Drag the label to move the whole group. Right-click it
+for its name, one of nine colours, and Ungroup (its tables stay, in no group).
+The colour is `sectionColor` on every table of the group; a group without one
+takes the colour of its first coloured table.
+
+**The list of all tables** (the arrow after the tabs) is the way to every table
+however many there are: the pinned ones, then the tables and groups in their
+order, each group under its name with a pencil for its name and colour. With
+more than seven tables a "Find a table" box narrows the list, and Enter opens
+the first match. Each row has a handle to drag it (by touch too), a pin, and the
+table's menu; Alt+Up and Alt+Down move the focused row, F2 renames it.
+
+With many tables, `tablesAt="left"` lists them on the left of the base instead,
+top to bottom, each with a square of its colour. The pinned tables are at the
+top, and a group's tables sit in under its heading on a line of its colour; the
+headings fold the same way. Up and Down go through the list, Ctrl+Shift+Up and
+Down move a table. The list of tables switches between "Show the tables on the
+left" and "Show the tables as tabs". A base narrower than 760 px keeps tabs.
+
+```svelte
+<SvBase
+  bind:tables
+  tablesAt={layout.at}
+  onTablesAt={(at) => save({ at })}
+  onTableOrder={(ids) => save({ order: ids })}
+  onTablePin={(tableId, pinned) => save({ tableId, pinned })}
+  onTableSection={(tableId, section, color) => save({ tableId, section, color })}
+  onTableGroup={(group, change) => save({ group, ...change })}
+/>
+```
+
+The callbacks say what to keep. `onTableOrder` has every table's id in the new
+order, after a drag, a move, a pin or a table put in a group. `onTableSection`
+has `color` when the group is new. `onTableGroup` has `{ name }`, `{ color }` or
+`{ ungroup: true }`. The new order, pins and groups also reach `onTablesChange`.
+They are not steps of the history: as in a browser, Undo leaves the tabs where
+they are.
+
 ## 2. Pick linked records
 
 Select an Account cell and press Enter, or double-click it. A dialog titled
@@ -156,8 +224,8 @@ deleted on one side drop out of the links on the other. A record added with
 "+ Add row", a form or a group's "+" is linked on both sides as soon as it
 exists.
 
-Automations hear these changes too: linking a deal from Accounts counts as a
-change to the deal's Account field. See [Automations](./automations.md#when).
+`onRecordsUpdated` hears these changes too: linking a deal from Accounts
+counts as a change to the deal's Account field.
 
 ### Pick only from a view
 
@@ -173,7 +241,7 @@ field's `pickFrom`, a view id:
 A table read from a server searches with the view's filter
 (`filterModel.expression`); a source that cannot apply it answers as before
 and the picker keeps that page to the view itself. A link written another
-way (a paste, the API, an automation) is not held to the view, as in
+way (a paste, the API) is not held to the view, as in
 Airtable. `baseFromAirtable` brings Airtable's "Limit record selection to a
 view" over as `pickFrom`; Airtable's API does not say a view's filter, so
 set it again on the imported view.
@@ -197,6 +265,51 @@ Close. It closes every open linked record, switches to the Accounts tab and
 expands the record there, where it can be edited. If the record was deleted
 in the meantime, the dialog says "This record is not in its table any
 more."
+
+### The linked records as a table in the record
+
+"In a record, show" in the link field's settings is "Their names" (the chips,
+as above) or "A table". With "A table", the expanded record shows the linked
+records as rows: the name first, then the first fields of the linked table, or
+the fields "Its columns and order" names a view of it for (that view's shown
+fields, in its order and sort, at most six). Files, buttons and the link back
+to this record are not columns.
+
+A text, number, currency, percent, date, single select, checkbox, rating,
+web address, e-mail or phone field is changed in place, written as an edit in
+the linked table's own grid is (undo, its activity, the server); any other
+field shows its value. The name opens the record, as a chip does.
+
+"Add to Training Tasks" under the rows asks for a name and makes the record
+linked at once: through this record's link when this record stores it, or
+with this record already in the new record's link back when the other table
+stores the link (a table read from a server). A team's record then lists the
+team's tasks to change and add to, while every task stays one record of the
+Training Tasks table.
+
+"Add buttons" in the same settings replaces that one button with up to three
+of your own, each with a name and the values a record made with it starts
+with, written as the field shows them (an option's name, `today+7`). A
+documents table linked to clients can have "Request a document" (Status
+Requested) and "Provide a document" (Status Provided). Tick "Open the new
+record" on a button to open the record it makes at once, to attach a file.
+
+"Link existing" opens the link picker, to link records the table already has,
+such as learning materials shared by many teams. The × at the end of a row
+takes that record out of the list: the link goes, and the record stays in its
+own table. Neither shows where this record cannot be changed.
+
+In code it is the field's `inRecord: 'table'`, `inRecordView`, a view id, and
+`inRecordAdds`, the buttons:
+
+```ts
+{ id: 'tasks', field: 'tasks', header: 'Training Tasks', fieldType: 'link', fieldProps: { table: 'tasks', inverse: 'team', inRecord: 'table', inRecordView: 'by-due',
+  inRecordAdds: [{ label: 'New task', values: { due: 'today+7' } }, { label: 'Homework', values: { kind: 'Homework' }, open: true }] } }
+```
+
+The linked table changes a record in place only with `write(rowId, field,
+value)` on its registration and adds only with `create(name, values)`;
+`<SvBase>` gives both to its own tables, by the person's rights there.
 
 ## 4. Add a third table
 
@@ -281,7 +394,8 @@ deal's value on the Deals tab and the account's numbers follow.
 | `aggregation` | Result |
 |---|---|
 | `SUM` | The total; values that are not numbers count as 0. The default |
-| `AVERAGE`, `MIN`, `MAX` | Over the values that read as numbers; empty when there are none |
+| `AVERAGE` | Over the values that read as numbers; empty when there are none |
+| `MIN`, `MAX` | The smallest or largest number; when no value is a number, the earliest or latest date (a "Last order" over the orders' dates), which shows and filters as a date |
 | `COUNT` | How many values are numbers |
 | `COUNTA` | How many values are not empty |
 | `COUNTALL` | How many linked records, empty values included |
@@ -295,7 +409,13 @@ writes its values, so a sum of dollar amounts shows "$78,000". Set
 `precision` (0 to 8) on the rollup and it keeps the symbol at that many
 decimals: "$78,000.00". A rollup with one of these four or with `COUNT`, `COUNTA`
 or `COUNTALL` is a number column: it right-aligns, and its footer offers Sum,
-Average and the other number summaries (step 7).
+Average and the other number summaries (step 7). A `MIN` or `MAX` over a date
+field is a date column instead.
+
+A rollup can read a field the other table works out: a customer's sales are a
+`SUM` over the orders' totals, each itself a rollup of the order's lines. When
+the other table is held on a server, the grid reads those records and adds up
+there, since the server has no column for a worked-out value.
 
 A count field takes only `linkField` and is the number of linked records
 that exist. That differs from a `COUNT` rollup, which counts the linked
@@ -563,6 +683,28 @@ If your records already carry a key under another name, set `getRowId` on
 the table, for example `getRowId: (row) => String(row.uuid)`. Links store
 whatever it returns.
 
+## A map of the base
+
+`BaseMap` draws every table as a box with its first 12 fields, a line from
+each link field to its table (named on the line) and a dotted line for each
+lookup, rollup and count through a link. The most linked table sits in the
+middle. Drag to move, scroll or use the buttons to zoom, click a table to
+open it, and "Download picture" saves it as a PNG:
+
+```svelte
+<script>
+  import { BaseMap } from '@svgrid/enterprise/base'
+</script>
+
+<div style="height: 70vh">
+  <BaseMap {tables} title="Projects" onOpen={(tableId) => (activeTable = tableId)} />
+</div>
+```
+
+`tables` is the base's tables as `SvBase` takes them. `mapLines(tables)`
+and `mapLayout(tables, lines)` give the lines and the positions for a map
+of your own.
+
 ## Pitfalls
 
 - **Loaded data is not repaired.** The base does not reconcile the two
@@ -573,7 +715,7 @@ whatever it returns.
   the other side from the table where the change was made. It does not fix
   the data on load because that would be a write nobody made:
   `onTablesChange` would fire, a table with a `source` would save to the
-  database, and automations would run on records the app just loaded. It
+  database, and `onRecordsUpdated` would run for records the app just loaded. It
   also cannot tell which side is right. Fix the data at its source, or sync
   it yourself before you pass it in.
 - **A missing field back means no syncing.** `inverse` must name a link field
@@ -600,7 +742,5 @@ whatever it returns.
 - [Forms](./forms.md): a form view whose link fields open the same picker.
 - [Keep a base in a database](./data.md): links as foreign keys and junction
   tables.
-- [Automations](./automations.md): create a record in another table and
-  link it back.
 - [Field types](../fields.md#tables-and-links): the reference for tables and
   links.

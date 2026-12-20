@@ -1,5 +1,5 @@
 {
-  "description": "A project tracker built with SvGrid Base for Svelte 5: a Tasks table and a Milestones table as tabs, linked both ways. Every task column is declared by field type: single and multiple select, date, rating, URL, email, currency, a checkbox and attachments. Each milestone lists its tasks with their average progress and budget. A thin status stripe marks each row, + after the last column creates fields, + Add task appends a row, and five automations close finished tasks, start work from a button, triage requests and flag overdue and blocked tasks.",
+  "description": "A project tracker built with SvGrid Base for Svelte 5: a Tasks table and a Milestones table as tabs, linked both ways. Every task column is declared by field type: single and multiple select, date, rating, URL, email, currency, a checkbox and attachments. Each milestone lists its tasks with their average progress and budget. A thin status stripe marks each row, + after the last column creates fields, + Add task appends a row, and a button starts work on a task.",
   "keywords": [
     "svelte data grid attachment field",
     "svelte grid add column dynamically",
@@ -25,8 +25,8 @@
       "answer": "No. URL, email and phone cells become links only for http(s), mailto and tel values; row 4's javascript:alert(1) stays plain text."
     },
     {
-      "question": "How do the automations work?",
-      "answer": "Each table has its own automations: when a record is created, changes, starts matching a condition, is sent with a form or has its button pressed, they update the record, create records, show notices or color it. Set a task to Done and it ticks Done and sets Progress to 100%; press Start and it moves to In progress from today. \"5 automations\" in the view bar edits them and lists every run."
+      "question": "What does the Start button do?",
+      "answer": "It is a button field with an update action: pressing Start sets the task to In progress and its start date to today, in one step that Ctrl+Z takes back."
     },
     {
       "question": "Which parts need @svgrid/enterprise?",

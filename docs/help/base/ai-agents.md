@@ -117,7 +117,7 @@ export const tables: BaseTable[] = [
       { field: 'priority', header: 'Priority', fieldType: 'singleSelect', fieldProps: { options: options(['Urgent', 'High', 'Normal', 'Low']) } },
       { field: 'review', header: 'Review', fieldType: 'singleSelect', fieldProps: { options: options(['Needs review', 'Approved']) } },
       { field: 'updated_by', header: 'Last changed by', fieldType: 'lastModifiedBy' },
-      { field: 'approve', header: 'Approve', fieldType: 'button', fieldProps: { label: 'Approve' } },
+      { field: 'approve', header: 'Approve', fieldType: 'button', fieldProps: { label: 'Approve', action: 'update', values: { review: 'Approved' } } },
       { field: 'reply', header: 'Draft reply', fieldType: 'longText' },
       { field: 'customer', header: 'Customer', fieldType: 'email' },
       { field: 'message', header: 'Message', fieldType: 'longText' },
@@ -130,15 +130,6 @@ export const tables: BaseTable[] = [
         name: 'Needs review',
         type: 'grid',
         state: { advancedFilter: { kind: 'fieldFilter', conjunction: 'and', conditions: [{ column: 'review', kind: 'select', op: 'is', value: 'Needs review' }] } },
-      },
-    ],
-    automations: [
-      {
-        id: 'approve',
-        name: 'Approve the triage',
-        enabled: true,
-        trigger: { type: 'button', field: 'approve' },
-        actions: [{ type: 'updateRecord', values: { review: 'Approved' } }],
       },
     ],
     source: baseSource(createSupabaseDataSource({ client, table: 'tickets', schema }), {
@@ -240,7 +231,7 @@ after a reload the base shows the records as they are, without them.
 Switch to **Needs review**. Where you disagree, change the field: your edit is
 written to the same table with `updated_by` set to you, and the record's
 activity shows it under your name, after the agent's. Press **Approve** on
-the rest: the automation sets Review to Approved and the ticket leaves the
+the rest: the button sets Review to Approved and the ticket leaves the
 view.
 
 ## AI fields
@@ -377,4 +368,3 @@ the record.
   database, a toast for each batch of changes, and an agent of your own.
 - [Keep a base in a database](./data.md#changes-made-elsewhere): how changes
   made elsewhere are read and marked.
-- [Automations](./automations.md): more than one button.

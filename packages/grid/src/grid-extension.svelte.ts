@@ -85,8 +85,12 @@ export type GridExtension = {
   rangeAction?: (ctrl: any, action: { kind: 'copy' | 'cut' | 'clear' | 'fill' | 'fillDown' | 'move' | 'entry'; drag?: any; toggled?: boolean; value?: unknown }) => boolean
   /** The column menu's sort labels for a column, e.g. ['1 → 9', '9 → 1'] (null: "ascending" / "descending"). */
   sortLabels?: (def: any) => readonly [string, string] | null | undefined
-  /** A column the menu may not pin, unpin or move to the other edge (a table's primary field). */
-  lockColumn?: (ctrl: any, columnId: string) => boolean
+  /**
+   * A column the menu may not pin, unpin or move to the other edge. `'right'`:
+   * only the right edge is closed to it, it pins left and unpins (a table's
+   * primary field, which leads whatever is pinned).
+   */
+  lockColumn?: (ctrl: any, columnId: string) => boolean | 'right'
   /** Items added to a column's menu (the menu loads on demand, so this costs the base nothing). */
   columnMenuItems?: (ctrl: any, columnId: string) => ReadonlyArray<GridExtensionMenuItem>
   /** Extra classes for the grid root, e.g. where marks are painted. */

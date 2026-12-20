@@ -128,8 +128,7 @@ to move it and a box to require it. Each change shows in the form behind the
 dialog and is kept in the view as `formTitle`, `formDescription`,
 `formSubmitLabel`, `formFields` and `formRequired`.
 
-For a form view, the view bar keeps the view menu, "Customize form" and, when the base runs
-automations, the Automations button. Hide fields, Filter, Sort, the record
+For a form view, the view bar keeps the view menu and "Customize form". Hide fields, Filter, Sort, the record
 count and search are gone.
 
 Without `formFields`, the form asks for every field a person can fill in:
@@ -142,7 +141,7 @@ view's `name`.
 
 ## 3. See what a sent form adds
 
-![What happens when a form is sent: the fields start with the defaults and each value goes through valueParser; Submit checks required fields, the email, URL and phone formats and the column's validate; the record gets its defaults and an id and is appended to the grid, then onRowAdd runs; onSubmit settles into Thank you or the error, and in a base it runs the "A form is sent" automations.](/docs-media/base-forms.svg)
+![What happens when a form is sent: the fields start with the defaults and each value goes through valueParser; Submit checks required fields, the email, URL and phone formats and the column's validate; the record gets its defaults and an id and is appended to the grid, then onRowAdd runs; onSubmit settles into Thank you or the error, and in a base it calls onFormSubmitted.](/docs-media/base-forms.svg)
 
 A form with nothing in any field does not send: it says "Fill in at least one
 field before you send this." and adds no record. A field filled by a default or
@@ -388,8 +387,9 @@ export async function PUT({ request, url }: { request: Request; url: URL }) {
 }
 ```
 
-Click the Resume box ("Add files") and the attachment dialog opens: pick,
-drop or paste a file, or paste a URL. Before uploading, the dialog checks
+Click the Resume box ("Add files") and the attachment dialog opens on the
+places to add from: choose, drop or paste a file, or add a link under
+Link (URL). Before uploading, the dialog checks
 the field's `maxFiles` (default 20), `maxSize` (default 25 MB) and
 `accept`, and lists each refused file with its name and the reason:
 "At most 1 file", "Larger than 10 MB", "Not an accepted type". A file added
@@ -419,7 +419,6 @@ candidate may set, and sets the team's fields itself:
 import { error, json } from '@sveltejs/kit'
 import { linkHref } from '@svgrid/enterprise/base'
 import { SOURCES } from '$lib/hiring'
-import { automations } from '$lib/server/automations'
 
 declare const db: {
   roleIsOpen: (id: string) => Promise<boolean>
@@ -465,8 +464,7 @@ export async function POST({ request }: { request: Request }) {
     // Never from the request: these belong to the team.
     stage: 'Applied', recruiter: null, applied: new Date().toISOString(),
   })
-  // Step 8: the "A form is sent" automations that run on the server.
-  await automations.formSubmitted('candidates', id, 'apply')
+  // Step 8: anything else your app does when a form is sent.
   return json({ id })
 }
 ```
@@ -478,54 +476,38 @@ To see new applications in the base without a reload, give the Candidates
 table a `source` with `realtime`:
 [Keep a base in a database](./data.md#changes-made-elsewhere).
 
-## 8. Run an automation when a form is sent
+## 8. Do something when a form is sent
 
-In the Automations dialog the trigger is "A form is sent", with a Form
-picker: "Any form of this table" or one form view. In code it is
-`formSubmitted`, and `view` names the form:
+`SvBase` calls `onFormSubmitted` after a form view adds its record. It gets
+the table's id, the new record and the form view's id, so your app can send a thank-you
+email, tell the team or call your own service:
 
-```ts
-import type { BaseAutomation } from '@svgrid/enterprise/base'
-
-export const candidateAutomations: BaseAutomation[] = [
-  {
-    id: 'new-application',
-    name: 'Announce a new application',
-    enabled: true,
-    trigger: { type: 'formSubmitted', view: 'apply' },
-    actions: [{ type: 'notify', message: 'New application from {Candidate}', severity: 'info' }],
-  },
-  {
-    id: 'thank-you-email',
-    name: 'Thank the candidate',
-    enabled: true,
-    runOn: 'server',
-    trigger: { type: 'formSubmitted', view: 'apply' },
-    actions: [
-      {
-        type: 'email',
-        to: '{Email}',
-        subject: 'We got your application',
-        body: 'Hi {Candidate}, thank you for applying. We reply within a week.',
-      },
-    ],
-  },
-]
+```svelte
+<SvBase
+  {tables}
+  onFormSubmitted={({ table, record, view }) => {
+    if (table === 'candidates' && view === 'apply') {
+      notifyTeam(`New application from ${record.name}`)
+    }
+  }}
+/>
 ```
 
-Put them on the table (`automations: candidateAutomations`). A form on its own
-needs one `<SvToaster />` from `@svgrid/grid` for the notice; inside a base it
-shows without one. In the base, a form view
-sends its record to the table's automations with the view's `id`. They need
-`<SvBase tables>`: with `data` and `columns` a form still adds records, but
-no automation runs.
+On a table with a `source`, a form view in a base waits for the database
+before it thanks: the button stays busy until the record's insert has
+answered, and `onFormSubmitted` is called only then. A record sent while the
+table is still being read is kept and written once the read has come (a
+read that fails writes it by the source at once), so nothing sent while a
+slow page opens is lost. When the insert is refused, the form says it could
+not save, keeps what was typed and sends it again on the next Submit.
 
-The public page has no base and no browser runner, so the endpoint in step 7
-tells the [automation server](./automations.md#on-the-server) after the
-insert. The view id there is whatever string your automations name. Only
-automations with `runOn: 'server'` run on the server. If it has not seen
-the record yet, it reads the table again first, and that reading also runs
-the table's "A record is created" server automations for the new record.
+A form on its own needs one `<SvToaster />` from `@svgrid/grid` for a notice;
+inside a base it shows without one. The callback needs `<SvBase tables>`: with
+`data` and `columns` a form still adds records, but `onFormSubmitted` is not
+called.
+
+The public page has no base in the browser, so the endpoint in step 7 does
+its own follow-up after the insert (an email, a message to the team).
 
 ## Show a field only for some answers
 
@@ -760,8 +742,8 @@ elsewhere), so the suggestions come then, not on every key.
 | `formLabels` | Column id -> the question asked for that field, as `labels` on `SvBaseForm` |
 | `formHelp` | Column id -> the help under that field, as `help` on `SvBaseForm` |
 
-A record the view sends reaches `onRowAdd`, `onTablesChange` and the
-`formSubmitted` automations, which get the view's `id`.
+A record the view sends reaches `onRowAdd`, `onTablesChange` and
+`onFormSubmitted`, which gets the view.
 
 ## What a screen reader and a browser get
 
@@ -828,17 +810,17 @@ message goes away when that field gets a new value.
 - **Automatic values come from the browser.** On the public page the hidden
   grid has no rows, so an autonumber is always 1, and a created time is the
   visitor's clock. Set them on the server.
-- **One form sets off two triggers.** In `<SvBase tables>`, a sent form runs
-  the "A record is created" automations, then the "A form is sent" ones. An
-  automation on each that does the same thing does it twice.
+- **One form sets off two callbacks.** In `<SvBase tables>`, a sent form calls
+  `onRecordsCreated`, then `onFormSubmitted`. If both do the same thing, it
+  happens twice.
 - **Uploads outlive abandoned forms.** A file is uploaded when it is added,
   so a candidate who adds a resume and leaves leaves a file behind. Remove
   stored files no record points to.
 
 ## Next
 
-- [Automations](./automations.md): the other triggers, and the server
-  runner the public page reports to.
+- [SvBase](../web-components/sv-base.md): the `onRecordsCreated`,
+  `onRecordsUpdated` and `onFormSubmitted` callbacks.
 - [Keep a base in a database](./data.md): give Candidates a source so
   applications show up for the team.
 - [Saved views](./views.md): the Kanban the recruiters work in, its stacks

@@ -51,19 +51,11 @@
    * insert, duplicate, hide or delete a field; changing a type converts the
    * values and says first how many cells would be cleared.
    *
-   * Automations (`automations` on the Tasks table), opened from "5
-   * automations" in the view bar:
-   *  - an overdue task (due before today, not Done) gets a red Due cell and a
-   *    notice;
-   *  - a task that turns Blocked raises a notice naming its assignee;
-   *  - setting Status to Done ticks Done and sets Progress to 100%;
-   *  - Start in the Kick off column sets the task In progress from today;
-   *  - a task sent with the Request a task form goes to Todo.
-   * The dialog edits them (When, Only for records where, Do) and lists every
-   * run with what each action did.
+   * Start in the Kick off column is a button field that sets the task In
+   * progress from today (`action: 'update'`).
    */
   import { SvToaster, type SvGridApi } from '@svgrid/grid'
-  import { SvBase, enableBase, type Attachment, type BaseAutomation, type BaseTable } from '@svgrid/enterprise/base'
+  import { SvBase, enableBase, type Attachment, type BaseTable } from '@svgrid/enterprise/base'
   import { installEnterprise } from '@svgrid/enterprise'
   import { usePeople } from '../shared/base-people'
 
@@ -187,7 +179,7 @@
     { field: 'task', header: 'Task', width: 230, fieldType: 'text' },
     { field: 'no', header: 'No', width: 92, fieldType: 'autoNumber' },
     { field: 'status', header: 'Status', width: 130, fieldType: 'singleSelect', fieldProps: { options: STATUS } },
-    { field: 'kickoff', header: 'Kick off', width: 104, fieldType: 'button', fieldProps: { label: 'Start', color: '#2563eb' } },
+    { field: 'kickoff', header: 'Kick off', width: 104, fieldType: 'button', fieldProps: { label: 'Start', color: '#2563eb', action: 'update', values: { status: 'In progress', start: 'today' } } },
     { field: 'tags', header: 'Tags', width: 190, fieldType: 'multiSelect', fieldProps: { options: TAGS } },
     { field: 'files', header: 'Files', width: 180, fieldType: 'attachment', fieldProps: { maxFiles: 10 } },
     { field: 'assignee', header: 'Assignee', width: 160, fieldType: 'user' },
@@ -205,60 +197,6 @@
     { field: 'done', header: 'Done', width: 80, fieldType: 'checkbox', fieldProps: { icon: 'check', color: '#20c933' } },
   ]
 
-  // What happens to tasks on its own, in the view bar's Automations. A
-  // condition is the view bar's filter; a message names fields as {Task}.
-  const notDone = { column: 'status', kind: 'select', op: 'isNot', value: 'Done' } as const
-  const statusIs = (value: string) => ({ kind: 'fieldFilter' as const, conjunction: 'and' as const, conditions: [{ column: 'status', kind: 'select' as const, op: 'is' as const, value }] })
-  const taskAutomations: BaseAutomation[] = [
-    {
-      id: 'overdue',
-      name: 'Overdue task',
-      enabled: true,
-      trigger: { type: 'recordMatches' },
-      condition: { kind: 'fieldFilter', conjunction: 'and', conditions: [{ column: 'due', kind: 'date', op: 'isBefore', value: { mode: 'today' } }, notDone] },
-      actions: [
-        { type: 'highlight', fields: ['due'], background: '#fee2e2', color: '#b91c1c' },
-        { type: 'notify', message: '{Task} is overdue: it was due {Due}', severity: 'error' },
-      ],
-    },
-    {
-      id: 'blocked',
-      name: 'Task blocked',
-      enabled: true,
-      trigger: { type: 'recordMatches' },
-      condition: statusIs('Blocked'),
-      actions: [{ type: 'notify', message: '{Task} is blocked ({Assignee})', severity: 'warning' }],
-    },
-    {
-      id: 'done',
-      name: 'Done closes the task',
-      enabled: true,
-      trigger: { type: 'recordUpdated', fields: ['status'] },
-      condition: statusIs('Done'),
-      actions: [
-        { type: 'updateRecord', values: { done: 'true', progress: '100%' } },
-        { type: 'notify', message: '{Task} is done', severity: 'success' },
-      ],
-    },
-    {
-      id: 'kickoff',
-      name: 'Start a task',
-      enabled: true,
-      trigger: { type: 'button', field: 'kickoff' },
-      actions: [{ type: 'updateRecord', values: { status: 'In progress', start: 'today' } }],
-    },
-    {
-      id: 'request',
-      name: 'Triage a request',
-      enabled: true,
-      trigger: { type: 'formSubmitted', view: 'form' },
-      actions: [
-        { type: 'updateRecord', values: { status: 'Todo', progress: '0%' } },
-        { type: 'notify', message: 'New request: {Task}' },
-      ],
-    },
-  ]
-
   // Saved views per table, as the view bar switches them. Each keeps its own
   // filter, sorts, groups, hidden fields, row height and colors from here on.
   let tables = $state.raw<BaseTable[]>([
@@ -268,7 +206,6 @@
       primaryField: 'task',
       data: tasks,
       columns: taskColumns,
-      automations: taskAutomations,
       views: [
         { id: 'all', name: 'All tasks', type: 'grid', color: { mode: 'field', field: 'status' } },
         { id: 'board', name: 'By status', type: 'kanban', stackBy: 'status' },
@@ -329,7 +266,7 @@
       onApiReady={onReady}
     />
   </div>
-  <!-- The automations' notices. -->
+  <!-- Notices and save errors. -->
   <SvToaster />
 </section>
 

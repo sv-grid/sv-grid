@@ -27,7 +27,7 @@
     {@render children()}
   </main>
 </div>
-<!-- Notices from automations and from saves the database refused. -->
+<!-- Notices from saves the database refused. -->
 <SvToaster />
 
 <style>

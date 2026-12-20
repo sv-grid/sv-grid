@@ -90,23 +90,16 @@ const needsReview: FieldView = {
 
 ## 4. Approve
 
-A button field and an automation on it. Approve sets Review to Approved, and
-the record leaves the view:
+A button field. Approve sets Review to Approved, and the record leaves the
+view:
 
 ```ts
-import type { BaseAutomation } from '@svgrid/enterprise/base'
-
 export const buttons = [
-  { field: 'approve', header: 'Approve', fieldType: 'button', fieldProps: { label: 'Approve' } },
-]
-
-export const automations: BaseAutomation[] = [
   {
-    id: 'approve',
-    name: 'Approve',
-    enabled: true,
-    trigger: { type: 'button', field: 'approve' },
-    actions: [{ type: 'updateRecord', values: { review: 'Approved' } }],
+    field: 'approve',
+    header: 'Approve',
+    fieldType: 'button',
+    fieldProps: { label: 'Approve', action: 'update', values: { review: 'Approved' } },
   },
 ]
 ```
@@ -196,6 +189,5 @@ UPDATE.
 
 - [Let an AI agent work in your base](./ai-agents.md): Supabase and Claude
   Code, end to end.
-- [Automations](./automations.md): conditions, webhooks and email.
 - [People, comments and files](./collaboration.md): the people list and the
   record's activity.

@@ -248,6 +248,58 @@ base is `editable`, Move to (a submenu of the lanes), Duplicate record and
 Delete record, which asks "Delete record?" first. A card with comments shows
 their count; click it to open the record at its comment box.
 
+### Customize board
+
+"Customize board" in the view bar sets what the board shows beyond its lanes.
+Each change shows at once and is kept in the view:
+
+```ts
+const board: FieldView = {
+  id: 'board', name: 'Status board', type: 'kanban', stackBy: 'status',
+  coverField: 'mockups',             // an attachment field: its first image on top of each card
+  coverFit: 'contain',               // the whole picture (default: cropped to fill)
+  cardSize: 'large',                 // wider lanes, a bigger picture, 4 lines of long text
+  swimlaneBy: 'team',                // rows: one band per team, in option order
+  cardFields: ['quarter', 'lead'],   // up to four, in place of the next three shown
+  dueField: 'target',                // a date badge, red once the day has passed
+  fadeField: 'updated',              // cards fade a little more each week since it
+  blockedField: 'blocked',           // a checkbox: a red corner and a Blocked badge
+  quickFilters: ['teams'],           // select fields as chips above the board
+  wipLimits: { 'In progress': 4 },   // the lane's count turns red past four
+}
+```
+
+`swimlaneBy` takes a single select or a one-person field other than `stackBy`.
+The bands follow its options (or the people of `setFieldUsers`), each with the
+full set of lanes, and a band folds from its header; "Uncategorized" shows only
+while a record has no value. Drop a card in another band and that field
+changes too, in the same undo step as the lane.
+
+A card shows each of its fields as the grid's cell does, a formula, lookup,
+rollup or count worked out for the record; a field with nothing in it is left
+off the card.
+
+`fadeField` reads a date, a Created time or a Last modified time. A Last
+modified time fades the cards nobody has changed, as Trello's card aging does:
+a little after a week, more after two and three, most after four, and a card
+shows at full strength under the pointer. A blocked card still moves. A
+`wipLimits` key is a lane's value (`''` for Uncategorized); the lane shows
+`5/4` in red past it. A lane folds to a slim strip when its header is clicked.
+
+A card with a `coverField` image shows it edge to edge above its title, 16:9
+on compact cards and 4:3 on large ones; a card without one has no picture
+(on a board drawn a window at a time it keeps an empty box, so every card
+stays one height). The cover field is not a line on the card too. A long or
+rich text on a card reads as its first lines, without the formatting: 2 on
+compact cards, 4 on large ones. Large cards make the lanes 340px wide
+(`--sg-board-lane-w-large`); on a phone they take the screen's width as
+the other lanes do.
+
+A board that reads its table a page at a time (a data source) keeps the lanes
+the server counts, so it has no rows or quick filters. Deleting a field the
+cards show says so first ("shows it on its cards"). A field id that is no
+longer in the table is left out.
+
 ## 5. A Gantt chart, and a timeline in lanes
 
 ```ts
@@ -278,6 +330,13 @@ them.
 Moving and resizing need `editable` on the base. Without it the calendar is
 read-only.
 
+Customize calendar in the view bar adds two things. `laneField` (a single
+select, person or link field) puts people or rooms side by side in Day and
+Week, a column for each value under each day; an event dragged to another
+column changes that field. `backlog: true` shows a "No date yet" list beside
+Day and Week with the records whose `dateField` is empty: drop one on a time
+and it takes that date (an hour long) and the column's value.
+
 A timeline puts the same bars in lanes: one row per value of `laneField`, so
 records that share a person, a property or a channel share a row, and the gaps
 between them show where there is room.
@@ -302,6 +361,12 @@ the others stay. A double-click in a lane adds a record there, in that lane.
 With a single select or a person field every option or person is a lane, empty
 or not; with a link field the lanes are the records the rows link to, named by
 the linked table's primary field.
+
+`dayStart` and `dayEnd` (whole hours, 0 to 24) set the hours a day shows, in a
+timeline's Day and a calendar's Day and Week: a tennis club open from 7 to 22
+sees `dayStart: 7, dayEnd: 22` instead of a day from midnight. Customize
+timeline and Customize calendar have them as **Hours shown**; **All day** takes
+them away.
 
 ## 6. Effort by team
 
@@ -344,6 +409,20 @@ then the fields the grid shows, each drawn as its cell draws it. Hide a field
 in this view and it leaves the cards; drag fields in Hide fields to reorder
 them. A click on a card opens the record. Without `coverField` the cards have
 no cover.
+
+A long text or rich text field reads on a card as the start of its text, one
+line per paragraph or list item, without the formatting: 2 lines on a small
+card, 3 on a medium one, 5 on a large one. Customize cards in the view bar sets
+the rest, and each choice is kept in the view:
+
+```ts
+const gallery: FieldView = {
+  id: 'mockups', name: 'Mockups', type: 'gallery', coverField: 'mockups',
+  cardSize: 'large',     // 'small' | 'medium' (default) | 'large'
+  coverFit: 'contain',   // the whole picture; default 'cover' crops it to fill
+  cardLabels: false,     // values without their field names
+}
+```
 
 ## 8. A request form
 
@@ -593,7 +672,7 @@ missing. The records stay records: every cell edits as in a grid, and the
 footer and the view bar count them all, folded or not.
 
 Building it by hand, every change is a write to `parentField`, so undo, the
-database and automations see a plain edit:
+database and `onRecordsUpdated` see a plain edit:
 
 - **Add subtask** on a row's menu, and the "+" at the end of its name: a record
   under it, last, opened for its name. **Enter** on that name keeps it and
@@ -817,8 +896,8 @@ column at any width.
 `phoneLayout` on `SvBase` moves the breakpoint (`phoneLayout={480}`), turns
 the cards on at every width (`true`) or keeps the grid (`false`).
 `phoneGrid="grid"` keeps a grid view a grid on a phone while the other views
-keep their phone layouts: a spreadsheet to scroll both ways, its first field
-pinned and drawn at most about two fifths of the width
+keep their phone layouts: a spreadsheet to scroll both ways, its first field,
+once pinned, drawn at most about two fifths of the width
 (`maxPinnedColumnWidth` on the grid, the field's own width kept), with "+"
 to add a record. A tap selects a cell and a second tap edits it.
 
@@ -854,6 +933,28 @@ closes the list, then clears the box. `search={false}` on `SvBase` leaves the
 box out. A shared base (`readOnly`) keeps it, over the tables and fields the
 share shows.
 
+Your app's own results can join the list after the tables, such as its pages
+or notes. `searchMore` is asked a moment after the last key, as a table read
+from a server is, and answers groups of hits; `onSearchMore` gets the group's
+name and the hit's id when one is picked by a click or Enter, and the list
+closes as it does for a record:
+
+```svelte
+<SvBase
+  {tables}
+  searchMore={async (q) => [{ name: 'Wiki pages', hits: await findPages(q) }]}
+  onSearchMore={(group, id) => openPage(id)}
+/>
+```
+
+Each hit is `{ id, title, text?, icon? }`, and a group may say its `total`
+("N more in Wiki pages"). The groups look like the tables' ones: the name as
+the heading, each hit's title (after its icon), and the query's words marked
+in `text`, cut around them, or in the title when there is no text. Up, Down
+and Enter reach them too. An answer to an older query is dropped, and one that
+fails leaves the tables' matches as they are. `searchMoreGroups` turns such an
+answer into the box's groups, for a search of your own.
+
 The same search runs without the box, for a command palette of your own or
 on a server:
 
@@ -883,11 +984,11 @@ grid has called `onApiReady`; the box does this for you.
 |---|---|---|
 | `'grid'` | `state`, `rowHeight`, `color` | Hide fields, Filter, Group, Sort, Color, Row height |
 | `'kanban'` | `stackBy`: a single select, or a user field with one person | Hide fields, Filter, Sort |
-| `'calendar'` | `dateField`, `endField` (optional), `color` | Hide fields, Filter, Sort, Color |
-| `'timeline'` | `dateField`, `endField`, `laneField` (a single select, person or link field), `zoom` (`day`, `week`, `month`, `year`), `color` | Hide fields, Filter, Sort, Color, Customize timeline |
+| `'calendar'` | `dateField`, `endField` (optional), `color`, `laneField` (optional), `backlog` (optional), `dayStart` and `dayEnd` (optional), `marks` (optional, the app's) | Hide fields, Filter, Sort, Color, Customize calendar |
+| `'timeline'` | `dateField`, `endField`, `laneField` (a single select, person or link field), `zoom` (`day`, `week`, `month`, `year`), `dayStart` and `dayEnd` (optional), `color` | Hide fields, Filter, Sort, Color, Customize timeline |
 | `'gantt'` | `dateField`, `endField`, `progressField`, `dependencyField`, `zoom`, `color` | Hide fields, Filter, Sort, Color, Customize Gantt |
 | `'tree'` | `parentField`: a link field to the same table | Hide fields, Filter, Sort, Color, Row height |
-| `'gallery'` | `coverField`: an attachment field | Hide fields, Filter, Sort |
+| `'gallery'` | `coverField`: an attachment field; `cardSize` (`small`, `medium`, `large`), `coverFit` (`cover`, `contain`), `cardLabels` | Hide fields, Filter, Sort, Customize cards |
 | `'chart'` | `chart`: `kind`, `x`, `y`, `aggregation` | Filter, Customize chart |
 | `'pivot'` | `pivot`: `rows`, `cols`, `values` (`{ agg, field }`) | Filter; its own bar for rows, columns and values |
 | `'list'` | `listFields`: the fields under each name | Hide fields, Filter, Group, Sort, Customize list |
@@ -912,7 +1013,10 @@ time one is shown. A timeline (`type: 'timeline'`) is the other kind of plan:
 records in lanes by `laneField`, several to a lane, as Airtable's Timeline view
 draws them; an Airtable Timeline view converts to it, and an Airtable Gantt to a Gantt. Its bars take the view's colors, `progressField` is a percent field drawn as each
 bar's fill, and `dependencyField` is a link field to the same table naming
-what each record waits for, drawn as arrows.
+what each record waits for, drawn as arrows. With a dependency field,
+`criticalPath: true` ("Show the critical path" in Customize Gantt) outlines the
+tasks that set the finish in red, and each other task's tooltip says how many
+days it can slip.
 
 A record's dates are its own: a drop on a Sunday stays on the Sunday. By keyboard a
 bar works as a calendar event does: Space picks it up, Left and Right carry it a day
@@ -1109,7 +1213,7 @@ away; a function that throws gives none.
 ## Your own actions on a record
 
 `setRecordActions` does the same for records: the app's actions show in a
-record's right-click menu (a grid row, a card) and at the top of the record
+record's right-click menu (a grid row, a gallery or board card) and at the top of the record
 view, and run with the table's id, the record's id and the record.
 
 ```ts
@@ -1133,6 +1237,219 @@ setRecordActions((tableId, record) =>
 )
 ```
 
+## A page for each record: Data and Details
+
+A record window has two tabs in its header. **Data** shows the record's
+fields. **Details** is the record's own page, written in the page editor the
+app gives (see [Your own page editor](#your-own-page-editor)). The page is
+kept in a rich text field of the table (`BaseTable.page.body`).
+
+SvGrid has no page editor of its own. With none given, a record window shows
+no Details tab: the page's text, icon and files are fields on Data like the
+others, and the table's `page` setting stays as it is, for when an editor is
+given.
+
+On a table without a page, whoever may change the table's design sees
+Details too: the first click makes a "Page" field and uses it. Records keep
+opening on Data (`page.opens: 'data'`) until the page settings (the icon beside
+the tabs, on Details) say to open them on Details. A dot on Details tells,
+from Data, that the record's page has text.
+
+An empty page offers templates under it when the app's editor has them
+(`hasPageTemplates()` true): the record window asks `pageTemplatesFor(tableId)`
+for the table's and shows them with the editor's `PageStart`. A pick puts its
+HTML in the page, and its emoji (`icon`) becomes the page's icon when the
+table keeps one.
+
+The speech bubble in a record's header hides the Activity panel (changes and
+comments), so the fields or the page take the whole width. It is kept on this
+device for every record (`setRecordActivityShown`, `recordActivityShown`).
+While hidden, the bubble counts the record's comments. A record opened to
+comment (`focus: 'comment'`) shows the panel anyway, that time only.
+
+Two tabs at the top of Activity, **Comments** and **Changes**, each with its
+count, show one or the other; the box to write a comment is on Comments only.
+The choice is kept on this device for every record (`setRecordActivityView`,
+`recordActivityView`); until someone picks one, a record opens on Comments.
+Going to a comment (from the page, a new one, or `focus: 'comment'`) shows
+Comments in that record without changing the choice.
+
+A splitter on Activity's left edge sets its width (200 to 560px; the arrow keys
+move it too); it is kept on this device (`setRecordActivityWidth`,
+`recordActivityWidth`), and a double click puts the default back.
+
+Beside the table (the record docked right), the arrow in the panel's header
+folds it into a narrow tab on the window's right edge, the record's name written
+down it; the table gets the room back. The tab follows the row picked in the
+grid. Clicking it, or opening a record, unfolds the panel
+(`recordDockFolded`, `setRecordDockFolded`). A double click on the panel's
+left edge (the one dragged to change its width) folds it too. The docked panel
+shows Activity at the right of the fields or the page, as the dialog does; the
+speech bubble hides it for the whole width.
+
+### Page options
+
+The "•••" button beside the tabs, on Details, opens the editor's
+`PageSettings` with the table's page setting. The record window does what the
+setting says: `page.font` (`'serif'` or `'mono'`, else the usual type) and
+`page.small` (small text) set the page's look; `page.locked` shows the pages
+read, not written, until someone who may change the table unlocks them (the
+page says so under its title, with **Unlock**); `page.opens` says which tab a
+record opens on.
+
+The menu also has the record window's actions and lines, for anyone who sees
+the page: **Page history** (when the editor keeps history), **Copy link**,
+**Duplicate page**, **Move to** (under another page of the table), **Export
+as Markdown** or **HTML**, **Print or save as PDF**, the page's words counted
+(the editor's `wordCount`) and who changed it last.
+
+### Comments on words, reminders, history
+
+- Comments on words: the editor's handle (given through `onReady`) shows the
+  words a comment is about (`showComment(id)`); a comment keeps them in
+  `RecordComment.anchor` and `quote`, and goes to the record's Activity.
+- Reminders: the editor calls `onReminders({ set: [{id, at, label}], clear: [id] })`
+  and the record window hands it on, with the table, the record and its title,
+  to the editor's `pageRemindersHook()`.
+- History: when the editor's `pageHistory()` gives a source, **Page history**
+  opens its `PageHistory`, and the version it puts back is a change of its own,
+  in Activity.
+
+### Your own page editor
+
+The app gives the page editor, to every record window or to one base:
+
+```ts
+import { setPageEditor } from '@svgrid/enterprise/base'
+import * as myPages from './my-page-editor/kit'
+
+setPageEditor(myPages) // every record window; setPageEditor(null): none, and no Details tab
+```
+
+```svelte
+<SvBase {tables} pageEditor={myPages} />
+```
+
+A base's `pageEditor` wins over `setPageEditor`. A kit (`PageEditorKit`) has
+what the record window draws a Details page with; the record window keeps the
+rest: the tabs, the cover and icon fields, sub-pages and their trail, comments,
+**Move to**.
+
+| Member | What the record window does with it |
+|---|---|
+| `loadEditor()` | Loads the block editor (`{ default: Component }`) when a page is first written in. Props: `html`, `onSave(html)`, `onUnavailable()`, `upload`, `preview`, `onError(message)`, `records` (`PageRecords`), `views`, `links`, `blockLink`, `recordRef` (`{id, title}`), `comments`, `onReminders`, `onReady(handle)`. A failed load leaves the page to the rich text field's editor. |
+| `PageBlocks` | Wraps the page's text, read or written (its `children`): the blocks' look. |
+| `PageSettings` | The "•••" menu. Props: `page`, `fields` (`{id, name, type}`), `canDesign`, `actions` (`{id, label, run}`), `info` (lines), `onChange(page)`, `onMakeBody()`, `onClose()`. |
+| `PageStart` | An empty page's templates. Props: `templates` (`PageTemplate[]`), `onPick(template)`. |
+| `PageHistory` | Earlier versions. Props: `source` (what `pageHistory()` gave), `ref` (`{tableId, rowId, field}`), `onClose()`, `onRestore(html)`. |
+| `EmojiPicker` | The page's icon. Props: `value`, `onPick(emoji or null)`, `onClose()`. |
+| `hasPageTemplates()`, `pageTemplatesFor(tableId)` | Whether an empty page offers templates, and which. |
+| `pageHistory()`, `pageRemindersHook()` | The history source and the reminders hook, or null. |
+| `frameEmbeds(root)`, `livePage(root)`, `blockById(root, id)`, `flashBlock(el)` | A page read without the editor: its embeds framed, its live parts drawn, a block found and shown. |
+| `drawLinkedView(box, ref)`, `pageViewsOf(tables)`, `viewRefOf(href)` | Views of the base's tables inside a page. |
+| `pageMarkdown(html, title)`, `wordCount(html)`, `printPage(title, html)`, `download(name, text, type)` | Export, the word count and printing. |
+
+`PageRecord`, `PageRecords`, `PageReminder`, `PageTemplate` and
+`PageEditorHandle` (what `onReady` hands back: `showComment(id)`) are exported
+with `PageEditorKit`. `richHtml` and `richCellHtml` (a rich text value as safe
+HTML) are exported for such an editor too.
+
+Up to 3.2, SvGrid had a page editor of its own, read when no app gave one.
+3.3.0 removed it: `SvPageEditor`, `setPageTemplates`, `setPageHistory`,
+`setPageReminders`, `drawLinkedView`, `pageViewsOf`, `readingStep` and the
+editor's types are gone, and ProseMirror and `temml` are no longer peers.
+
+## Repeating records on a calendar, timeline or Gantt
+
+The app decides which records repeat ("every Monday", "the 1st of each
+month"). `setRecordSeries` hands calendar, timeline and Gantt views the upcoming
+occurrences that are not records yet. A view draws them lighter than records,
+with a dashed outline. A screen reader says "upcoming" after each one. The
+record itself still shows on its own date.
+
+```ts
+import { setRecordSeries, refreshRecordSeries } from '@svgrid/enterprise/base'
+
+setRecordSeries({
+  // Occurrences whose dates fall in [from, to]. values are by field id.
+  occurrences: (tableId, from, to) => api.repeats(tableId, from, to), // [{ rowId, day: '2026-12-07', values: { due: '2026-12-07' } }]
+  open: (tableId, occ) => openRepeat(tableId, occ),
+  move: async (tableId, occ, scope, values) => { await api.moveRepeat(tableId, occ, scope, values); refreshRecordSeries(tableId) },
+  remove: async (tableId, occ, scope) => { await api.skipRepeat(tableId, occ, scope); refreshRecordSeries(tableId) },
+})
+```
+
+- A view asks for the dates on screen. It asks again when those dates change,
+  a moment after the table's records change, and on `refreshRecordSeries()`.
+  It keeps only the latest answer, and a failed answer draws nothing.
+- An occurrence shows only while its record is in the view, so the view's
+  filter hides it too. On a table read a part at a time, a calendar reads the
+  repeating records by id through the view's filter, so a record dated before
+  the dates on screen still shows its copies.
+- A Gantt draws the copies on the repeating record's own line, for the dates
+  the chart shows. A click or Enter calls `open`. They are not dragged or
+  deleted there.
+- A click or Enter calls `open`. A drag (or a resize) calls `move`, and the
+  Delete key or Delete in its menu calls `remove`. Before a move or a delete
+  the view asks "This event", "This and following" or "All events", and
+  `scope` is `'occurrence'`, `'following'` or `'series'`.
+- `values` for a move is written the way a moved record is written: a date
+  field without a time as `'YYYY-MM-DD'` (the end is the last day), a date
+  with a time as an ISO instant, and on a timeline dropped in another lane,
+  the lane field too. The occurrence stays where it was until the app reads
+  again.
+- A person who may not edit can see and open occurrences. They cannot move
+  or delete them.
+
+`setRecordSeries(null)` takes them away.
+
+When the app changes records through a request of its own (a button, a
+panel like the one `open` shows) and hands the page the new record through
+the table's `realtime`, it marks the change `mine: true`. The page puts it in
+like any change and never shows it as changed by someone else.
+
+## Marks on the days of a calendar
+
+Some days matter without being records: the next period and the fertile days
+in a cycle tracker, the day a machine is due for its service, a pet's next
+vaccination. The app works them out. `setCalendarMarks` hands a calendar view
+those marks for the days on screen. The view tints each day in the mark's
+color, draws its icon, and shows its word where a run of days starts. Expected
+days are striped. A legend above the calendar says what each color means, and
+a click on a kind hides it.
+
+```ts
+import { setCalendarMarks, refreshCalendarMarks } from '@svgrid/enterprise/base'
+
+setCalendarMarks({
+  // The marks of the days in [from, to]. view.marks is the view's own setting, kept with it.
+  marks: (tableId, view, from, to) => api.marks(tableId, view.id, from, to),
+  // [{ day: '2027-01-08', label: 'Period', color: '#e64980', icon: 'M12 2C9 7...', expected: true },
+  //  { day: '2026-12-19', note: 'Day 12 of your cycle' }]
+})
+```
+
+- Only a view with `marks` is asked, unless the provider's `has(tableId, view)`
+  says otherwise. SvGrid keeps `marks` with the view and never reads it: it is
+  the app's setting, such as which field a forecast starts from.
+- A view asks for the dates on screen. It asks again when those dates change,
+  a moment after the table's records change, and on `refreshCalendarMarks()`.
+  It keeps only the latest answer, and a failed answer draws nothing.
+- Month draws a ribbon along each run of days with the same word and names,
+  with the icon and the word once, and tints the days faintly. A shorter mark
+  inside a longer run is a badge on its ribbon. The phone's month
+  tints the day button. Week and Day show the word on the day's heading. The
+  agenda lists a marked day even with no events on it.
+- A timeline view (and a calendar with lanes, which shows as one) tints each
+  marked day behind every lane and writes its word under the day headings.
+- `note` is a sentence about one day ("Day 12 of your cycle"). It shows in
+  the cell and is not in the legend.
+- `icon` is an SVG path in a 24 by 24 box. Anything else is not drawn.
+- A screen reader says the marks after the day, and "expected" after an
+  expected one.
+
+`setCalendarMarks(null)` takes them away.
+
 ## Pitfalls
 
 - **A new view from "Create" starts with `color: { mode: 'none' }`**, so it
@@ -1154,6 +1471,5 @@ setRecordActions((tableId, record) =>
 - [Forms](./forms.md): required fields, the thank-you screen and forms
   outside the base.
 - [Collaboration](./collaboration.md): comments, people and who changed what.
-- [Automations](./automations.md): conditions written with this same filter.
 - [Keep a base in a database](./data.md): load the tables from Postgres,
   Supabase or your API and write every change back.

@@ -18,16 +18,6 @@
    *  - Task <-> Tag goes through `task_tags`: adding a tag inserts a row
    *    there, removing one deletes it.
    *
-   * Automations ("3 automations" in the view bar):
-   *  - in the browser: Done ticks the box when a task's Status becomes Done.
-   *    Its change is written like an edit: the log shows a second UPDATE.
-   *  - on the server (`createAutomationServer`, here in the page standing in
-   *    for your server): a task that turns Blocked posts to the team chat
-   *    through a webhook whose URL names a secret, and a task set to Done
-   *    emails the lead. The server hears every write to the database, so they
-   *    also run for a change made with Run SQL. What they sent is listed under
-   *    "Sent by the server", and their runs show under Runs in the dialog.
-   *
    * "Run SQL" changes the database behind the base's back, the way another
    * user would; the source's `realtime` tells the base, which reads the table
    * again and shows what moved. Try:
@@ -41,7 +31,7 @@
   import { onMount } from 'svelte'
   import { PGlite } from '@electric-sql/pglite'
   import { SvToaster } from '@svgrid/grid'
-  import { SvBase, baseSource, createAutomationServer, enableBase, type AutomationServer, type BaseAutomation, type BaseTable } from '@svgrid/enterprise/base'
+  import { SvBase, baseSource, enableBase, type BaseTable } from '@svgrid/enterprise/base'
   import { createSqlDataSource, type EntitySchema } from '@svgrid/enterprise'
   import { usePeople } from '../shared/base-people'
 
@@ -124,8 +114,8 @@
 
   // ---- Every statement, for the log ------------------------------------------------
 
-  /** Who ran a statement: the base, the server (its automations), or you with Run SQL. */
-  type Who = 'base' | 'server' | 'you'
+  /** Who ran a statement: the base, or you with Run SQL. */
+  type Who = 'base' | 'you'
   type Entry = { n: number; sql: string; params: unknown[]; ms: number; who: Who; error?: string }
   let log = $state<Entry[]>([])
   let n = 0
@@ -142,8 +132,6 @@
       entry.ms = Math.round(performance.now() - started)
       // The count query beside each read adds nothing to read here.
       if (!sql.startsWith('SELECT COUNT(')) log = [entry, ...log].slice(0, 40)
-      // The server hears the writes it did not make itself.
-      if (!entry.error && who !== 'server') heardWrite(sql)
     }
   }
 
@@ -152,37 +140,6 @@
   const realtime = (onChange: () => void) => {
     listeners.add(onChange)
     return () => listeners.delete(onChange)
-  }
-
-  // ---- The server ---------------------------------------------------------------
-  // In an app this is your server: a SvelteKit route or a worker with the same
-  // tables and sources, told of each change by createKitHandlers' audit hook
-  // or a database webhook. Here it hears every write that reaches Postgres.
-
-  let server: AutomationServer | null = null
-  type Sent = { n: number; kind: 'Chat' | 'Email'; to: string; text: string }
-  let sent = $state<Sent[]>([])
-  let sentN = 0
-  // The team chat's webhook: it gets a JSON message.
-  const chatFetch = (async (url: string, init?: RequestInit) => {
-    const text = String(JSON.parse(String(init?.body ?? '{}')).text ?? '')
-    sent = [{ n: ++sentN, kind: 'Chat' as const, to: new URL(url).host, text }, ...sent]
-    return new Response('{}', { status: 200 })
-  }) as unknown as typeof fetch
-
-  const waiting = new Set<string>()
-  /** A write reached the database: the server reads that table again. */
-  function heardWrite(sql: string) {
-    const m = /^\s*(?:update|insert\s+into|delete\s+from)\s+"?(\w+)"?/i.exec(sql)
-    const table = m?.[1]?.toLowerCase()
-    if (!server || !table || !['tasks', 'projects', 'tags'].includes(table) || waiting.has(table)) return
-    waiting.add(table)
-    setTimeout(async () => {
-      waiting.delete(table)
-      const runs = (await server?.tableChanged(table)) ?? []
-      // What it changed reaches the base the way another user's change would.
-      if (runs.some((r) => r.steps.some((s) => s.action === 'Update record' || s.action === 'Create record'))) for (const on of listeners) on()
-    }, 0)
   }
 
   const sql = (table: keyof typeof SCHEMAS, who: Who) =>
@@ -198,36 +155,6 @@
   ]
 
   let tables = $state.raw<BaseTable[]>([])
-
-  const statusIs = (value: string) => ({ kind: 'fieldFilter' as const, conjunction: 'and' as const, conditions: [{ column: 'status', kind: 'select' as const, op: 'is' as const, value }] })
-  const AUTOMATIONS: BaseAutomation[] = [
-    {
-      id: 'done',
-      name: 'Done ticks the box',
-      enabled: true,
-      trigger: { type: 'recordUpdated', fields: ['status'] },
-      condition: statusIs('Done'),
-      actions: [{ type: 'updateRecord', values: { done: 'true' } }],
-    },
-    {
-      id: 'chat',
-      name: 'Tell the team about a blocked task',
-      enabled: true,
-      runOn: 'server',
-      trigger: { type: 'recordMatches' },
-      condition: statusIs('Blocked'),
-      actions: [{ type: 'webhook', url: 'https://chat.example.com/hooks/{secret:CHAT_HOOK}', body: '{"text": "{Task} is blocked. Assignee: {Assignee}"}' }],
-    },
-    {
-      id: 'mail',
-      name: 'Email the lead when a task is done',
-      enabled: true,
-      runOn: 'server',
-      trigger: { type: 'recordUpdated', fields: ['status'] },
-      condition: statusIs('Done'),
-      actions: [{ type: 'email', to: 'lead@example.com', subject: '{Task} is done', body: '{Task} in {Project} was marked done.' }],
-    },
-  ]
 
   function build(who: Who): BaseTable[] {
     return [
@@ -257,7 +184,6 @@
           },
           realtime,
         }),
-        automations: AUTOMATIONS,
         props: { rowAdder: { label: 'Add task', defaults: () => ({ status: 'Todo', done: false }) } },
       },
       {
@@ -293,16 +219,6 @@
       db = new PGlite()
       await db.exec(SCHEMA)
       tables = build('base')
-      // The server reads the same tables through sources of its own.
-      server = createAutomationServer({
-        tables: build('server'),
-        secrets: { CHAT_HOOK: 'T0DEMO-hook' },
-        fetch: chatFetch,
-        sendEmail: (m) => {
-          sent = [{ n: ++sentN, kind: 'Email', to: m.to.join(', '), text: `${m.subject}: ${m.text}` }, ...sent]
-        },
-      })
-      await server.prime()
       ready = true
     } catch (e) {
       failed = e instanceof Error ? e.message : String(e)
@@ -345,7 +261,6 @@
         containerHeight="100%"
         columnAdder={false}
         fieldMenu
-        serverRuns={async () => server?.runs ?? []}
       />
     </div>
     <div class="pgbase-bottom">
@@ -359,7 +274,7 @@
       <ol class="pgbase-log" aria-label="SQL the base ran">
         {#each log as e (e.n)}
           <li class:is-error={!!e.error} data-who={e.who}>
-            {#if e.who !== 'base'}<span class="pgbase-who">{e.who === 'server' ? 'Server' : 'You'}</span>{/if}
+            {#if e.who !== 'base'}<span class="pgbase-who">You</span>{/if}
             <code>{e.sql}</code>
             {#if e.params.length}<span class="pgbase-params">[{paramsText(e.params)}]</span>{/if}
             <span class="pgbase-ms">{e.error ? e.error : `${e.ms} ms`}</span>
@@ -367,14 +282,6 @@
         {/each}
       </ol>
     </div>
-    <aside class="pgbase-sent" aria-label="Sent by the server">
-      <h3>Sent by the server</h3>
-      {#each sent as s (s.n)}
-        <p><span class="pgbase-kind">{s.kind}</span> <span class="pgbase-to">{s.to}</span><br />{s.text}</p>
-      {:else}
-        <p class="pgbase-none">Set a task to Blocked or Done.</p>
-      {/each}
-    </aside>
     </div>
   {/if}
   <SvToaster />
@@ -385,17 +292,7 @@
   .pgbase-base { flex: 1 1 auto; min-height: 380px; display: flex; flex-direction: column; }
   .pgbase-wait, .pgbase-error { margin: 0; padding: 24px 0; color: var(--sg-muted, #64748b); }
   .pgbase-error { color: var(--sg-danger, #dc2626); }
-  .pgbase-bottom { flex: 0 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 10px; }
-  @media (max-width: 900px) { .pgbase-bottom { grid-template-columns: 1fr; } }
-  .pgbase-sent {
-    height: 196px; overflow: auto; padding: 10px 12px; box-sizing: border-box; font-size: 12px;
-    border: 1px solid var(--sg-border, #e2e8f0); border-radius: var(--sg-radius-lg, 10px);
-    background: var(--sg-header-bg, var(--sg-bg, #fff)); color: var(--sg-fg, #0f172a);
-  }
-  .pgbase-sent h3 { margin: 0 0 6px; font-size: 12px; color: var(--sg-muted, #64748b); font-weight: 600; }
-  .pgbase-sent p { margin: 0 0 8px; line-height: 1.4; }
-  .pgbase-kind { font-weight: 700; }
-  .pgbase-to, .pgbase-none { color: var(--sg-muted, #64748b); }
+  .pgbase-bottom { flex: 0 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .pgbase-db {
     flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px;
     border: 1px solid var(--sg-border, #e2e8f0); border-radius: var(--sg-radius-lg, 10px);
@@ -425,7 +322,6 @@
   .pgbase-params { color: var(--sg-muted, #64748b); overflow-wrap: anywhere; max-width: 35%; }
   .pgbase-ms { flex: none; color: var(--sg-muted, #64748b); }
   .pgbase-who { flex: none; padding: 0 5px; border-radius: 4px; font-size: 11px; border: 1px solid var(--sg-border, #cbd5e1); color: var(--sg-muted, #64748b); }
-  .pgbase-log li[data-who='server'] code { color: var(--sg-muted, #64748b); }
   .pgbase-log li.is-error { flex-wrap: wrap; }
   /* A refused statement: the database's message on a line of its own. */
   .pgbase-log li.is-error .pgbase-ms { flex: 1 0 100%; color: var(--sg-danger, #dc2626); }

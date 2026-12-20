@@ -111,11 +111,6 @@ tamper-evident.
 Base holds records in your database and runs inside your app, so PHI in it falls
 under your own safeguards. What to decide before PHI goes in:
 
-- **Webhooks.** A webhook action sends record fields to its URL, and an automation
-  can run in the browser or on your server. Any receiver of PHI needs a BAA with
-  you. Review the automations of a table as you would an integration.
-- **Email.** An email action goes through your `sendEmail`. Email is rarely a place
-  for PHI, and an automation can name any field.
 - **AI fields.** They send the fields their prompt names to your `AIProvider`. Section 3
   applies to them as it does to the helpers.
 - **Attachments.** A preview fetches the attachment's URL from the reader's browser.

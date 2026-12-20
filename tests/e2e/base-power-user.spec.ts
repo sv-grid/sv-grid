@@ -115,6 +115,8 @@ test('Apply stays in reach in Edit fields on a short screen', async ({ page }) =
   await page.getByRole('button', { name: 'Edit fields' }).click()
   const apply = page.getByRole('button', { name: /^Apply to/ })
   await apply.waitFor()
+  // The evaluation notice sits in the same corner; it is not what this measures.
+  await page.evaluate(() => document.querySelectorAll('[data-svgrid-enterprise-upgrade]').forEach((n) => n.remove()))
   const box = (await apply.boundingBox())!
   expect(box.y + box.height).toBeLessThanOrEqual(800)
   const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.closest('button')?.textContent?.trim() ?? '', [box.x + box.width / 2, box.y + box.height / 2])

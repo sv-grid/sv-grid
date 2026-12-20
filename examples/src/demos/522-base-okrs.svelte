@@ -10,10 +10,6 @@
    *
    * Views: key results grouped by objective, the confidence board, progress
    * by objective as a chart, and the weekly check-in grid.
-   *
-   * Automations ("2 automations" in the view bar of Key results):
-   *  - a key result that falls Off track turns red and raises a notice;
-   *  - one that reaches its target is marked Achieved and celebrated.
    */
   import { SvToaster } from '@svgrid/grid'
   import { SvBase, enableBase, type BaseTable } from '@svgrid/enterprise/base'
@@ -92,30 +88,6 @@
         { id: 'by-objective', name: 'By objective', type: 'grid', color: { mode: 'field', field: 'confidence' }, state: { grouping: ['objective'] } },
         { id: 'board', name: 'Confidence', type: 'kanban', stackBy: 'confidence' },
         { id: 'checkin', name: 'Weekly check-in', type: 'grid', state: { hiddenColumns: ['objective', 'start', 'unit'], sorting: [{ id: 'updated', desc: false }] } },
-      ],
-      automations: [
-        {
-          id: 'off-track',
-          name: 'Off track',
-          enabled: true,
-          trigger: { type: 'recordMatches' },
-          condition: { kind: 'fieldFilter', conjunction: 'and', conditions: [{ column: 'confidence', kind: 'select', op: 'is', value: 'Off track' }] },
-          actions: [
-            { type: 'highlight', background: '#fee2e2', color: '#991b1b' },
-            { type: 'notify', message: '{Key result} is off track ({Objective})', severity: 'error' },
-          ],
-        },
-        {
-          id: 'achieved',
-          name: 'Target reached',
-          enabled: true,
-          trigger: { type: 'recordMatches' },
-          condition: { kind: 'fieldFilter', conjunction: 'and', conditions: [{ column: 'progress', kind: 'number', op: 'gte', value: 1 }] },
-          actions: [
-            { type: 'updateRecord', values: { confidence: 'Achieved', updated: 'today' } },
-            { type: 'notify', message: 'Achieved: {Key result}', severity: 'success' },
-          ],
-        },
       ],
       props: { rowAdder: { label: 'Add key result', defaults: () => ({ start: 0, current: 0, target: 1, confidence: 'On track', updated: day(0) }) } },
     },

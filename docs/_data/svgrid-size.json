@@ -1,12 +1,12 @@
 {
   "readme": "Written by packages/grid/scripts/measure-size.mjs --json (pnpm size --json). Gzip level 9 of the minified Vite library build with Svelte external. Read by tools/lib/competitor-facts.mjs; never edit by hand.",
-  "measuredAt": "2026-11-21",
-  "version": "3.0.37",
+  "measuredAt": "2026-12-19",
+  "version": "3.0.44",
   "entries": {
     "full": {
       "baseGzipKb": 97.9,
       "cssGzipKb": 11.7,
-      "lazyGzipKb": 209.8
+      "lazyGzipKb": 210.2
     },
     "headless": {
       "baseGzipKb": 3.2,

@@ -700,8 +700,8 @@ that order within each section:
   row passes `row: null`. The group header (its first record), the
   expanded record, a form, and gallery and Kanban cards pass
   `{ value, row, column }` with `row` shaped as the grid's,
-  `{ id, original }`; in a form `id` is `''`. A linked record's preview,
-  automation messages and alert text pass the plain record as `row`. The
+  `{ id, original }`; in a form `id` is `''`. A linked record's preview
+  and alert text pass the plain record as `row`. The
   footer summary and the
   chart view's axis and tooltips pass `{ value }` alone.
 - **On a card, editing is off.** In a base's gallery and Kanban views,

@@ -255,6 +255,30 @@ record leave the view's filter, the record says "This row is not in the
 grid's view any more." and the footer "Not in view (12 records)". Previous
 and next still work: they move to the records that were before and after it.
 
+### Where the record opens
+
+Three buttons in the record's header pick where it opens, and the choice is
+kept on the device (`localStorage`):
+
+- **Open in the middle**: a dialog over the grid, as before.
+- **Open beside the table**: a panel on the right that leaves the grid
+  usable. The base (`.sv-fbase-tables`, or the grid's root) gives up the
+  panel's width, and the panel starts where the base starts, under the app's
+  own bar. Picking another row in the grid (a click, the arrow keys) shows that
+  record in the panel. Its left edge is dragged, or moved with the arrow keys,
+  to set the width (360 to 900 px, 480 at first). Escape closes it. It is not
+  modal: the focus is not held in it.
+- **Open full page**: the dialog fills the window.
+
+Below 760 px of window width the record always opens in the middle. Records
+opened from a link chip keep their own dialog over the others.
+
+```ts
+import { recordDock, setRecordDock, setRecordDockWidth } from '@svgrid/enterprise/base'
+
+setRecordDock('right') // what this device opens records as from now on
+```
+
 App code opens a record with the grid api that `onApiReady` hands it:
 
 ```ts
@@ -285,7 +309,7 @@ With one table (`data` and `columns`) they are kept per grid. A comment is
 a `RecordComment`, and a store is two functions:
 
 ```ts {nocheck}
-export type RecordComment = { id: string; rowId: string; tableId?: string; text: string; at: number; by?: string; mentions?: string[]; files?: Attachment[]; internal?: boolean }
+export type RecordComment = { id: string; rowId: string; tableId?: string; text: string; at: number; by?: string; mentions?: string[]; files?: Attachment[]; internal?: boolean; replyTo?: string; resolved?: { at: number; by?: string } }
 
 export type RecordCommentContext = { tableId?: string; api: unknown }
 
@@ -297,6 +321,8 @@ export type RecordCommentStore = {
   onMention?: (event: MentionEvent) => void
   files?: boolean
   internal?: boolean
+  replies?: boolean
+  resolve?: (rowId: string, comment: RecordComment, resolved: boolean, api: unknown, context: RecordCommentContext) => void
 }
 ```
 
@@ -319,6 +345,57 @@ import { setRecordComments, type RecordComment } from '@svgrid/enterprise/base'
 
 const kept: RecordComment[] = []
 setRecordComments({ list: () => kept, add: (_rowId, comment) => kept.push(comment), files: true, internal: true })
+```
+
+### Votes on comments
+
+A store with `vote` shows **Up** and **Down** under every comment, with how
+many voted each way and, on hover, who. A person has one vote on a comment
+and none on their own: pressing their vote again takes it back, and the
+other one replaces it. The comment comes to `vote` with its new `votes`
+(`{ up?: string[], down?: string[] }`, user ids), and the vote (`'up'`,
+`'down'` or `null`). Without a store, votes are kept in the page; a store
+without `vote` shows none.
+
+```ts
+import { setRecordComments, type RecordComment } from '@svgrid/enterprise/base'
+
+let kept: RecordComment[] = []
+setRecordComments({
+  list: () => kept,
+  add: (_rowId, comment) => kept.push(comment),
+  vote: (_rowId, comment) => (kept = kept.map((c) => (c.id === comment.id ? comment : c))),
+})
+```
+
+### Replies and resolved threads
+
+A store with `replies: true` gets **Reply** under each comment. The comment
+box then says who it answers, and the answer comes to `add` with `replyTo`:
+the id of the first comment of the thread, so an answer to an answer joins
+the same thread. An answer to an internal note is internal too. The record
+view shows the answers under the comment, oldest first; an answer whose
+comment is gone shows on its own.
+
+A store with `resolve` gets **Resolve** under each thread. A resolved thread
+folds to one line, its first words and who resolved it, with **Show** to read
+it again and **Reopen** to take the mark off. `resolve` hears the thread's
+first comment, with `resolved: { at, by }` when it was resolved and without
+it when it was opened again, and `true` or `false`. Without a store, both are
+kept in the page.
+
+```ts
+import { commentThreads, setRecordComments, type RecordComment } from '@svgrid/enterprise/base'
+
+let kept: RecordComment[] = []
+setRecordComments({
+  list: () => kept,
+  add: (_rowId, comment) => (kept = [...kept, comment]),
+  replies: true,
+  resolve: (_rowId, comment) => (kept = kept.map((c) => (c.id === comment.id ? comment : c))),
+})
+// The threads of a record, as the record view draws them.
+const { top, replies } = commentThreads(kept)
 ```
 
 ### Saved replies
@@ -515,6 +592,28 @@ setMentionHandler((e: MentionEvent) => {
 })
 ```
 
+#### Links to your own pages
+
+A web address typed in a comment is drawn as a link. `setMentionLinks` lets
+`@` link your app's own pages too, such as notes or documents: they come under
+the people in the comment box, and under the records in a record's page.
+Picking one writes `@Name` in the box; the comment keeps it as a link token,
+`[Name](href)`, drawn as a link. Only web addresses and paths of the same site
+are links; anything else stays text.
+
+```ts
+import { setMentionLinks } from '@svgrid/enterprise/base'
+
+setMentionLinks((query) =>
+  notes
+    .filter((n) => n.title.toLowerCase().includes(query.toLowerCase()))
+    .map((n) => ({ id: n.id, name: n.title, href: `/notes/${n.id}`, icon: '📝', kind: 'Note' })),
+)
+```
+
+`mentionText` gives a link back as `@Name` (the box edits it as a pick), and
+`parseMentions` returns it as `{ link, text }`.
+
 `mentioned` lists each person once, in the order they first appear,
 including the author when they mention themselves. Someone not in
 `setFieldUsers` comes with the name written in the token. A hook that throws
@@ -638,12 +737,54 @@ const photo = {
 
 `fieldProps.upload` sets an uploader for one column instead of the app's.
 
+### More places to add files from
+
+"Add files" lists where files come from: the person's device (choose or
+drop), a link, the camera on a phone, and any sources the app adds with
+`setAttachmentSources`: Google Drive, Dropbox or your own storage, each
+through its own picker. A source answers the files chosen, in any of three
+forms: a `File` (uploaded through the uploader, with progress), a file to
+fetch first (`{ name, size?, type?, load(signal) }`: it shows as a tile at
+once, and `load` brings it), or an attachment kept as it is (a link).
+
+```ts
+import { setAttachmentSources, type AttachmentSource } from '@svgrid/enterprise/base'
+
+const drive: AttachmentSource = {
+  id: 'drive',
+  label: 'Google Drive',
+  icon: '/icons/drive.svg',
+  hint: 'A copy of each file is kept here.',
+  // When the dialog opens: load the picker's script, so a click opens it at once.
+  prepare: () => loadDrivePicker(),
+  // Called straight from the click, so a sign-in window it opens is not blocked.
+  async pick({ accept, multiple, max, signal }) {
+    const picked = await openDrivePicker({ accept, multiple, max, signal })
+    return picked.map((f) => ({ name: f.name, size: f.size, load: (s) => downloadFromDrive(f.id, s) }))
+  },
+}
+setAttachmentSources([drive])
+```
+
+The same checks as a file from the device apply to every answer (`maxFiles`,
+`maxSize`, `accept`), and a file fetched with `load` is checked again once it
+is here. While a source's picker is open, Escape and a click outside belong
+to the picker: the dialog stays open. A `pick` that throws shows its message
+under the source's name. `fieldProps.sources` sets the list for one column.
+
 ### What the user sees
 
 The cell shows images as thumbnails and other files as chips with the
-extension and the name, as many as the column width holds, then "+N". Enter
-or a double click opens the dialog: add files with "Add files", by dropping,
-by pasting files, or by pasting a URL into "or paste a URL". Each upload is a
+extension and the name, as many as the column width holds, then "+N". The
+first click selects the cell, as on any cell; then a click on a thumbnail or
+a chip opens that file full size, as Airtable does:
+pictures large, PDFs in the page, films and sounds in the browser's player,
+anything else with Download; Previous and
+Next (or the arrow keys) go through the cell's files, Escape closes. Enter
+or a double click opens the dialog. An empty cell opens on the places to add
+from (Your device, Link (URL), the app's sources); a cell with files shows
+them, with "Add files" for more. Files can also be dropped or pasted
+anywhere in the dialog, and a pasted URL is added as a link. Each upload is a
 tile with its percent and a bar; Done reads "Uploading 2..." and stays
 disabled until they finish. Tiles can be dragged to reorder, or moved with
 Alt+Left and Alt+Right; Delete removes one. Cancel or Escape leaves the cell
@@ -659,11 +800,19 @@ cell goes away (scrolled out, or the table switched) are aborted through
 `signal`.
 
 Enter on a tile, or a click on its picture, opens the preview: images inline,
-PDFs in an iframe, anything else as its name with a Download link. Left and
-Right step through the files. A PDF is framed only when the page could read its
+PDFs in an iframe, films (mp4, webm, mov, ogv) and sounds (mp3, wav, m4a,
+ogg, aac) in the browser's own player, anything else as its name with a
+Download link. Left and Right step through the files, except inside a player,
+where they seek. For a film to start fast and jump ahead, and to play at all in
+Safari, your storage should answer byte ranges (`Range`, 206). A PDF is framed only when the page could read its
 bytes and they are a PDF, so your storage has to allow the page's origin with CORS
 (`Access-Control-Allow-Origin`). A file it cannot read, or one that is not a PDF
 whatever it calls itself, offers its Download link instead.
+
+In the grid, one click on a picture in a cell opens the same preview and selects
+the cell with it. A file's chip fills most of its cell, so it works like a link:
+the first click selects the cell, and a click on the chip of the selected cell
+opens the file. A double-click still opens the cell's editor.
 
 ## 7. Track who changed what
 
@@ -684,7 +833,7 @@ none. The time is an ISO string; the person is the current user's id. With
 nobody signed in, the time still moves and the person stays as it was. A
 commit that leaves the value as it was (an editor opened and closed with
 Enter) is not an edit: nothing is stamped and `onCellValueChange` does not
-fire. An automation's `updateRecord` moves the time but not the person.
+fire.
 
 The stamp is written into the row before `onCellValueChange` fires, so the
 event's `row` already holds it. If you save cell by cell, the event names
@@ -692,6 +841,72 @@ only the edited column: send the stamps along, or have the server write
 `updated_at` and `updated_by` from its own clock and session, which a
 browser cannot fake. With `onTablesChange` or a table `source` ([Keep a base
 in a database](./data.md)) the stamps travel with the rest of the row.
+
+### Time in status
+
+A `timeInStatus` field shows how long each record has had the value of a
+single select: "40 min", "5 hours", "3 days". `statusField` names the
+select's column id:
+
+```ts
+{ field: 'inStatus', header: 'Time in status', fieldType: 'timeInStatus', fieldProps: { statusField: 'status' } }
+```
+
+Its value is the ISO time the status last changed, and the cell shows the
+time since then. A change to the status in the base sets it to now; a new
+record starts at its creation time. It is read-only and computed: give the
+value from your server when you load the rows (the time of the record's
+last status change in your audit log, or its creation time), and do not
+save it back. Filters, sorts and summaries treat it as a date, so "is
+before one week ago" finds what has waited more than a week.
+
+## Who else is here
+
+Tell the base who else has a record open and the record view names them at
+the top: "Ana is also looking at this record." The base says which record
+it shows through `opened`; send that to your server and ask it who else is
+on the same record:
+
+```ts
+import { setRecordPresence, presenceChanged } from '@svgrid/enterprise/base'
+
+let others: Array<{ id: string; name: string; table: string; record: string }> = []
+setRecordPresence({
+  // { tableId, rowId } when a record opens, null when it closes.
+  opened: (where) => tellServer(where),
+  // Never the signed-in person.
+  here: ({ tableId, rowId }) => others.filter((o) => o.table === tableId && o.record === rowId),
+})
+
+// Each time your server answers (a poll every 15 seconds, or a socket):
+others = answer.people
+presenceChanged()
+```
+
+`setRecordPresence(null)` takes it away. Errors in your functions are
+caught: the record opens either way.
+
+## A warning before closing
+
+When someone sets a status to done by hand (a single select whose value is
+Done, Closed, Paid, Resolved and the like, or a checkbox named so: the same
+words celebrations use) while the record still has open work, the base asks
+"Close it anyway?" first:
+
+- a `checklist` field with items not ticked: "2 of 5 items in Steps are
+  still open.";
+- a link field to records that are not done, when its header reads like a
+  dependency (Depends on, Waits for, Blocked by, After, Needs, and the
+  Bulgarian words for them): "It waits for Order tiles (Depends on), not
+  done yet."
+
+"Keep it open" puts the value back; "Close anyway" keeps it. It asks only
+for a single change made with the keyboard or the mouse in the last few
+seconds, so pastes, imports and your own code never stop on it. It is off until you turn it on with `setClosingCheck(true)` (from
+`@svgrid/enterprise/base`); then a field opts out with
+`fieldProps: { closingCheck: false }`.
+`openReasons(ctrl, row, statusColumnId, statusDef)` gives the same list for
+checks of your own.
 
 ## Protected fields
 
@@ -718,6 +933,36 @@ What the protection covers, for the person in front of the page:
 - a board stacked by the field (its cards do not move) and a calendar or
   timeline whose dates it holds (its events do not drag);
 - an import into the table, which does not offer the field as a target.
+
+### Whoever the record names, and only some choices
+
+An entry `field:<field>` names whoever a person field of the record holds
+(a person field, or Created by), record by record. With `editorChoices`, a
+choice field holds only those choices for the people named: everyone else
+picks the other choices, and cannot change a record that has one. That is
+an approval: only the request's approver approves or declines it.
+
+```ts
+const columns = [
+  { field: 'approver', header: 'Approver', fieldType: 'user' },
+  { field: 'status', header: 'Status', fieldType: 'singleSelect', fieldProps: {
+    options: [{ value: 'Open' }, { value: 'Approved' }, { value: 'Declined' }],
+    editors: ['field:approver'],
+    editorChoices: ['Approved', 'Declined'],
+  } },
+  { field: 'budget', header: 'Budget', fieldType: 'currency', fieldProps: { editors: ['u1', 'field:approver'] } },
+]
+```
+
+The cell, the record view and the choice picker ask each record: the picker
+leaves out the choices a person may not pick, and the lock says "Only
+whoever is in Approver can choose Approved or Declined." In the base, Edit
+field > Who can edit its values > Only these people lists the table's
+person fields as "Whoever is in Approver", and a choice field offers "Only
+for some choices". A question about the field as a whole (a board's lanes,
+an import) cannot know the record, so it lets the change through to your
+server, which decides. A `canEditField` check of your own gets the record
+as its third argument.
 
 A field's name, type and options stay editable: protection is about the
 values. A new record still takes its group's value, so "+" on a group still
@@ -756,7 +1001,7 @@ share link your app serves, pass `readOnly`:
 What it closes:
 
 - cells and the record view: no typing, pasting, fill handle, Delete or
-  checkbox clicks, and buttons do not run automations;
+  checkbox clicks, and buttons do nothing;
 - the record menu keeps Expand record and Copy; the field menu keeps Filter,
   Group, Hide and Color rows by this field;
 - no "+ Add row", no "+" column, no "+" on a group, and the selection bar
@@ -765,7 +1010,6 @@ What it closes:
   timeline's events do not drag, and a day picked adds no record;
 - the tab bar has no table menu, no renaming, no Add table, no import, no
   trash, no undo, and no Download as SQL; it shows a "View only" badge;
-- no Automations button, and scheduled automations do not run in the page;
 - comments are read, and the box to write one is gone;
 - form views are not shared.
 
@@ -818,9 +1062,7 @@ holds the time, the current user's id, the column, the new value and the one
 before it, and the record view writes it as "Ana Ruiz changed Status" over the
 old value and the new one as the cell shows them, or "(cleared)". Undo and redo
 are noted too, as "You undid a change to Status" and "You redid a change to
-Status", so the log ends on what the record holds. A field an automation's `updateRecord` sets is
-noted under the automation's name: "Automation: Done ticks the box changed
-Done".
+Status", so the log ends on what the record holds.
 
 A change someone else made in the database, read in through a table's
 `realtime` source, is noted too, under the name in the record's
@@ -858,17 +1100,32 @@ setRecordHistory({
 ```
 
 A change is `{ at, by, columnId, value, from? }` (`at` in milliseconds,
-`by` a user id from `setFieldUsers`), plus `automation` for a change an
-automation made, `via` for a proposal someone accepted ("CRM agent (accepted
-by Ana)"), and `through` for a change a person made through an app as
+`by` a user id from `setFieldUsers`), plus `via` for a proposal someone
+accepted ("CRM agent (accepted by Ana)"), and `through` for a change a person made through an app as
 themselves, an AI chat client say ("Ana via Claude"). The record view
 shows what `list` gave with this session's changes it does not have yet;
 give back the `at` that `add` received, and a change shows once. A change
 made elsewhere and read in through `realtime` is not passed to `add`:
 whoever made it keeps it.
 
+### Restore an earlier value
+
+A change that knows what the field held before (`from`) has **Restore**
+under it. It writes `from` back through the grid's edit path, as typing it in
+the cell would: one undo step, the field's validation and protection, and a
+new change in the activity. It shows only to someone who may edit that field,
+and only while the field holds something else; a link to other records or a
+file list is left out, since a history keeps their names, not their ids.
+
 `historyOf(ctrl, rowId)` gives a record's history as the record view shows
 it, for a panel of your own. `setRecordHistory(null)` goes back to memory.
+
+`setRecordChangesShown(false)` keeps a record's changes out of its Activity
+altogether: the comments alone, with no Changes tab, also for edits made in
+the open record. For someone the changes are not for, a client portal's
+client say; `setRecordChangesShown(true)` brings them back.
+`setRecordRestore(false)` keeps the changes but takes **Restore** away from
+under them: someone who may read them, but not undo the team's changes.
 
 ## The record menu
 
@@ -908,13 +1165,13 @@ card's right-click menu has Expand record and Comment, and with `editable`
   keeps its own comments and activity, even when two bases on one page use
   the same table ids. Your comment store gets the table id and nothing about
   the base: if two bases share one store and their table ids, key the store
-  by something of your own as well. With `serverIds: true` a new record
-  keeps the page's id until the table loads again; re-key its comments when
-  the insert returns.
+  by something of your own as well. With `serverIds: true` your history,
+  comment, presence and saved-reply stores get a new record by the id the
+  database gave it, once the insert answers; until then the record view asks
+  them nothing for it, and its Comment button waits.
 - **`'@me'` is whoever runs the filter.** Before `setCurrentUser` it
-  matches no one; the grid filters again once a user is set. In an
-  automation's condition it is the person whose edit set it off, and on the
-  server runner, where nobody is signed in, it matches no one.
+  matches no one; the grid filters again once a user is set. On a server,
+  where nobody is signed in, it matches no one.
 - **A URL's type is its extension.** Under `accept: 'image/*'` a URL with no
   extension is refused, and a URL's size is checked only when it is known.
   The browser checks are for the user; check types and sizes on the server
@@ -937,4 +1194,3 @@ card's right-click menu has Expand record and Comment, and with `editable`
 - [Forms](./forms.md): let people outside the team add records.
 - [Your own field type](./custom-field-type.md): a cell of your own, with the
   grid's `ctrl` to open records from it.
-- [Automations](./automations.md): tell the assignee when a task is blocked.
