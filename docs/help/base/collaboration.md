@@ -279,6 +279,26 @@ import { recordDock, setRecordDock, setRecordDockWidth } from '@svgrid/enterpris
 setRecordDock('right') // what this device opens records as from now on
 ```
 
+### For people outside the team
+
+A base shown to clients or guests (a client portal) can leave out what only
+a team uses. Two switches, off until you turn them on, for every base on the
+page:
+
+- `setRecordLight(true)`: the record view has no buttons for where it opens,
+  no previous and next buttons with "3 of 9", no "Read-only" note by each
+  field, no fields hidden in the grid, and no field that is empty and cannot
+  be filled in. Its comment box says "Leave a comment", without "@ to mention".
+- `setGridCards(true)`: a grid view draws its records as cards on a computer
+  too, as it does on a phone (a grouped grid as the phone's grouped list).
+
+```ts
+import { setRecordLight, setGridCards } from '@svgrid/enterprise/base'
+
+setRecordLight(true)
+setGridCards(true)
+```
+
 App code opens a record with the grid api that `onApiReady` hands it:
 
 ```ts
