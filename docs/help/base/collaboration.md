@@ -289,6 +289,8 @@ page:
   no previous and next buttons with "3 of 9", no "Read-only" note by each
   field, no fields hidden in the grid, and no field that is empty and cannot
   be filled in. Its comment box says "Leave a comment", without "@ to mention".
+  The app's record actions (`setRecordActions`) show as buttons at the start,
+  each with `data-action` set to its id, so a page can colour its main one.
 - `setGridCards(true)`: a grid view draws its records as cards on a computer
   too, as it does on a phone (a grouped grid as the phone's grouped list).
 
