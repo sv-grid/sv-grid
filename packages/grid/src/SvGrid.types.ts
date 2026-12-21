@@ -422,6 +422,11 @@ export type BoardLane = {
   mark?: string;
 };
 
+/** A node of {@link BoardConfig.laneTree}: a lane by its id, or a heading over lanes and headings. */
+export type BoardLaneNode =
+  | string
+  | { title: string; section?: "requested" | "progress" | "done"; wipLimit?: number; children: ReadonlyArray<BoardLaneNode> };
+
 /** A checklist item inside a card. See {@link BoardConfig.subtasks}. */
 export type BoardSubtask = {
   id: string | number;
@@ -728,7 +733,22 @@ export type BoardConfig<TFeatures extends TableFeatures = TableFeatures, TData e
    * the cards have, as found. A value none of them names gets a band after
    * them; a `""` band (no value) shows only while a card is in it.
    */
-  swimlanes?: ReadonlyArray<{ id: string; title: string }>;
+  swimlanes?: ReadonlyArray<{ id: string; title: string; wipLimit?: number }>;
+  /**
+   * Columns under headings: a tree whose leaves are lane ids and whose nodes
+   * are headings over them ("In work" over "Prepare" and "Review"). A heading
+   * may say which part of the flow it is (`section`) and hold a card limit
+   * for all its columns together. Lanes the tree leaves out come after it.
+   */
+  laneTree?: ReadonlyArray<BoardLaneNode>;
+  /** Most cards in one column of one swimlane: swimlane id -> lane id -> limit. */
+  cellLimits?: Record<string, Record<string, number>>;
+  /**
+   * Most cards one person may have in the given lanes (the ones in progress):
+   * an over-limit person is named above the board, and with `enforceWip` a
+   * move that would put them over is refused.
+   */
+  personLimit?: { field: keyof TData & string; limit: number; lanes: ReadonlyArray<string>; names?: Record<string, string> };
   /** Let users collapse a swimlane band via its header chevron. */
   collapsibleSwimlanes?: boolean;
   /**
@@ -851,6 +871,16 @@ export type BoardConfig<TFeatures extends TableFeatures = TableFeatures, TData e
    * gives are the `lanes`' ids.
    */
   laneOf?: (row: TData) => string;
+  /**
+   * The app's own rule for a move (a checklist to finish first, work it waits
+   * for): a reason refuses the move and is said aloud; null lets it go.
+   */
+  moveCheck?: (row: TData, fromLane: string, toLane: string) => string | null | undefined;
+  /**
+   * The app's own badges on a card, after the board's: "Waits for 2", "9 of 5
+   * days here". `tone` colours it; `onClick` makes it a button.
+   */
+  cardNotes?: (row: TData) => ReadonlyArray<{ text: string; tone?: "info" | "warn" | "late"; title?: string; onClick?: () => void }>;
   /**
    * Whether cards move between lanes and within them (drag, keyboard). `false`
    * locks every card in place, for a reader who may not change the lane field.
