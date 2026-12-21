@@ -293,6 +293,11 @@ page:
   each with `data-action` set to its id, so a page can colour its main one.
 - `setGridCards(true)`: a grid view draws its records as cards on a computer
   too, as it does on a phone (a grouped grid as the phone's grouped list).
+  A record action with `card: true` is also a button on each card it applies
+  to (Approve on a list waiting for approval); the first is the main one.
+- `setFriendlyDates(true)`: a date field that keeps the default format is
+  written with the month's name ("20 December 2026"), in the date language
+  (`setDateLocale`). A field set to US, European or ISO dates keeps its format.
 
 ```ts
 import { setRecordLight, setGridCards } from '@svgrid/enterprise/base'
