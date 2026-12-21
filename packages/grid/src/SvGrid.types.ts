@@ -880,7 +880,9 @@ export type BoardConfig<TFeatures extends TableFeatures = TableFeatures, TData e
    * The app's own badges on a card, after the board's: "Waits for 2", "9 of 5
    * days here". `tone` colours it; `onClick` makes it a button.
    */
-  cardNotes?: (row: TData) => ReadonlyArray<{ text: string; tone?: "info" | "warn" | "late"; title?: string; onClick?: () => void }>;
+  cardNotes?: (row: TData) => ReadonlyArray<{ text: string; tone?: "info" | "warn" | "late"; color?: string; title?: string; onClick?: () => void }>;
+  /** A card's place in its lane before the order: a lower rank comes first (an Expedite class, say); equal ranks keep the order. */
+  cardRank?: (row: TData) => number;
   /**
    * Whether cards move between lanes and within them (drag, keyboard). `false`
    * locks every card in place, for a reader who may not change the lane field.
