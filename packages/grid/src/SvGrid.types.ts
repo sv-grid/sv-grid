@@ -884,6 +884,16 @@ export type BoardConfig<TFeatures extends TableFeatures = TableFeatures, TData e
   /** A card's place in its lane before the order: a lower rank comes first (an Expedite class, say); equal ranks keep the order. */
   cardRank?: (row: TData) => number;
   /**
+   * A card field drawn by its kind rather than as "name: value": people as round faces with their
+   * initials (or picture), a date as a chip with a calendar ("Today", "In 3 days", "2 days late" for
+   * a due date), a share of 0 to 1 as a progress bar. `null` draws the field as before.
+   */
+  cardPiece?: (row: TData, field: string) =>
+    | { kind: "people"; people: ReadonlyArray<{ name: string; avatarUrl?: string }> }
+    | { kind: "date"; date: string; due: boolean }
+    | { kind: "progress"; value: number }
+    | null;
+  /**
    * Whether cards move between lanes and within them (drag, keyboard). `false`
    * locks every card in place, for a reader who may not change the lane field.
    * Defaults to `true`.
