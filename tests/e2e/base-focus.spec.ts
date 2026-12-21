@@ -535,14 +535,16 @@ test.describe('Focus never falls to the page', () => {
   async function columnMenu(page: Page, name: string, item: RegExp) {
     const it = page.getByRole('menuitem', { name: item }).first()
     // Focus scrolls a far column into view, and a scroll closes a menu just opened.
+    // The menu may close between opening and focusing an item (the scroll lands late):
+    // open it again and focus the item in the same try.
     await expect(async () => {
       if (!(await it.isVisible())) {
         await page.getByRole('button', { name: `${name} column menu` }).focus()
         await page.keyboard.press('Enter')
       }
       await it.waitFor({ timeout: 1500 })
+      await it.focus({ timeout: 1500 })
     }).toPass()
-    await it.focus()
     await page.keyboard.press('Enter')
   }
 
