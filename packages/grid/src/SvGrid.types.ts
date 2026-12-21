@@ -906,6 +906,8 @@ export type BoardConfig<TFeatures extends TableFeatures = TableFeatures, TData e
   ageDotsField?: keyof TData & string;
   /** The days in a column for one, two and three dots. Default `[3, 7, 14]`. */
   ageDots?: ReadonlyArray<number>;
+  /** Only cards in these lanes get dots (the ones still being worked on); default all. */
+  ageDotsLanes?: ReadonlyArray<string>;
   /**
    * Fields to expose as a **facet filter bar** above the board - a chip per
    * distinct value; selecting chips filters the visible cards.
