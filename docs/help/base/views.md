@@ -888,7 +888,8 @@ fields may be changed (`columnAdder`, off without `canEditSchema`), on any
 screen, and open the same field editor as the header's "+" and field menu.
 
 A Kanban lane takes the table's width, the next lane a swipe away and
-snapped into place. A calendar opens in its agenda, the days listed one under
+snapped into place; the lanes' names and counts above them, and a dot per lane
+under them, show which one is in sight. A calendar opens in its agenda, the days listed one under
 another, since a month of seven columns has no room for a title; Month, Week
 and Day are a tap away. Gallery cards stand one per row, and a form is one
 column at any width.

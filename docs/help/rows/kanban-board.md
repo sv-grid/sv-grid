@@ -402,6 +402,22 @@ A finger that moves before the hold scrolls the board, as before. A hold let
 go without moving opens the [card context menu](#card-context-menu), as a long
 press does.
 
+## On a narrow board
+
+A board 600px wide or less (its own width, a phone's), with no swimlanes and
+more than one lane, shows where you are on it:
+
+- **Above the lanes**, a line of the lanes' names with their card counts. The
+  lane in sight is marked; a tap on a name scrolls to that lane.
+- **Under the lanes**, a dot per lane, centred (`.sv-board-pager`). The lane
+  in sight is a longer, darker dot, and it follows a swipe; the name line
+  scrolls to keep its name in view too. The dots are only a picture
+  (`aria-hidden`): the names above say the same to a screen reader.
+
+Set `--sg-board-lane-w` to the board's width (less a little, so the next lane
+peeks in) and `scroll-snap-type: x mandatory` on `.sv-board-lanes` for one
+lane per swipe, as `SvBase` does on a phone.
+
 ## Editing cards
 
 Set `editable` and the board gets a **built-in card editor**: double-click a
