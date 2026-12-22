@@ -361,6 +361,12 @@ box. Each file goes through the app's attachment uploader
 results in `files`; a comment of files alone has empty `text`. The record
 view lists them under the comment as links.
 
+Files can also be dragged onto the comment box, which shows "Drop the files
+here to attach them" while they are over it, or pasted into it with Ctrl+V (a
+copied file or a screenshot; a pasted screenshot is named
+`screenshot-<time>.png`). Both go through the same uploader. Pasted text is
+left to the browser. A store without `files` ignores dragged files.
+
 A store with `internal: true` gets an **Internal note** box to tick. The
 comment comes with `internal: true` and shows with an "Internal" mark. Hiding
 it from people outside the team (the clients of a portal, say) is the
