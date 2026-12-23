@@ -50,4 +50,26 @@ describe('managed row drag handle', () => {
     expect(tr.getAttribute('draggable')).toBe('true')
     expect(tr.classList.contains('sv-grid-row-drag-by-header')).toBe(false)
   })
+
+  it('drags a row out by its number cell with rowDragOut, carrying what it gives', () => {
+    const t = mountGrid({ showRowNumbers: true, rowDragManaged: false, rowDragOut: (r: { id: number }) => (r.id === 2 ? null : { 'application/x-test': `row:${r.id}` }) })
+    const cells = t.querySelectorAll<HTMLElement>('tbody tr.sv-grid-row .sv-grid-row-number-cell')
+    expect(cells[0]!.getAttribute('draggable')).toBe('true')
+    const carried: Record<string, string> = {}
+    const start = (cell: HTMLElement) => {
+      const e = new Event('dragstart', { bubbles: true, cancelable: true }) as DragEvent
+      Object.defineProperty(e, 'dataTransfer', { value: { setData: (k: string, v: string) => (carried[k] = v), effectAllowed: 'none' } })
+      cell.dispatchEvent(e)
+      return e
+    }
+    expect(start(cells[0]!).defaultPrevented).toBe(false)
+    expect(carried['application/x-test']).toBe('row:1')
+    // A row that does not go is not dragged at all.
+    expect(start(cells[1]!).defaultPrevented).toBe(true)
+  })
+
+  it('leaves rows undraggable without rowDragOut or rowDragManaged', () => {
+    const t = mountGrid({ showRowNumbers: true, rowDragManaged: false })
+    expect(t.querySelector('tbody tr.sv-grid-row .sv-grid-row-number-cell')!.getAttribute('draggable')).toBeNull()
+  })
 })

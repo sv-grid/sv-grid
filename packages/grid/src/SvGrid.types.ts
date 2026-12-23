@@ -883,6 +883,34 @@ export type BoardConfig<TFeatures extends TableFeatures = TableFeatures, TData e
   cardNotes?: (row: TData) => ReadonlyArray<{ text: string; tone?: "info" | "warn" | "late"; color?: string; title?: string; onClick?: () => void }>;
   /** A card's place in its lane before the order: a lower rank comes first (an Expedite class, say); equal ranks keep the order. */
   cardRank?: (row: TData) => number;
+  /** A short number before a card's name ("JOB-42"), so people can say which card they mean. */
+  cardKey?: (row: TData) => string | null | undefined;
+  /**
+   * How far the pieces of work under a card are done ("7 of 12"): a thin bar under its name,
+   * with the count. `onClick` makes the count a button (it opens those pieces).
+   */
+  cardProgress?: (row: TData) => { done: number; total: number; title?: string; onClick?: () => void } | null | undefined;
+  /**
+   * Cards folded away at the end of their lane, behind "Show 12 older cards" (work done long
+   * ago): the lane's count and limit leave them out until they are shown.
+   */
+  olderCard?: (row: TData) => boolean;
+  /** Cards left off the board altogether (a person's "This week" chip), as the facets leave cards out. */
+  cardFilter?: (row: TData) => boolean;
+  /**
+   * A chip at the start of the filter row, on or off ("This week"), with a line after the chips
+   * ("8 planned, 5 done").
+   */
+  planChip?: { label: string; on: boolean; onToggle: () => void; summary?: string; title?: string };
+  /**
+   * Records dragged in from outside the board (a table beside it): whether a drag is one this
+   * board takes, and the drop on a lane.
+   */
+  outsideDrop?: { accepts: (e: DragEvent) => boolean; drop: (e: DragEvent, laneId: string, swimId: string | null) => void };
+  /** "M" on a focused card: the card given to the person signed in. */
+  onAssignMe?: (row: TData) => void;
+  /** "B" on a focused blocked card: it is unblocked. */
+  onUnblock?: (row: TData) => void;
   /**
    * A card field drawn by its kind rather than as "name: value": people as round faces with their
    * initials (or picture), a date as a chip with a calendar ("Today", "In 3 days", "2 days late" for
@@ -3182,6 +3210,13 @@ export type Props<TFeatures extends TableFeatures = TableFeatures, TData extends
    * `false`.
    */
   rowDragManaged?: boolean;
+  /**
+   * Rows dragged OUT of the grid by their row number cell, to drop elsewhere (a board beside
+   * the grid): what the drag carries, type to text (`{ "application/x-my-record": "42" }`), or
+   * `null` for a row that does not go. The grid itself changes nothing; the drop target does
+   * what it likes with it. Not used while `rowDragManaged` is on.
+   */
+  rowDragOut?: (row: TData) => Record<string, string> | null | undefined;
   /**
    * Connection group for cross-grid row dragging. Grids that share the same
    * non-empty `rowDragGroup` string (and have `rowDragManaged` on) can

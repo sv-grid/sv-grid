@@ -309,8 +309,36 @@
     };
     return showRowNumbersEffective ? drop : { ...drop, ...rowDragHandle(rowIndex) };
   }
+  // A row dragged out by its number cell (rowDragOut): it carries what the option gives, and
+  // the grid stays as it is.
+  function rowDragOutHandle(rowIndex: number) {
+    const out = (opt as { rowDragOut?: (row: unknown) => Record<string, string> | null | undefined }).rowDragOut;
+    if (typeof out !== "function") return {};
+    return {
+      draggable: true,
+      ondragstart: (e: DragEvent) => {
+        const original = allRows?.[rowIndex]?.original;
+        const payload = original == null ? null : out(original);
+        if (!payload || !e.dataTransfer) {
+          e.preventDefault();
+          return;
+        }
+        try {
+          for (const [type, text] of Object.entries(payload)) e.dataTransfer.setData(type, String(text));
+          e.dataTransfer.effectAllowed = "copyMove";
+          const tr = (e.currentTarget as HTMLElement | null)?.closest?.("tr");
+          if (tr && e.dataTransfer.setDragImage) {
+            const r = tr.getBoundingClientRect();
+            e.dataTransfer.setDragImage(tr, e.clientX - r.left, e.clientY - r.top);
+          }
+        } catch {
+          // A partial dataTransfer (tests) carries nothing.
+        }
+      },
+    };
+  }
   function rowDragHandle(rowIndex: number) {
-    if (!rowDragManagedEffective) return {};
+    if (!rowDragManagedEffective) return rowDragOutHandle(rowIndex);
     return {
       draggable: true,
       ondragstart: (e: DragEvent) => onRowDragStart(e, rowIndex),
