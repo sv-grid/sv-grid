@@ -604,6 +604,21 @@ draws it, so Status is a colored pill and Teams are tags. An empty value is
 left out. Without `listFields` the list shows the next three fields the grid
 shows. Long names stay readable at phone width, where a grid would cut them.
 
+For a list read on a phone, two settings make each record easier to tell apart:
+
+```ts
+const jobs: FieldView = {
+  id: 'jobs', name: 'Jobs', type: 'list',
+  listFields: ['status', 'customer', 'due'],
+  coverField: 'photos',   // the first picture of this files field, a square beside the name
+  cardLabels: true,       // each field on a line of its own, after its name: "Status  Todo"
+}
+```
+
+With `coverField` a record with no picture gets a grey square, so the names
+stay in line. With `cardLabels: true` the list shows at most four of the
+picked fields, each on its own line; empty ones are still left out.
+
 The list keeps the view's filter, sorts and groups. Here it is grouped by
 Quarter: a header per quarter with the field's name, its value and the
 number of records, "Quarter Q4 2026 3", and a click on the header folds the
@@ -1000,7 +1015,7 @@ grid has called `onApiReady`; the box does this for you.
 | `'gallery'` | `coverField`: an attachment field; `cardSize` (`small`, `medium`, `large`), `coverFit` (`cover`, `contain`), `cardLabels` | Hide fields, Filter, Sort, Customize cards |
 | `'chart'` | `chart`: `kind`, `x`, `y`, `aggregation` | Filter, Customize chart |
 | `'pivot'` | `pivot`: `rows`, `cols`, `values` (`{ agg, field }`) | Filter; its own bar for rows, columns and values |
-| `'list'` | `listFields`: the fields under each name | Hide fields, Filter, Group, Sort, Customize list |
+| `'list'` | `listFields`: the fields under each name; `coverField`: a files field, its first picture beside the name; `cardLabels`: true for each field after its name | Hide fields, Filter, Group, Sort, Customize list |
 | `'inbox'` | `inboxDateField`: a date field, newest first; `listFields` | Hide fields, Filter, Sort, Customize inbox |
 | `'form'` | `formFields`, `formRequired`, `formTitle`, `formDescription`, `formSubmitLabel`, `formConditions`, `formPrefill` | none |
 | `'dashboard'` | `dashboard`: the tiles, in order | none |

@@ -291,6 +291,12 @@ page:
   be filled in. Its comment box says "Leave a comment", without "@ to mention".
   The app's record actions (`setRecordActions`) show as buttons at the start,
   each with `data-action` set to its id, so a page can colour its main one.
+- `setRecordPhone(true)`: the record view for a phone app. Empty fields that
+  can be filled in fold under "Show 4 empty fields" (a new record keeps them
+  all in sight); shown, every field is in its own place, so one being filled
+  in stays put. Delete moves from beside Close into a More menu (the "..."
+  button) at the foot. The view's layout and foot get the class `is-phone`,
+  for the app's own look.
 - `setGridCards(true)`: a grid view draws its records as cards on a computer
   too, as it does on a phone (a grouped grid as the phone's grouped list).
   A record action with `card: true` is also a button on each card it applies
