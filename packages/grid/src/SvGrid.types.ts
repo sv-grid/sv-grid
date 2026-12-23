@@ -227,6 +227,8 @@ export type BoardMenuContext<TData extends RowData = RowData> = {
   edit: () => void;
   /** Ask on the card what it waits for, then call `onBlock` (only with `onBlock`). */
   askBlock?: () => void;
+  /** Ask on the card why it is dropped, then call `dropAsk.onDrop` (only with `dropAsk`). */
+  askDrop?: () => void;
 };
 
 /** Board-native helpers passed to `board.laneMenu` for building lane context items. */
@@ -911,6 +913,13 @@ export type BoardConfig<TFeatures extends TableFeatures = TableFeatures, TData e
   onAssignMe?: (row: TData) => void;
   /** "B" on a focused blocked card: it is unblocked. */
   onUnblock?: (row: TData) => void;
+  /**
+   * Dropping a card with a reason (Businessmap's discard): the menu's `askDrop` opens a small form
+   * on the card with the reasons as buttons and a box for another; `onDrop` gets the reason.
+   */
+  dropAsk?: { title: string; choices: ReadonlyArray<string>; other: string; button: string; onDrop: (row: TData, reason: string) => void };
+  /** More on-or-off chips after `planChip` ("Dropped 4"). */
+  moreChips?: ReadonlyArray<{ key: string; label: string; on: boolean; onToggle: () => void; count?: number; title?: string }>;
   /**
    * A card field drawn by its kind rather than as "name: value": people as round faces with their
    * initials (or picture), a date as a chip with a calendar ("Today", "In 3 days", "2 days late" for
