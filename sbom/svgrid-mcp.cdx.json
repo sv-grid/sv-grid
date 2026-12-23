@@ -16,10 +16,10 @@
     },
     "component": {
       "type": "library",
-      "bom-ref": "pkg:npm/%40svgrid/mcp@3.0.92",
+      "bom-ref": "pkg:npm/%40svgrid/mcp@3.0.93",
       "name": "@svgrid/mcp",
-      "version": "3.0.92",
-      "purl": "pkg:npm/%40svgrid/mcp@3.0.92",
+      "version": "3.0.93",
+      "purl": "pkg:npm/%40svgrid/mcp@3.0.93",
       "scope": "required",
       "licenses": [
         {
@@ -44,7 +44,7 @@
   ],
   "dependencies": [
     {
-      "ref": "pkg:npm/%40svgrid/mcp@3.0.92",
+      "ref": "pkg:npm/%40svgrid/mcp@3.0.93",
       "dependsOn": [
         "pkg:npm/svelte@5.57.3"
       ]

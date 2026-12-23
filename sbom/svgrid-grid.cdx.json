@@ -16,10 +16,10 @@
     },
     "component": {
       "type": "library",
-      "bom-ref": "pkg:npm/%40svgrid/grid@3.0.51",
+      "bom-ref": "pkg:npm/%40svgrid/grid@3.0.52",
       "name": "@svgrid/grid",
-      "version": "3.0.51",
-      "purl": "pkg:npm/%40svgrid/grid@3.0.51",
+      "version": "3.0.52",
+      "purl": "pkg:npm/%40svgrid/grid@3.0.52",
       "scope": "required",
       "licenses": [
         {
@@ -53,7 +53,7 @@
   ],
   "dependencies": [
     {
-      "ref": "pkg:npm/%40svgrid/grid@3.0.51",
+      "ref": "pkg:npm/%40svgrid/grid@3.0.52",
       "dependsOn": [
         "pkg:npm/esm-env@1.2.2",
         "pkg:npm/svelte@5.57.3"
