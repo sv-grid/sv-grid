@@ -269,6 +269,14 @@ const board: FieldView = {
 }
 ```
 
+`quickFilters` works on every view, not only a board. On a grid, a list, a
+gallery, a calendar, a timeline or a Gantt chart, each single select it names
+(up to three) is a dropdown in the view bar, such as **Status: All**. Picking a
+value narrows the records for the person reading, through the grid's value
+filters: nothing is saved with the view, so a client of a portal narrows a
+page without changing it for anyone else, and another view starts at All.
+Fields that are not single selects get no dropdown.
+
 `swimlaneBy` takes a single select or a one-person field other than `stackBy`.
 The bands follow its options (or the people of `setFieldUsers`), each with the
 full set of lanes, and a band folds from its header; "Uncategorized" shows only
