@@ -34,10 +34,10 @@
   "components": [
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40svgrid/grid@3.0.59",
+      "bom-ref": "pkg:npm/%40svgrid/grid@3.0.60",
       "name": "@svgrid/grid",
-      "version": "3.0.59",
-      "purl": "pkg:npm/%40svgrid/grid@3.0.59",
+      "version": "3.0.60",
+      "purl": "pkg:npm/%40svgrid/grid@3.0.60",
       "scope": "required",
       "description": "Runtime dependency (declared range: workspace:^)"
     }
@@ -46,11 +46,11 @@
     {
       "ref": "pkg:npm/%40svgrid/create@3.0.12",
       "dependsOn": [
-        "pkg:npm/%40svgrid/grid@3.0.59"
+        "pkg:npm/%40svgrid/grid@3.0.60"
       ]
     },
     {
-      "ref": "pkg:npm/%40svgrid/grid@3.0.59",
+      "ref": "pkg:npm/%40svgrid/grid@3.0.60",
       "dependsOn": []
     }
   ]
