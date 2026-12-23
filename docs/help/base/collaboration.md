@@ -297,6 +297,10 @@ page:
   in stays put. Delete moves from beside Close into a More menu (the "..."
   button) at the foot. The view's layout and foot get the class `is-phone`,
   for the app's own look.
+- `setShortCardDates(true)`: a list's cards say a date the way a phone does:
+  "Today 08:00", "Tomorrow", "Tue 22 Dec" (with the year when it is not this
+  one), in the date language, whatever format the field has. The record keeps
+  the field's format.
 - `setGridCards(true)`: a grid view draws its records as cards on a computer
   too, as it does on a phone (a grouped grid as the phone's grouped list).
   A record action with `card: true` is also a button on each card it applies
