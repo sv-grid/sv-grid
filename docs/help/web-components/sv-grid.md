@@ -129,7 +129,7 @@ Primitives, so they work in plain HTML as well as through a property.
 | `aligned-grid-group` | `alignedGridGroup` | `string` |
 | `filter-locale` | `filterLocale` | `string \| ReadonlyArray<string>` |
 
-### Properties only (41)
+### Properties only (42)
 
 Arrays, objects and functions. An HTML attribute is a string, so these can
 only be assigned in script: `el.columns = [...]`.
@@ -177,6 +177,7 @@ only be assigned in script: `el.columns = [...]`.
 | `mergedCells` | `ReadonlyArray<{ ... }>` |
 | `pinnedBottomRows` | `ReadonlyArray<TData>` |
 | `columnOrder` | `ReadonlyArray<string>` |
+| `rowDragOut` | `(row: TData) => Record<string, string> \| null \| undefined` |
 
 ### Events (35)
 

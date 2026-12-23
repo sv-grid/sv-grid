@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:2adafa05-4c92-4df5-ab0b-93d4d70734be",
+  "serialNumber": "urn:uuid:7624bc59-8711-4a54-a25a-e7618536484a",
   "version": 1,
   "metadata": {
     "tools": {
@@ -16,10 +16,10 @@
     },
     "component": {
       "type": "library",
-      "bom-ref": "pkg:npm/%40svgrid/grid@3.0.53",
+      "bom-ref": "pkg:npm/%40svgrid/grid@3.0.54",
       "name": "@svgrid/grid",
-      "version": "3.0.53",
-      "purl": "pkg:npm/%40svgrid/grid@3.0.53",
+      "version": "3.0.54",
+      "purl": "pkg:npm/%40svgrid/grid@3.0.54",
       "scope": "required",
       "licenses": [
         {
@@ -53,7 +53,7 @@
   ],
   "dependencies": [
     {
-      "ref": "pkg:npm/%40svgrid/grid@3.0.53",
+      "ref": "pkg:npm/%40svgrid/grid@3.0.54",
       "dependsOn": [
         "pkg:npm/esm-env@1.2.2",
         "pkg:npm/svelte@5.57.3"

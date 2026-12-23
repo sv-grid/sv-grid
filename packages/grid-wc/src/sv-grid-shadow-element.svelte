@@ -133,6 +133,7 @@
       columnOrder: { type: 'Array' },
       inferColumnTypes: { type: 'Boolean', attribute: 'infer-column-types' },
       rowDragManaged: { type: 'Boolean', attribute: 'row-drag-managed' },
+      rowDragOut: { type: 'Object' },
       rowDragGroup: { type: 'String', attribute: 'row-drag-group' },
       alignedGridGroup: { type: 'String', attribute: 'aligned-grid-group' },
       filterLocale: { type: 'String', attribute: 'filter-locale' },

@@ -762,6 +762,12 @@ export const ELEMENT_PROPS = [
     "ts": "boolean"
   },
   {
+    "name": "rowDragOut",
+    "type": "Object",
+    "attribute": null,
+    "ts": "(row: TData) => Record<string, string> | null | undefined"
+  },
+  {
     "name": "rowDragGroup",
     "type": "String",
     "attribute": "row-drag-group",
