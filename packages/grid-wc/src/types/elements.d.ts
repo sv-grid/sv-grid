@@ -262,6 +262,8 @@ export interface SvGridElement extends HTMLElement {
   inferColumnTypes: boolean
   /** attribute `row-drag-managed` */
   rowDragManaged: boolean
+  /** property only - an attribute cannot hold this */
+  rowDragOut: unknown
   /** attribute `row-drag-group` */
   rowDragGroup: string
   /** attribute `aligned-grid-group` */
