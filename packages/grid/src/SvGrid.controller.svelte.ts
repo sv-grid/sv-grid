@@ -489,6 +489,9 @@ export function createSvGridController<
   let advancedFilter = $state<GridPredicateExpr | null>(
     props.initialAdvancedFilter ?? null,
   );
+  // A filter the person reading picks for themself (a team's saved filter): with the advanced filter, never
+  // part of what a view saves, so narrowing a shared view this way changes it for nobody else.
+  let readerFilter = $state<GridPredicateExpr | null>(null);
   let filterRowValues = $state<Record<string, string>>({});
   let filterMenuValues = $state<
     Record<
@@ -2032,6 +2035,26 @@ export function createSvGridController<
       }
     }
 
+    if (readerFilter) {
+      const engine = getAdvancedFilterEngine();
+      if (engine) {
+        try {
+          const predicate = engine(readerFilter, {
+            getValue: getRowColumnValue,
+            locale: props.filterLocale ?? props.localization?.locale,
+            rows,
+          });
+          if (predicate) {
+            rows = applyRowPredicate(rows, predicate, isGroupRow);
+            const before = advancedKeep;
+            advancedKeep = before ? (row) => before(row) && predicate(row) : predicate;
+          }
+        } catch {
+          // Malformed expression: leave the rows alone.
+        }
+      }
+    }
+
     if (treeNodes) return rows.length === treeNodes.length ? rawRows : filteredTree(rawRows, new Set(rows));
     return rows;
   });
@@ -2484,6 +2507,7 @@ export function createSvGridController<
   const anyFilterActive = $derived(
     globalFilter !== "" ||
       advancedFilter !== null ||
+      readerFilter !== null ||
       Object.keys(filterRowValues).length > 0 ||
       Object.keys(filterMenuValues).length > 0 ||
       Object.keys(customFilterValues).length > 0 ||
@@ -5221,6 +5245,8 @@ export function createSvGridController<
     set customFilterValues(v) { customFilterValues = v as never; },
     get advancedFilter() { return advancedFilter; },
     set advancedFilter(v) { advancedFilter = v as never; },
+    get readerFilter() { return readerFilter; },
+    set readerFilter(v) { readerFilter = v as never; },
     get verticalScrollbarEl() { return verticalScrollbarEl; },
     set verticalScrollbarEl(v) { verticalScrollbarEl = v as never; },
     get horizontalScrollbarEl() { return horizontalScrollbarEl; },

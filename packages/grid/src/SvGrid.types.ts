@@ -983,14 +983,17 @@ export type BoardConfig<TFeatures extends TableFeatures = TableFeatures, TData e
   selectionActions?: (rows: TData[]) => ReadonlyArray<{ label: string; onSelect: () => void; danger?: boolean; confirm?: string }>;
   /**
    * Choice lists in the bar over picked cards ("Give to..." a person): the picked rows get the chosen value.
-   * `choices` are worked out when the bar shows; `value` is handed back as it was given.
+   * `choices` are worked out when the bar shows; `value` is handed back as it was given. Choices with a
+   * `group` are listed under it ("Change...": a heading for each field).
    */
-  selectionChoices?: ReadonlyArray<{ label: string; choices: () => ReadonlyArray<{ label: string; value: unknown }>; onPick: (rows: TData[], value: unknown) => void }>;
+  selectionChoices?: ReadonlyArray<{ label: string; choices: () => ReadonlyArray<{ label: string; value: unknown; group?: string }>; onPick: (rows: TData[], value: unknown) => void }>;
   /**
    * Arrows from a card to the cards it waits for ("What waits for what"), drawn over the board while given:
    * pairs of rows [the card, the card it waits for] among the board's rows. A card not in sight draws none.
    */
   waitArrows?: (rows: TData[]) => ReadonlyArray<readonly [TData, TData]>;
+  /** Whether a card's record is the one open now (beside the board): the card is outlined while it is. */
+  isOpen?: (row: TData) => boolean;
   /** Fired when the selection changes, with the selected rows. */
   onSelectionChange?: (rows: TData[]) => void;
   /**
