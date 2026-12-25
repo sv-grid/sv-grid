@@ -8841,8 +8841,8 @@ export const apiReference = {
 } as const
 
 export const apiSurface: ApiSurface = {
-  "gridVersion": "3.0.60",
-  "enterpriseVersion": "3.3.31",
+  "gridVersion": "3.0.61",
+  "enterpriseVersion": "3.3.32",
   "grid": {
     "values": [
       "ALL_FILTER_OPERATORS",

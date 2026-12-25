@@ -981,6 +981,16 @@ export type BoardConfig<TFeatures extends TableFeatures = TableFeatures, TData e
    * One with `confirm` asks first: its first click shows that text, a second click runs it.
    */
   selectionActions?: (rows: TData[]) => ReadonlyArray<{ label: string; onSelect: () => void; danger?: boolean; confirm?: string }>;
+  /**
+   * Choice lists in the bar over picked cards ("Give to..." a person): the picked rows get the chosen value.
+   * `choices` are worked out when the bar shows; `value` is handed back as it was given.
+   */
+  selectionChoices?: ReadonlyArray<{ label: string; choices: () => ReadonlyArray<{ label: string; value: unknown }>; onPick: (rows: TData[], value: unknown) => void }>;
+  /**
+   * Arrows from a card to the cards it waits for ("What waits for what"), drawn over the board while given:
+   * pairs of rows [the card, the card it waits for] among the board's rows. A card not in sight draws none.
+   */
+  waitArrows?: (rows: TData[]) => ReadonlyArray<readonly [TData, TData]>;
   /** Fired when the selection changes, with the selected rows. */
   onSelectionChange?: (rows: TData[]) => void;
   /**
