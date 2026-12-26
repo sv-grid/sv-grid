@@ -1008,6 +1008,8 @@ export type BoardConfig<TFeatures extends TableFeatures = TableFeatures, TData e
    * opens it through `onCardClick`.
    */
   childrenOf?: (row: TData) => TData[];
+  /** "/" on a focused card: the app opens its search box (a base's view bar). */
+  onSearchKey?: () => void;
   /**
    * Optional per-lane summary shown in the lane header (e.g. a story-point or
    * dollar total). Receives the lane's cards (the current swimlane's, when
