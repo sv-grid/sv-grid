@@ -1252,6 +1252,8 @@ export type SchedulerConfig<
    * iCal `STATUS`. Unrecognised values render as busy.
    */
   statusField?: keyof TData & string;
+  /** The status of each event worked out by the app (wins over `statusField`): 'busy', 'free', 'tentative' or 'oof'. */
+  statusOf?: (row: TData) => string | undefined;
   /**
    * Field holding minutes-before-start for a reminder. When set (and the event
    * is upcoming) the scheduler fires `onReminder` once as that lead time is
