@@ -1008,6 +1008,8 @@ export type BoardConfig<TFeatures extends TableFeatures = TableFeatures, TData e
    * opens it through `onCardClick`.
    */
   childrenOf?: (row: TData) => TData[];
+  /** Rows by the app's own rule instead of a field (swimlaneBy): each card's row id; a move keeps the card in its row. */
+  swimlaneOf?: (row: TData) => string;
   /** "/" on a focused card: the app opens its search box (a base's view bar). */
   onSearchKey?: () => void;
   /**
