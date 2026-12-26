@@ -305,6 +305,17 @@ page:
   too, as it does on a phone (a grouped grid as the phone's grouped list).
   A record action with `card: true` is also a button on each card it applies
   to (Approve on a list waiting for approval); the first is the main one.
+  Each card says what matters first: the title; the state (the first single
+  select, one named like Status, Stage, Review, Decision or Payment before the
+  others) as one coloured chip without its name; the amount (the first
+  currency field, or a number named like Amount or Total) large, with its name
+  only when the name says more than "the amount", and the due date (a date
+  named like Due, Deadline or Answer by) beside it as "Due 5 January", red once
+  past; then every other field on one quiet line joined with " · ", a short
+  name only before a number, a plain text or a date. A long text shows its
+  first lines. Empty fields are left out. The words are `viewbar.cardDue`
+  ("Due {date}") and `viewbar.cardOverdue` (what a screen reader adds to a past
+  due date).
 - `setFriendlyDates(true)`: a date field that keeps the default format is
   written with the month's name ("20 December 2026"), in the date language
   (`setDateLocale`). A field set to US, European or ISO dates keeps its format.
