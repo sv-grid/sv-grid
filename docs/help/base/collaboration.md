@@ -311,7 +311,8 @@ page:
   currency field, or a number named like Amount or Total) large, with its name
   only when the name says more than "the amount", and the due date (a date
   named like Due, Deadline or Answer by) beside it as "Due 5 January", red once
-  past; then every other field on one quiet line joined with " · ", a short
+  past, and left out once the state is finished (the last choice of its select,
+  or a word such as Paid, Approved, Done, Signed); then every other field on one quiet line joined with " · ", a short
   name only before a number, a plain text or a date. A long text shows its
   first lines. Empty fields are left out. The words are `viewbar.cardDue`
   ("Due {date}") and `viewbar.cardOverdue` (what a screen reader adds to a past
