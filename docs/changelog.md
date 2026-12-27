@@ -862,6 +862,12 @@ For machine-readable releases, fetch
 
 #### Security
 
+- **A long run of spaces in one cell could freeze an export.** The formula guard of `exportCsv`,
+  `exportTsv` and the chart's CSV download took cubic time on text such as `-1`, thousands of
+  spaces or line breaks, then a letter: about 19 seconds for 4,000 spaces. It now takes linear
+  time, and what it escapes is unchanged. Affects 3.0.23 and later. Reported by F1Security Team
+  HLML (@HLMLSAMDO).
+
 - **CSV / formula injection in exports.** `exportCsv`, `exportTsv` and the
   chart's CSV download wrote text such as `=HYPERLINK(...)` as is, which a
   spreadsheet runs as a formula. Text starting with `=`, `+`, `-`, `@`, a tab
@@ -870,6 +876,12 @@ For machine-readable releases, fetch
   it off; `copyToClipboard` takes `escapeFormulas: true` to turn it on.
 
 ### @svgrid/enterprise
+
+#### Security
+
+- **A malformed .xlsx could freeze an import.** An inline string with no closing tag and a long
+  run of spaces took cubic time to read, about 10 seconds for 4,000 spaces. It now takes linear
+  time, and well-formed files read as before.
 
 #### Fixed
 

@@ -4,8 +4,13 @@
  * whole export serializer for one function.
  */
 
-/** A signed number, as a formatter writes one: `-5`, `+1,234.50`, `-$12`, `-4.5 %`. */
-const SIGNED_NUMBER = /^[+-]\s*\p{Sc}?\s*\d[\d.,\s  ]*(?:e[+-]?\d+)?\s*%?\s*\p{Sc}?$/iu
+/**
+ * A signed number, as a formatter writes one: `-5`, `+1,234.50`, `-$12`, `-4.5 %`.
+ * Each optional part takes the spaces after it, so no two parts can match the
+ * same run of spaces: with `\s*%?\s*` a long run took cubic time and froze the
+ * page during an export.
+ */
+const SIGNED_NUMBER = /^[+-]\s*(?:\p{Sc}\s*)?\d[\d.,\s  ]*(?:e[+-]?\d+\s*)?(?:%\s*)?\p{Sc}?$/iu
 
 /**
  * The OWASP rule for CSV injection: a cell a spreadsheet would read as a

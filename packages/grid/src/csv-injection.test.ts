@@ -32,6 +32,29 @@ describe('escapeFormulaCell', () => {
   )
 })
 
+describe('a long run of one character does not slow the guard down', () => {
+  // Cubic before 3.0.72: 4,000 spaces took about 19 s. Linear takes about 1 ms.
+  const run = 20_000
+  it.each([
+    ['spaces after the number', '-1' + ' '.repeat(run) + 'x'],
+    ['line breaks after the number', '-1' + '\n'.repeat(run) + 'x'],
+    ['no-break spaces after the number', '-1' + '\u00a0'.repeat(run) + 'x'],
+    ['spaces after the sign', '-' + ' '.repeat(run) + 'x'],
+    ['spaces around a currency sign', '-' + ' '.repeat(run) + '$' + ' '.repeat(run) + 'x'],
+    ['spaces after an exponent', '-1e5' + ' '.repeat(run) + 'x'],
+    ['spaces around a percent sign', '-1' + ' '.repeat(run) + '%' + ' '.repeat(run) + 'x'],
+    ['digits', '-' + '1'.repeat(run) + 'x'],
+  ])('%s', (_, input) => {
+    const start = performance.now()
+    expect(escapeFormulaCell(input)).toBe("'" + input)
+    expect(performance.now() - start).toBeLessThan(500)
+  })
+
+  it.each(['- $ 12', '-1e5 %', '-4.5 % €', '-1 234,50 €', '-12 '])('still leaves %j alone', (input) => {
+    expect(escapeFormulaCell(input)).toBe(input)
+  })
+})
+
 describe('serializeDelimited', () => {
   const rows = [
     { name: 'Name', note: 'Note', amount: 'Amount' },
