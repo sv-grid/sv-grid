@@ -1334,7 +1334,7 @@ const projects: FieldView = {
       { id: 'work', title: 'Work', fields: ['tasks'], tab: 'Work', folded: true },
     ],
     fieldWhen: { notes: [{ field: 'status', op: 'isNot', values: ['Planned'] }] },
-    rest: 'show',             // fields no section names: after the sections ('hide' leaves them out)
+    rest: 'show',             // fields no section names: after the sections, before any tabs ('hide' leaves them out)
   },
 }
 ```
@@ -1354,8 +1354,10 @@ const projects: FieldView = {
   sets the field, when the person may change it.
 - **Numbers**: of the records a link holds (`how`: count, sum, avg, min, max of
   `field`; `only` keeps those whose field holds one of the values), or of a field
-  of the record itself (`own`). A number of linked records is a button that
-  brings their field into sight, its tab picked first.
+  of the record itself (`own`), written as its field writes values (a record's own
+  currency field as "€14,400", a total of the linked records' field in that field's
+  way). A number of linked records is a button that brings their field into sight,
+  its tab picked first.
 
 The view bar hands the active view's layout to the record; a grid with no view
 bar reads it from its `baseRecordLayout` prop (a function giving the layout).
