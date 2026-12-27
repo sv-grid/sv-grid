@@ -402,6 +402,24 @@ const kept: RecordComment[] = []
 setRecordComments({ list: () => kept, add: (_rowId, comment) => kept.push(comment), files: true, internal: true })
 ```
 
+### Reactions on comments
+
+A store with `react` shows the emoji people reacted with under every comment,
+each with how many and, on hover, who, and a button that opens six to pick from
+(thumbs up, heart, party, smile, eyes, tick; `REACTIONS`). Anyone signed in may
+react, to their own comment too; pressing their reaction again takes it back.
+The comment comes to `react` with its new `reactions` (`{ [emoji]: userIds }`),
+the emoji and whether it was given (`true`) or taken back. Without a store,
+reactions are kept in the page; a store without `react` shows none.
+
+```ts
+setRecordComments({
+  list: () => kept,
+  add: (_rowId, c) => kept.push(c),
+  react: (rowId, comment, emoji, on) => save(rowId, comment.id, { emoji, on }),
+})
+```
+
 ### Votes on comments
 
 A store with `vote` shows **Up** and **Down** under every comment, with how

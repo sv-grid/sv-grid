@@ -270,12 +270,24 @@ const board: FieldView = {
 ```
 
 `quickFilters` works on every view, not only a board. On a grid, a list, a
-gallery, a calendar, a timeline or a Gantt chart, each single select it names
-(up to three) is a dropdown in the view bar, such as **Status: All**. Picking a
-value narrows the records for the person reading, through the grid's value
-filters: nothing is saved with the view, so a client of a portal narrows a
-page without changing it for anyone else, and another view starts at All.
-Fields that are not single selects get no dropdown.
+gallery, a calendar, a timeline or a Gantt chart, each field it names (up to
+three) is a dropdown in the view bar, such as **Status: All**. Picking a value
+narrows the records for the person reading: nothing is saved with the view, so
+a client of a portal narrows a page without changing it for anyone else, and
+another view starts at All. The dropdown depends on the field:
+
+| Field | Choices |
+|---|---|
+| Single select | its options (the grid's value filter, also on a table read from a server) |
+| Multiple select | its options: records holding that one among theirs |
+| Checkbox | Ticked, Not ticked |
+| Link | the records the view's records link to, by name |
+| Date, Created time, Last modified time | Today, Past week, Next week, Past month, Next month, Past year, No date |
+
+All but a single select are conditions of the grid's `readerFilter`, joined
+with the team filter picked (both hold), so they narrow the records the grid
+holds: on a table read a part at a time (a `rowModel`) only single selects get
+a dropdown. Other fields get none.
 
 `swimlaneBy` takes a single select or a one-person field other than `stackBy`.
 The bands follow its options (or the people of `setFieldUsers`), each with the
@@ -634,6 +646,28 @@ opened yet has a dot before its name.
 
 The view bar has Hide fields, Filter, Group, Sort and "Customize list", which
 turns the fields under the name on and off and saves them in `listFields`.
+
+### Levels: a record's linked records under it
+
+```ts
+const projects: FieldView = {
+  id: 'projects', name: 'Projects and tasks', type: 'list',
+  levels: [
+    { link: 'tasks', fields: ['status', 'hours'] },   // a column id of this table: its link to Tasks
+    { link: 'steps', fields: ['done'] },              // a field of Tasks: its link to Steps
+  ],
+}
+```
+
+With `levels`, each record of the list has a line under it, **Tasks: 3**, that
+opens to its linked records, each with the fields the level names after its
+name, and a click on one opens it as a record. A level after the first names
+the link field of the level before's table, so a project holds its tasks and
+each task its steps (three levels at most). The linked records are read as a
+record's linked-records table reads them (`registerLinkedTable`), so a table
+an app gives only some fields of shows only those. A level with `open: true`
+starts opened. The view's filter and sort are the records' own; the levels
+under them are not filtered.
 
 <div data-docs-demo="719-base-list-view" data-height="620"></div>
 
@@ -1260,6 +1294,57 @@ setRecordActions((tableId, record) =>
   record ? [{ id: 'follow', label: followed.has(record.rowId) ? 'Stop notifications' : 'Notify me', run: ({ rowId }) => toggleFollow(rowId) }] : [],
 )
 ```
+
+## A record laid out by its view
+
+A view can lay out the records it opens, as a designer of a record page does:
+
+```ts
+const projects: FieldView = {
+  id: 'grid', name: 'Projects', type: 'grid',
+  recordLayout: {
+    steps: 'status',          // a single select drawn as steps at the top
+    stepsClick: true,         // a click on a step sets it (when the field may be changed)
+    figures: [
+      { id: 'n', label: 'Tasks', link: 'tasks', how: 'count' },
+      { id: 'h', label: 'Hours', link: 'tasks', how: 'sum', field: 'hours', unit: 'h' },
+      { id: 'o', label: 'Open', link: 'tasks', how: 'count', only: { field: 'state', values: ['Open'] } },
+      { id: 'b', label: 'Budget', own: 'budget' },
+    ],
+    sections: [
+      { id: 'about', title: 'About', fields: ['name', 'client', 'kind'], labels: 'side' },
+      { id: 'money', title: 'Money', fields: ['budget', 'paid'], tab: 'Money', tone: 'green' },
+      { id: 'site', title: 'On site', fields: ['address'], when: [{ field: 'kind', op: 'is', values: ['On site'] }] },
+      { id: 'work', title: 'Work', fields: ['tasks'], tab: 'Work', folded: true },
+    ],
+    fieldWhen: { notes: [{ field: 'status', op: 'isNot', values: ['Planned'] }] },
+    rest: 'show',             // fields no section names: after the sections ('hide' leaves them out)
+  },
+}
+```
+
+- **Sections**: each with a heading that folds it (`folded: true` starts it
+  folded), its fields in order (column ids), names beside the values with
+  `labels: 'side'`, and a tint (`tone`: blue, green, amber, red, purple, gray).
+  A section with no `title` is a plain run of fields.
+- **Tabs**: sections with a `tab` are shown under tabs of that name, in the
+  order their first section comes; the others stay above the tabs.
+- **Rules**: a section's `when`, or a field's in `fieldWhen`, shows it only while
+  every rule holds: `is` and `isNot` (any of `values`; a multiple select holding
+  one of them), `empty` and `notEmpty`. A rule is not a permission: what a person
+  may not read the app keeps from them.
+- **Steps**: a single select drawn as its options in order, the ones before the
+  record's ticked and its own filled. With `stepsClick` a step is a button that
+  sets the field, when the person may change it.
+- **Numbers**: of the records a link holds (`how`: count, sum, avg, min, max of
+  `field`; `only` keeps those whose field holds one of the values), or of a field
+  of the record itself (`own`). A number of linked records is a button that
+  brings their field into sight, its tab picked first.
+
+The view bar hands the active view's layout to the record; a grid with no view
+bar reads it from its `baseRecordLayout` prop (a function giving the layout).
+Fields the grid hides come in where a section names them, read only. A view
+with no layout, or one with nothing set, shows a record as before.
 
 ## A page for each record: Data and Details
 
