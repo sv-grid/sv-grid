@@ -1198,8 +1198,8 @@ out records the filter hides, even in a collapsed group.
 
 A grid drawn as cards (on a phone, or everywhere with `setGridCards(true)`, as
 a client portal does) has no footer: with `summary` on, the totals are a line
-over the cards instead, each with its field's name and its pick, such as
-**Amount, Sum: €96,700**.
+over the cards instead, each with its field's name and its pick: a sum as
+**Total Amount: €96,700**, the others as **Amount, Average: €6,907**.
 
 ## The view bar over your own grid
 
@@ -1356,7 +1356,8 @@ const projects: FieldView = {
   `field`; `only` keeps those whose field holds one of the values), or of a field
   of the record itself (`own`), written as its field writes values (a record's own
   currency field as "€14,400", a total of the linked records' field in that field's
-  way). A number of linked records is a button that brings their field into sight,
+  way). A `unit` follows a plain number ("12 h"), not a value its field already
+  marks ("€14,400", never "€14,400 EUR"). A number of linked records is a button that brings their field into sight,
   its tab picked first.
 
 The view bar hands the active view's layout to the record; a grid with no view
