@@ -1196,6 +1196,11 @@ field's `fieldProps.summary` and reported through `onColumnChange`; see
 Group headers show the same summaries over that group's records. Both leave
 out records the filter hides, even in a collapsed group.
 
+A grid drawn as cards (on a phone, or everywhere with `setGridCards(true)`, as
+a client portal does) has no footer: with `summary` on, the totals are a line
+over the cards instead, each with its field's name and its pick, such as
+**Amount, Sum: €96,700**.
+
 ## The view bar over your own grid
 
 `SvBaseViewBar` is the bar alone, for a page that lays out its own
@@ -1292,6 +1297,17 @@ there for actions that need one.
 ```ts
 setRecordActions((tableId, record) =>
   record ? [{ id: 'follow', label: followed.has(record.rowId) ? 'Stop notifications' : 'Notify me', run: ({ rowId }) => toggleFollow(rowId) }] : [],
+)
+```
+
+Run from the record view, an action also gets `next`, which steps on to the
+view's next record: an action done, the next one to look at, as an
+"Approve, then the next one" button. It works in the lighter record view of a
+client portal too, which shows no Previous and Next.
+
+```ts
+setRecordActions((tableId, record) =>
+  record ? [{ id: 'approve', label: 'Approve', run: async ({ rowId, next }) => { await approve(rowId); next?.() } }] : [],
 )
 ```
 
