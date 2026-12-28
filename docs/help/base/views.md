@@ -300,6 +300,9 @@ rollup or count worked out for the record; a field with nothing in it is left
 off the card. A date is a chip with a calendar ("Today", "In 3 days", "2 days
 late" for a due date), on the record's own day where you are; a date field with
 a time says the time after it, as the field writes times ("Today 09:00").
+A finished card is never late: in a column under the Done heading, else in one
+whose name says the work is finished (Done, Paid, Invoiced, Delivered, Resolved,
+Closed), else in the last column, its due date is only its date.
 
 `fadeField` reads a date, a Created time or a Last modified time. A Last
 modified time fades the cards nobody has changed, as Trello's card aging does:

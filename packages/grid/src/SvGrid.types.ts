@@ -690,6 +690,8 @@ export type BoardConfig<TFeatures extends TableFeatures = TableFeatures, TData e
   labelsField?: keyof TData & string;
   /** Field holding a due date (Date | ISO string); shown as a badge, red when overdue. */
   dueField?: keyof TData & string;
+  /** Whether a card is finished (in a Done column): its due date is then only its date, never late. */
+  dueDone?: (row: TData) => boolean;
   /**
    * Field holding one or more assignee names (string | string[]); shown as
    * avatar(s) on the default card's badge row.
