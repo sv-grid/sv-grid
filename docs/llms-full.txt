@@ -96308,6 +96308,14 @@ page:
   be filled in. Its comment box says "Leave a comment", without "@ to mention".
   The app's record actions (`setRecordActions`) show as buttons at the start,
   each with `data-action` set to its id, so a page can colour its main one.
+  On a record with an action marked `card` (Approve, Pay), the actions marked
+  `more` (Print, Share) fold under "More", so what is asked stands out.
+- `setRecordPicture((tableId, row) => fieldId)`: in that lighter record view,
+  the first picture of this files field stands large at the top, above the
+  actions: a design to approve is seen before the buttons. A press opens it
+  full size. The field itself is left out of the list when the picture is its
+  only file and it cannot be changed here. Return null for no picture;
+  `setRecordPicture(null)` turns it off.
 - `setRecordPhone(true)`: the record view for a phone app. Empty fields that
   can be filled in fold under "Show 4 empty fields" (a new record keeps them
   all in sight); shown, every field is in its own place, so one being filled
@@ -96320,6 +96328,8 @@ page:
   the field's format.
 - `setGridCards(true)`: a grid view draws its records as cards on a computer
   too, as it does on a phone (a grouped grid as the phone's grouped list).
+  A view's `cardFields` name the fields on its cards (a gallery's too); the
+  opened record still shows the others. Hidden fields show in neither.
   A record action with `card: true` is also a button on each card it applies
   to (Approve on a list waiting for approval); the first is the main one.
   Each card says what matters first: the title; the state (the first single
