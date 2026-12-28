@@ -297,7 +297,9 @@ changes too, in the same undo step as the lane.
 
 A card shows each of its fields as the grid's cell does, a formula, lookup,
 rollup or count worked out for the record; a field with nothing in it is left
-off the card.
+off the card. A date is a chip with a calendar ("Today", "In 3 days", "2 days
+late" for a due date), on the record's own day where you are; a date field with
+a time says the time after it, as the field writes times ("Today 09:00").
 
 `fadeField` reads a date, a Created time or a Last modified time. A Last
 modified time fades the cards nobody has changed, as Trello's card aging does:

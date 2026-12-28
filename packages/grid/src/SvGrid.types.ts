@@ -923,11 +923,11 @@ export type BoardConfig<TFeatures extends TableFeatures = TableFeatures, TData e
   /**
    * A card field drawn by its kind rather than as "name: value": people as round faces with their
    * initials (or picture), a date as a chip with a calendar ("Today", "In 3 days", "2 days late" for
-   * a due date), a share of 0 to 1 as a progress bar. `null` draws the field as before.
+   * a due date; with `time`, the time after it), a share of 0 to 1 as a progress bar. `null` draws the field as before.
    */
   cardPiece?: (row: TData, field: string) =>
     | { kind: "people"; people: ReadonlyArray<{ name: string; avatarUrl?: string }> }
-    | { kind: "date"; date: string; due: boolean }
+    | { kind: "date"; date: string; due: boolean; time?: string }
     | { kind: "progress"; value: number }
     | null;
   /**
