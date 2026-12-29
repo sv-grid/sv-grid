@@ -1,7 +1,7 @@
 {
   "name": "sv-grid documentation",
   "site": "https://svgrid.com",
-  "generatedAt": "2026-12-28T22:16:13.210Z",
+  "generatedAt": "2026-12-29T17:30:02.758Z",
   "counts": {
     "pages": 482,
     "enterprise": 111,
@@ -2266,8 +2266,8 @@
       "pillar": "base",
       "tier": "enterprise",
       "group": "Build it out",
-      "words": 6047,
-      "lastUpdated": "2026-12-19",
+      "words": 6055,
+      "lastUpdated": "2026-12-29",
       "demoIds": [
         "512-base-sales-crm",
         "522-base-okrs"
