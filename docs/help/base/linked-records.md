@@ -116,9 +116,9 @@ The tabs are arranged as a browser's tabs. Everything below is offered to a
 person who may change the base's design (`canEditSchema`), never in a shared
 base.
 
-A table's `color` (any CSS colour) is a line of it along the top of its tab,
-as the open tab has; the tab itself stays plain. Tables without one keep the
-plain tabs.
+A table's `color` (any CSS colour) is a small square before its name on the
+tab; a pinned table's pin is in that colour. The line along the top is the open
+tab's alone. Tables without a colour keep the plain tabs.
 
 **The menu of any tab.** Right-click a tab (or press Shift+F10 on it, or click
 the open tab's arrow) for: Rename table, Duplicate table, Pin table or Unpin
