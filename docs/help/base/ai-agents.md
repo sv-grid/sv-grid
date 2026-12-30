@@ -294,6 +294,9 @@ How it behaves:
 - Each cell has a button that generates that record. With `fieldMenu`, the
   column menu has **Generate for N empty records** and
   **Generate for all N records**, and **Stop generating** while some wait.
+  For more than three records the first three values are shown before
+  anything is written; **Generate** then writes them and asks for the
+  rest, and **Cancel** writes nothing.
 - Requests run three at a time over the page; `setAIFieldConcurrency(n)`
   changes that. A waiting or running cell shows a spinner. A failed one
   shows the error message (the model's error, or an answer that is not one
