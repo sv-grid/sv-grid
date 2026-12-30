@@ -1,7 +1,7 @@
 {
   "name": "sv-grid documentation",
   "site": "https://svgrid.com",
-  "generatedAt": "2026-12-29T17:30:02.758Z",
+  "generatedAt": "2026-12-30T17:26:30.573Z",
   "counts": {
     "pages": 482,
     "enterprise": 111,
@@ -2154,8 +2154,8 @@
       "pillar": "base",
       "tier": "enterprise",
       "group": "AI agents",
-      "words": 2491,
-      "lastUpdated": "2026-12-13",
+      "words": 2519,
+      "lastUpdated": "2026-12-30",
       "demoIds": [
         "700-base-ai-triage",
         "716-base-ai-field"
