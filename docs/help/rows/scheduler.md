@@ -8,7 +8,7 @@ tells you to reassign its start/end on your own data.
 
 For a calendar built up option by option, see [Build a booking calendar](../scheduler/booking-calendar.md); this page is the reference for everything the `scheduler` prop can say.
 
-Like [Kanban board mode](/help/rows/kanban-board), the scheduler is a pure
+Like [Kanban board mode](/docs/help/rows/kanban-board/), the scheduler is a pure
 **view of the grid**: it renders the grid's already filtered, sorted, and
 searched rows and writes back only through callbacks - it never mutates your
 data.
@@ -324,7 +324,7 @@ zoom, so the demos split them:
 ## Recurring events
 
 A row can carry a `recurrenceField` holding a
-[`RecurrenceRule`](/help/ui-components/sv-calendar) (or an array of them). The
+[`RecurrenceRule`](/docs/help/ui-components/sv-calendar/) (or an array of them). The
 scheduler renders one event per matching day in the visible window - reusing
 the same pure recurrence engine behind `SvCalendar`. Each instance keeps the
 base row's time-of-day and duration.
@@ -703,7 +703,7 @@ scheduler. They are read from the same `scheduler` prop; type your config as
 > view of the grid - for appointments, staff and asset scheduling, and calendar
 > apps. It is deliberately *not* a project planner. For a plan with a
 > work-breakdown tree, percent-done and rolled-up phases, use
-> [Gantt chart mode](/help/rows/gantt), which is built for exactly that. The
+> [Gantt chart mode](/docs/help/rows/gantt/), which is built for exactly that. The
 > **dependencies** below are an optional convenience for *ordered bookings* (a job
 > that must move through stations in sequence); they are fully opt-in - with no
 > dependency config the timeline draws no arrows and does no cascading.

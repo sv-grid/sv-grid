@@ -224,7 +224,7 @@ positions absolute bars by `(start - projectStart) / projectSpan * 100`.
 Axis above the grid uses the same math.
 
 For a real plan - a work-breakdown tree with rolled-up phases, dependency
-arrows and a zoomable axis - use [Gantt chart mode](/help/rows/gantt), the
+arrows and a zoomable axis - use [Gantt chart mode](/docs/help/rows/gantt/), the
 `gantt` prop's Enterprise renderer, rather than building on this recipe.
 
 ## Scheduler (single-day appointments)

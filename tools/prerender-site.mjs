@@ -19,6 +19,7 @@
  * the website package.
  */
 import { readdir, readFile, writeFile, mkdir, stat } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
 import { join, relative, dirname, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { createRequire } from 'node:module'
@@ -335,9 +336,23 @@ function slugifyHeading(text) {
   return text.toLowerCase().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '')
 }
 
-// Resolve a relative `.md` link to a clean in-site URL for crawlable content.
-function resolveMdLink(href, currentSlug, knownSlugs) {
-  if (/^(https?:|mailto:|tel:|#)/i.test(href)) return href
+const GITHUB_BLOB = 'https://github.com/sv-grid/sv-grid/blob/main'
+// Site-absolute doc paths written without the /docs prefix ("/help/rows/gantt").
+const DOC_SECTION_PREFIX = /^\/(help|recipes|getting-started|enterprise|compliance)(\/|$)/
+// Doc targets that are not doc pages. Mirrors REDIRECTS in website/src/lib/docs-links.ts.
+const DOC_LINK_REDIRECTS = { 'help/index': 'docs/', 'help/api-reference': 'api/', 'examples-plan': 'demos/' }
+
+/**
+ * Resolve a link inside a doc to the URL a crawler should get. A doc page is
+ * served at /docs/<slug>/, so a relative href left as written resolves one
+ * level too deep (../reference/SvGridApi.md from recipes/x became
+ * /docs/recipes/reference/SvGridApi.md). Search Console listed 176 such 404s
+ * on 2026-12-31. Every repo-relative link is therefore resolved here: a doc
+ * becomes its page (following doc-moves.json), the reference tree becomes
+ * /api/, and any other repo file becomes its GitHub URL.
+ */
+function resolveMdLink(href, currentSlug, knownSlugs, docMoves = {}) {
+  if (!href || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(href)) return href
   const m = href.match(/^([^#?]*)([#?].*)?$/)
   let pathPart = m ? m[1] : href
   const tail = m && m[2] ? m[2] : ''
@@ -347,22 +362,38 @@ function resolveMdLink(href, currentSlug, knownSlugs) {
   // both are needed because this output is what crawlers and no-JS readers get.
   const demo = /(?:^|\/)examples\/src\/demos\/([A-Za-z0-9._-]+)\.svelte$/.exec(pathPart)
   if (demo) return `${BASE}demos/${demo[1]}/${tail}`
-  if (!pathPart.endsWith('.md')) return href
-  pathPart = pathPart.replace(/\.md$/, '')
-  let segs
-  if (pathPart.startsWith('/')) segs = pathPart.replace(/^\/+/, '').replace(/^docs\/+/, '').split('/').filter(Boolean)
-  else {
-    const dir = currentSlug.includes('/') ? currentSlug.slice(0, currentSlug.lastIndexOf('/')) : ''
-    const baseSegs = dir ? dir.split('/') : []
-    for (const s of pathPart.split('/')) {
-      if (s === '..') baseSegs.pop()
-      else if (s && s !== '.') baseSegs.push(s)
-    }
-    segs = baseSegs
+  if (DOC_SECTION_PREFIX.test(pathPart)) pathPart = '/docs' + pathPart
+  if (pathPart.startsWith('/')) {
+    // Site-absolute. Only /docs/... paths need resolving; the rest are routes.
+    if (!/^\/docs\//.test(pathPart)) return href
+    return docTarget(pathPart.slice('/docs/'.length).replace(/\/$/, '').replace(/\.md$/, ''), tail, pathPart.endsWith('.md')) ?? href
   }
-  const slug = segs.join('/')
-  if (knownSlugs.has(slug)) return `${BASE}docs/${slug}/${tail}`
+  // Relative: resolve against the doc's own file, docs/<slug>.md, in the repo.
+  const dir = currentSlug.includes('/') ? currentSlug.slice(0, currentSlug.lastIndexOf('/')) : ''
+  const repoSegs = ['docs', ...(dir ? dir.split('/') : [])]
+  for (const s of pathPart.split('/')) {
+    if (s === '..') repoSegs.pop()
+    else if (s && s !== '.') repoSegs.push(s)
+  }
+  const repoPath = repoSegs.join('/')
+  if (repoSegs[0] === 'docs') {
+    const isMd = pathPart.endsWith('.md')
+    const found = docTarget(repoSegs.slice(1).join('/').replace(/\.md$/, ''), tail, isMd)
+    if (found) return found
+  }
+  // A repo file that is not a doc page (source, LICENSE, a folder): GitHub.
+  if (existsSync(join(ROOT, ...repoSegs))) return `${GITHUB_BLOB}/${repoPath}${tail}`
   return href
+
+  function docTarget(slug, t, isMd) {
+    if (knownSlugs.has(slug)) return `${BASE}docs/${slug}/${t}`
+    const moved = docMoves[slug]?.['']
+    if (moved && knownSlugs.has(moved)) return `${BASE}docs/${moved}/${t}`
+    if (slug in DOC_LINK_REDIRECTS) return `${BASE}${DOC_LINK_REDIRECTS[slug]}`
+    if (slug === 'reference' || slug.startsWith('reference/')) return `${BASE}api/`
+    if (isMd && existsSync(join(DOCS_DIR, `${slug}.md`))) return `${GITHUB_BLOB}/docs/${slug}.md${t}`
+    return null
+  }
 }
 
 /**
@@ -890,7 +921,7 @@ function componentKitHtml() {
     }
     html += `</ul>`
   }
-  return html + `<p><a href="${BASE}docs/help/ui-components/">All 85 components</a></p>`
+  return html + `<p><a href="${BASE}docs/help/ui-components/index/">All 85 components</a></p>`
 }
 
 function docsIndexBody(docs, solutions = []) {
@@ -1107,6 +1138,7 @@ async function main() {
     })
   }
   const knownSlugs = new Set(docs.map((d) => d.slug))
+  const docMoves = JSON.parse(await readFile(join(DOCS_DIR, '_data', 'doc-moves.json'), 'utf-8'))
 
   // Invert the doc -> demo associations into demo -> docs, so each demo page
   // can link the docs that teach it. Same two link styles that
@@ -1320,7 +1352,7 @@ async function main() {
     })
     const m = new Marked({
       walkTokens(token) {
-        if (token.type === 'link') token.href = canonicalizeSiteLink(resolveMdLink(token.href, doc.slug, knownSlugs))
+        if (token.type === 'link') token.href = canonicalizeSiteLink(resolveMdLink(token.href, doc.slug, knownSlugs, docMoves))
       },
     })
     m.use({
@@ -1594,7 +1626,7 @@ async function main() {
     // No link back to this same URL: every demo page used to carry one, which
     // is a wasted crawl edge and reads as a broken "open" button.
     const docsLink = uiKit
-      ? `Read the <a href="${BASE}docs/help/ui-components/">SvGrid UI component docs</a> for the full API.`
+      ? `Read the <a href="${BASE}docs/help/ui-components/index/">SvGrid UI component docs</a> for the full API.`
       : `See the <a href="${BASE}docs/">SvGrid documentation</a> for the full API.`
     body += `<p>A live, editable Svelte 5 ${uiKit ? 'component' : 'data grid'} example from the <a href="${BASE}demos/">SvGrid gallery</a> (${escapeAttr(d.category)}). ${docsLink}</p>`
 
@@ -1679,7 +1711,6 @@ async function main() {
   // hydration, but a crawler or a cold load got a 404 (Search Console listed
   // them). Skipped while the old page is still a real one, or while the new
   // one waits for its release date.
-  const docMoves = JSON.parse(await readFile(join(DOCS_DIR, '_data', 'doc-moves.json'), 'utf-8'))
   for (const [from, anchors] of Object.entries(docMoves)) {
     const to = anchors['']
     if (!to || knownSlugs.has(from) || !knownSlugs.has(to)) continue
@@ -1838,7 +1869,12 @@ async function main() {
   }
   const renderMarked = new Marked({
     walkTokens(token) {
-      if (token.type === 'link') token.href = canonicalizeSiteLink(token.href)
+      if (token.type !== 'link') return
+      // A bare slug ("column-visibility-toggle") resolves under the post's own
+      // /blog/<post>/ URL and 404s; point it at the post it names.
+      const bare = /^([a-z0-9-]+)([#?].*)?$/.exec(token.href)
+      if (bare && blogSlugs.has(bare[1])) token.href = `${BASE}blog/${bare[1]}/${bare[2] ?? ''}`
+      token.href = canonicalizeSiteLink(token.href)
     },
   })
   renderMarked.use({

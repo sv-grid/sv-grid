@@ -15,8 +15,8 @@ between tasks, and dragging a bar reports the new dates through a callback
 and slides its successors forward over weekends. The planning layer sits on
 top: the critical path in working days with a slack column, baselines drawn
 as ghost bars, date constraints, and a resource load strip. The renderer
-ships in `@svgrid/enterprise`, like the [Kanban board](/help/rows/kanban-board)
-and the [scheduler](/help/rows/scheduler); the prop and its types are in the
+ships in `@svgrid/enterprise`, like the [Kanban board](/docs/help/rows/kanban-board/)
+and the [scheduler](/docs/help/rows/scheduler/); the prop and its types are in the
 free grid.
 
 Until then, two things draw a timeline today:
@@ -25,8 +25,8 @@ Until then, two things draw a timeline today:
   positions a bar by its start and end as a percentage of the project span,
   with phase colouring, a progress fill and a today line. It is a normal grid,
   so it sorts, filters and virtualizes. See the
-  [recipe](/help/recipes#gantt-chart-in-a-grid) and the
+  [recipe](/docs/help/recipes/#gantt-chart-in-a-grid) and the
   [demo](#/demos/45-gantt-chart).
 - **The scheduler's timeline views** in `@svgrid/enterprise`, for bookings
   across resources: bars on a time axis with drag to re-time and resize, one
-  lane per person or asset. See the [scheduler](/help/rows/scheduler).
+  lane per person or asset. See the [scheduler](/docs/help/rows/scheduler/).

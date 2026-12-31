@@ -5,8 +5,8 @@ Two jobs turn up in almost every data app the moment it goes into daily use:
 to reconcile."* The reflex is to stand up a backend job runner. But in a
 long-lived data app - a dashboard that stays open on a wall screen, an ops
 console a team lives in all day - a schedule is just **a timer plus an action
-you already have**: an [export](/help/export.md) or a
-[toast alert](/help/ui-components/sv-toaster.md).
+you already have**: an [export](/docs/help/export/) or a
+[toast alert](/docs/help/ui-components/sv-toaster/).
 
 **Scheduling** ships in the paid
 **[@svgrid/enterprise](https://www.npmjs.com/package/@svgrid/enterprise)**
@@ -48,7 +48,7 @@ plain function of "which schedule fired."
 ## The `Schedule` shape
 
 A schedule is plain data - store it in app state, a database row, or a
-[saved view](/help/saved-views.md). It fires **recurring** on a cron expression,
+[saved view](/docs/help/saved-views/). It fires **recurring** on a cron expression,
 or **once** at an ISO datetime.
 
 ```ts
@@ -153,7 +153,7 @@ onFire(schedule) {
 ```
 
 Mount a single `<SvToaster />` near your app root so the queue renders. See
-[SvToaster](/help/ui-components/sv-toaster.md) for the toast API.
+[SvToaster](/docs/help/ui-components/sv-toaster/) for the toast API.
 
 ## Cron reference
 

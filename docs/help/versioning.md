@@ -6,7 +6,7 @@ How sv-grid documentation tracks multiple shipping major versions.
 
 While v1 is the only major in support, the docs at
 [svgrid.com](https://svgrid.com) describe v1. The
-[`versions.json`](/versions.json) manifest at the docs root says so
+[`versions.json`](../versions.json) manifest at the docs root says so
 explicitly so external tools (LLM crawlers, custom search indexes,
 the [MCP server](./mcp-server.md)) can ground themselves on which
 version they're reading.
@@ -68,4 +68,4 @@ reachable for the LTS window. We don't archive per-minor.
 
 - [API stability](./api-stability.md) - the semver + deprecation policy
 - [Changelog](../changelog.md) - Keep-a-Changelog format with one section per release
-- [`versions.json`](/versions.json) - the machine-readable manifest agents and crawlers consume
+- [`versions.json`](../versions.json) - the machine-readable manifest agents and crawlers consume
