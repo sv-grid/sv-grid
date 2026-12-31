@@ -98478,7 +98478,11 @@ Delete table, and the trash's Restore for a table, go through your server:
 - **Add table** calls `onAddTable` with the name the base would give the
   table ("Table", "Table 2"...). The table it answers is added and opened,
   and its `source` is read at once, as the first tables' were. Nothing
-  answered adds nothing. A rejection's message is shown.
+  answered adds nothing. A rejection's message is shown. With
+  `addTableAtOnce`, the tab and an empty grid (Name, Notes, Status and three
+  records) show while your app answers, to look at only, and the table takes
+  their place; a rejection takes them away. Use it when your new tables start
+  that way.
 - **Import a file as a table** calls `onImportTable` with the table the
   import built: its fields (with the types it found) and its records in
   `data`. Keep it, and answer the table to add, with its `source`; it opens and

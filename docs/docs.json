@@ -1,7 +1,7 @@
 {
   "name": "sv-grid documentation",
   "site": "https://svgrid.com",
-  "generatedAt": "2026-12-31T18:25:24.722Z",
+  "generatedAt": "2026-12-31T20:48:30.095Z",
   "counts": {
     "pages": 482,
     "enterprise": 111,
@@ -2204,8 +2204,8 @@
       "pillar": "base",
       "tier": "enterprise",
       "group": "Connect your data",
-      "words": 10038,
-      "lastUpdated": "2026-12-15",
+      "words": 10081,
+      "lastUpdated": "2026-12-31",
       "demoIds": [
         "516-base-postgres",
         "700-base-ai-triage",
