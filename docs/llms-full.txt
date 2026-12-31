@@ -56,7 +56,7 @@ Every feature is off until its prop is set, so an unconfigured grid stays small.
 
 ## About this file
 
-The full SvGrid documentation, generated 2026-12-30 from 482 pages, 21 comparison pages, plus 83 API reference pages. A shorter selection is at https://svgrid.com/llms-small.txt.
+The full SvGrid documentation, generated 2026-12-31 from 482 pages, 21 comparison pages, plus 83 API reference pages. A shorter selection is at https://svgrid.com/llms-small.txt.
 
 <!-- =================================================================
      /docs/getting-started/  (community)
@@ -18040,7 +18040,7 @@ positions absolute bars by `(start - projectStart) / projectSpan * 100`.
 Axis above the grid uses the same math.
 
 For a real plan - a work-breakdown tree with rolled-up phases, dependency
-arrows and a zoomable axis - use [Gantt chart mode](/help/rows/gantt), the
+arrows and a zoomable axis - use [Gantt chart mode](/docs/help/rows/gantt/), the
 `gantt` prop's Enterprise renderer, rather than building on this recipe.
 
 ## Scheduler (single-day appointments)
@@ -21493,7 +21493,7 @@ How sv-grid documentation tracks multiple shipping major versions.
 
 While v1 is the only major in support, the docs at
 [svgrid.com](https://svgrid.com) describe v1. The
-[`versions.json`](/versions.json) manifest at the docs root says so
+[`versions.json`](../versions.json) manifest at the docs root says so
 explicitly so external tools (LLM crawlers, custom search indexes,
 the [MCP server](./mcp-server.md)) can ground themselves on which
 version they're reading.
@@ -21555,7 +21555,7 @@ reachable for the LTS window. We don't archive per-minor.
 
 - [API stability](./api-stability.md) - the semver + deprecation policy
 - [Changelog](../changelog.md) - Keep-a-Changelog format with one section per release
-- [`versions.json`](/versions.json) - the machine-readable manifest agents and crawlers consume
+- [`versions.json`](../versions.json) - the machine-readable manifest agents and crawlers consume
 
 <!-- =================================================================
      /docs/help/cells/cell-components/  (community)
@@ -82068,7 +82068,7 @@ tells you to reassign its start/end on your own data.
 
 For a calendar built up option by option, see [Build a booking calendar](../scheduler/booking-calendar.md); this page is the reference for everything the `scheduler` prop can say.
 
-Like [Kanban board mode](/help/rows/kanban-board), the scheduler is a pure
+Like [Kanban board mode](/docs/help/rows/kanban-board/), the scheduler is a pure
 **view of the grid**: it renders the grid's already filtered, sorted, and
 searched rows and writes back only through callbacks - it never mutates your
 data.
@@ -82384,7 +82384,7 @@ zoom, so the demos split them:
 ## Recurring events
 
 A row can carry a `recurrenceField` holding a
-[`RecurrenceRule`](/help/ui-components/sv-calendar) (or an array of them). The
+[`RecurrenceRule`](/docs/help/ui-components/sv-calendar/) (or an array of them). The
 scheduler renders one event per matching day in the visible window - reusing
 the same pure recurrence engine behind `SvCalendar`. Each instance keeps the
 base row's time-of-day and duration.
@@ -82763,7 +82763,7 @@ scheduler. They are read from the same `scheduler` prop; type your config as
 > view of the grid - for appointments, staff and asset scheduling, and calendar
 > apps. It is deliberately *not* a project planner. For a plan with a
 > work-breakdown tree, percent-done and rolled-up phases, use
-> [Gantt chart mode](/help/rows/gantt), which is built for exactly that. The
+> [Gantt chart mode](/docs/help/rows/gantt/), which is built for exactly that. The
 > **dependencies** below are an optional convenience for *ordered bookings* (a job
 > that must move through stations in sequence); they are fully opt-in - with no
 > dependency config the timeline draws no arrows and does no cascading.
@@ -83842,8 +83842,8 @@ Two jobs turn up in almost every data app the moment it goes into daily use:
 to reconcile."* The reflex is to stand up a backend job runner. But in a
 long-lived data app - a dashboard that stays open on a wall screen, an ops
 console a team lives in all day - a schedule is just **a timer plus an action
-you already have**: an [export](/help/export.md) or a
-[toast alert](/help/ui-components/sv-toaster.md).
+you already have**: an [export](/docs/help/export/) or a
+[toast alert](/docs/help/ui-components/sv-toaster/).
 
 **Scheduling** ships in the paid
 **[@svgrid/enterprise](https://www.npmjs.com/package/@svgrid/enterprise)**
@@ -83885,7 +83885,7 @@ plain function of "which schedule fired."
 ## The `Schedule` shape
 
 A schedule is plain data - store it in app state, a database row, or a
-[saved view](/help/saved-views.md). It fires **recurring** on a cron expression,
+[saved view](/docs/help/saved-views/). It fires **recurring** on a cron expression,
 or **once** at an ISO datetime.
 
 ```ts
@@ -83990,7 +83990,7 @@ onFire(schedule) {
 ```
 
 Mount a single `<SvToaster />` near your app root so the queue renders. See
-[SvToaster](/help/ui-components/sv-toaster.md) for the toast API.
+[SvToaster](/docs/help/ui-components/sv-toaster/) for the toast API.
 
 ## Cron reference
 

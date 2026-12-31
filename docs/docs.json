@@ -1,7 +1,7 @@
 {
   "name": "sv-grid documentation",
   "site": "https://svgrid.com",
-  "generatedAt": "2026-12-30T17:26:30.573Z",
+  "generatedAt": "2026-12-31T18:25:24.722Z",
   "counts": {
     "pages": 482,
     "enterprise": 111,
@@ -4568,7 +4568,7 @@
       "pillar": "grid",
       "tier": "community",
       "words": 1558,
-      "lastUpdated": "2026-09-18",
+      "lastUpdated": "2026-12-31",
       "demoIds": [
         "02-sort-filter-paginate",
         "04-selection-copy-paste",
@@ -4808,7 +4808,7 @@
       "pillar": "enterprise",
       "tier": "enterprise",
       "words": 7857,
-      "lastUpdated": "2026-11-10",
+      "lastUpdated": "2026-12-31",
       "demoIds": [
         "363-scheduler-intro",
         "382-scheduler-app-clinic",
@@ -4954,7 +4954,7 @@
       "pillar": "enterprise",
       "tier": "enterprise",
       "words": 2496,
-      "lastUpdated": "2026-09-04",
+      "lastUpdated": "2026-12-31",
       "demoIds": [
         "387-scheduler-financial",
         "388-scheduler-hr",
@@ -7619,7 +7619,7 @@
       "pillar": "grid",
       "tier": "community",
       "words": 346,
-      "lastUpdated": "2026-06-16",
+      "lastUpdated": "2026-12-31",
       "demoIds": []
     },
     {
